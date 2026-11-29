@@ -45,6 +45,8 @@ class AuctionController extends Controller implements HasMiddleware
     public function show(Request $request, int $auction): Response
     {
         $userId = $request->user()?->id;
+        // Lazy close: an expired auction shows its final result now, not at the next scheduler run.
+        $this->auctions->close($auction);
         $model = $this->auctions->forViewer($auction, $userId);
 
         if ($userId === null) {

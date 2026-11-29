@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Events\AuctionEnded;
 use App\Interfaces\AuctionServiceInterface;
+use App\Interfaces\BidServiceInterface;
 use App\Models\Auction;
+use App\Models\Bid;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +23,8 @@ class AuctionService implements AuctionServiceInterface
     private const DISK = 'public';
 
     private const MAX_IMAGES = 12;
+
+    public function __construct(private readonly BidServiceInterface $bids) {}
 
     /**
      * Allowed sorts: column and direction. Price sorts on what buyers see: the bid, else the start.
@@ -197,6 +202,49 @@ class AuctionService implements AuctionServiceInterface
         }
 
         Storage::disk(self::DISK)->delete($paths);
+    }
+
+    public function close(int $id): bool
+    {
+        return DB::transaction(function () use ($id): bool {
+            // Guarded write first: a bid that extended ends_at, or another closer, makes this a no-op.
+            // From here the row is locked and bids are refused by their closed_at guard.
+            $closed = Auction::query()->whereKey($id)
+                ->whereNull('closed_at')
+                ->where('ends_at', '<=', now())
+                ->update(['closed_at' => now(), 'updated_at' => now()]);
+
+            if ($closed === 0) {
+                return false;
+            }
+
+            $auction = Auction::query()->findOrFail($id);
+            $reserveMet = $this->bids->reserveMet($auction);
+            $sold = $auction->current_price !== null && $reserveMet !== false;
+
+            if ($sold) {
+                $winnerId = Bid::query()->where('auction_id', $id)->where('amount', $auction->current_price)->value('user_id');
+                Auction::query()->whereKey($id)->update(['winner_id' => $winnerId]);
+            }
+
+            AuctionEnded::dispatch($id, $auction->current_price, $sold, $reserveMet);
+
+            return true;
+        });
+    }
+
+    public function closeExpired(): int
+    {
+        $closed = 0;
+
+        Auction::query()->whereNull('closed_at')->where('ends_at', '<=', now())->select('id')
+            ->chunkById(100, function ($auctions) use (&$closed) {
+                foreach ($auctions as $auction) {
+                    $closed += (int) $this->close($auction->id);
+                }
+            });
+
+        return $closed;
     }
 
     private function isEditable(Auction $auction): bool

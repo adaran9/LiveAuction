@@ -25,7 +25,7 @@ test('ended auction is marked as ended', function () {
 
 test('the winner is told they won, others are not', function () {
     $winner = User::factory()->create();
-    $auction = Auction::factory()->ended()->create(['current_price' => 1_500_000]);
+    $auction = Auction::factory()->ended()->create(['current_price' => 1_500_000, 'closed_at' => now()]);
     $auction->forceFill(['winner_id' => $winner->id])->save();
 
     $this->actingAs($winner)->get(route('auctions.show', $auction->id))

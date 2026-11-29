@@ -44,3 +44,7 @@ test('every service implements an interface from App\Interfaces', function () {
 arch('broadcast events carry scalars only, never models')
     ->expect('App\Events')
     ->not->toUse('App\Models');
+
+arch('console commands go through service interfaces, never models')
+    ->expect('App\Console')
+    ->not->toUse('App\Models');

@@ -116,3 +116,17 @@ test('viewer state for guest, seller and winner', function () {
         ->and($this->service->viewer($open, $open->seller_id))->toMatchArray(['canEdit' => true, 'isSeller' => true, 'isWinner' => false, 'ended' => false])
         ->and($this->service->viewer($ended, $winner->id))->toMatchArray(['canEdit' => false, 'isSeller' => false, 'isWinner' => true, 'ended' => true]);
 });
+
+test('close returns true the first time and false afterwards', function () {
+    $auction = Auction::factory()->ended()->create();
+
+    expect($this->service->close($auction->id))->toBeTrue()
+        ->and($this->service->close($auction->id))->toBeFalse();
+});
+
+test('close does nothing on an auction that has not ended', function () {
+    $auction = Auction::factory()->open()->create();
+
+    expect($this->service->close($auction->id))->toBeFalse()
+        ->and($auction->fresh()->closed_at)->toBeNull();
+});

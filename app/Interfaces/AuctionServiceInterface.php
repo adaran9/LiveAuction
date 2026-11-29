@@ -72,4 +72,16 @@ interface AuctionServiceInterface
     public function update(int $id, int $sellerId, array $data, array $newImages, array $removeImageIds): Auction;
 
     public function delete(int $id, int $sellerId): void;
+
+    /**
+     * Close one auction if it has ended and is not closed yet: record the winner
+     * (highest bid, only if the reserve is met) and broadcast AuctionEnded once.
+     * Idempotent; returns true only for the call that closed it.
+     */
+    public function close(int $id): bool;
+
+    /**
+     * Close every ended, unclosed auction. Returns how many were closed.
+     */
+    public function closeExpired(): int;
 }

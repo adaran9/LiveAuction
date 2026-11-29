@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
 import { computed, ref } from 'vue';
 import AuctionRow from '@/components/account/AuctionRow.vue';
 import { formatCents } from '@/lib/auction';
@@ -13,6 +14,7 @@ type Row = {
     ends_at: string;
     my_bid: number;
     status: 'leading' | 'outbid' | 'won' | 'lost';
+    payment?: { id: number; status: 'pending' | 'paid' } | null;
 };
 
 const props = defineProps<{ active: Row[]; won: Row[]; lost: Row[] }>();
@@ -87,6 +89,16 @@ const empty = {
                             formatCents(row.current_price ?? row.starting_price)
                         }}
                     </p>
+                    <Link
+                        v-if="row.payment"
+                        :href="PaymentController.show(row.payment.id)"
+                        class="text-sm underline underline-offset-4"
+                        >{{
+                            row.payment.status === 'paid'
+                                ? 'Paid · receipt'
+                                : 'Pay now'
+                        }}</Link
+                    >
                 </template>
             </AuctionRow>
         </ul>

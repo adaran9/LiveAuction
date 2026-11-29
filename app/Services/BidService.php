@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\AuctionEnded;
 use App\Events\BidPlaced;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\User;
@@ -20,6 +21,8 @@ class BidService implements BidServiceInterface
 {
     /** A bid in the last minute pushes the end to one minute after it. */
     private const SNIPING_WINDOW_SECONDS = 60;
+
+    public function __construct(private readonly PaymentServiceInterface $payments) {}
 
     public function placeBid(int $auctionId, int $userId, int $amount): Bid
     {
@@ -95,6 +98,7 @@ class BidService implements BidServiceInterface
             AuctionEnded::dispatch($auctionId, $auction->current_price, true, $this->reserveMet($auction) ?? true);
 
             $price = (int) $auction->current_price;
+            $this->payments->openFor($auctionId, $userId, $price);
             User::query()->find($userId)?->notify(new AuctionWon($auctionId, $auction->title, $price));
             $auction->seller?->notify(new AuctionResult($auctionId, $auction->title, $price));
 

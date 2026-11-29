@@ -3,13 +3,17 @@
 namespace App\Services;
 
 use App\Interfaces\AuctionServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\UserActivityServiceInterface;
 use App\Models\Auction;
 use Illuminate\Database\Eloquent\Builder;
 
 class UserActivityService implements UserActivityServiceInterface
 {
-    public function __construct(private readonly AuctionServiceInterface $auctions) {}
+    public function __construct(
+        private readonly AuctionServiceInterface $auctions,
+        private readonly PaymentServiceInterface $payments,
+    ) {}
 
     public function myBids(int $userId): array
     {
@@ -37,6 +41,9 @@ class UserActivityService implements UserActivityServiceInterface
                 $groups[$group][] = [...$this->row($a), 'my_bid' => $myBid, 'status' => $status];
             });
 
+        $payments = $this->payments->statusFor(array_column($groups['won'], 'id'));
+        $groups['won'] = array_map(fn (array $row) => [...$row, 'payment' => $payments[$row['id']] ?? null], $groups['won']);
+
         return $groups;
     }
 
@@ -44,22 +51,25 @@ class UserActivityService implements UserActivityServiceInterface
     {
         $this->closeExpired(Auction::query()->where('seller_id', $sellerId));
 
-        $rows = Auction::query()
+        $auctions = Auction::query()
             ->where('seller_id', $sellerId)
             ->with('cover')
             ->withCount('bids')
             ->latest()
-            ->get()
-            ->map(fn (Auction $a) => [
-                ...$this->row($a),
-                'bids_count' => (int) $a->bids_count,
-                'reserve_price' => $a->reserve_price,
-                'status' => match (true) {
-                    $a->closed_at === null => 'active',
-                    $a->winner_id !== null => 'sold',
-                    default => 'unsold',
-                },
-            ])->all();
+            ->get();
+        $payments = $this->payments->statusFor(array_values(array_map(intval(...), $auctions->modelKeys())));
+
+        $rows = $auctions->map(fn (Auction $a) => [
+            ...$this->row($a),
+            'bids_count' => (int) $a->bids_count,
+            'reserve_price' => $a->reserve_price,
+            'payment_status' => $payments[$a->id]['status'] ?? null,
+            'status' => match (true) {
+                $a->closed_at === null => 'active',
+                $a->winner_id !== null => 'sold',
+                default => 'unsold',
+            },
+        ])->all();
 
         return array_values($rows);
     }

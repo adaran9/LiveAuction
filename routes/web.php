@@ -5,6 +5,7 @@ use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,11 @@ Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
     ->whereNumber('auction')
     ->middleware(['auth', 'throttle:10,1'])
     ->name('auctions.buy-now');
+
+Route::middleware('auth')->controller(PaymentController::class)->group(function () {
+    Route::get('payments/{payment}', 'show')->whereNumber('payment')->name('payments.show');
+    Route::post('payments/{payment}/pay', 'pay')->whereNumber('payment')->middleware('throttle:10,1')->name('payments.pay');
+});
 
 Route::post('notifications/read', [NotificationController::class, 'markAllRead'])
     ->middleware('auth')

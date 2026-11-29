@@ -6,6 +6,7 @@ import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
+import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,7 @@ const props = defineProps<{
     myBidderNo: number | null;
     reserveMet: boolean | null;
     isWatching: boolean;
+    payment: { id: number; status: 'pending' | 'paid' } | null;
 }>();
 
 const page = usePage();
@@ -68,6 +70,7 @@ function refreshEnded() {
             'bids',
             'bidCount',
             'reserveMet',
+            'payment',
         ],
         onFinish: () => {
             // Retry only while the local timer is still at zero: an anti-sniping
@@ -205,7 +208,7 @@ const specs = computed(() => {
                 </div>
 
                 <div class="flex flex-col gap-1 rounded-lg border p-6">
-                    <p class="text-sm text-muted-foreground">
+                    <div class="text-sm text-muted-foreground">
                         {{ priceLabel }}
                         <Badge
                             v-if="!ended && live.reserveMet !== null"
@@ -217,7 +220,7 @@ const specs = computed(() => {
                                     : 'Reserve not met'
                             }}</Badge
                         >
-                    </p>
+                    </div>
                     <p
                         class="text-4xl font-semibold tabular-nums"
                         :class="{
@@ -248,9 +251,29 @@ const specs = computed(() => {
                         Ended {{ formatDateTime(auction.ends_at) }}
                     </p>
 
-                    <p v-if="isWinner" class="pt-2 font-medium" role="status">
-                        You won this auction.
-                    </p>
+                    <div
+                        v-if="isWinner"
+                        class="flex flex-wrap items-center justify-between gap-2 pt-2"
+                    >
+                        <p class="font-medium" role="status">
+                            You won this auction.
+                        </p>
+                        <Button
+                            v-if="payment"
+                            as-child
+                            :variant="
+                                payment.status === 'paid'
+                                    ? 'outline'
+                                    : 'default'
+                            "
+                        >
+                            <Link :href="PaymentController.show(payment.id)">{{
+                                payment.status === 'paid'
+                                    ? 'Paid · receipt'
+                                    : 'Complete payment'
+                            }}</Link>
+                        </Button>
+                    </div>
 
                     <p
                         v-if="isSeller && auction.reserve_price"

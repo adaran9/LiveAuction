@@ -10,6 +10,7 @@ use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly AuctionServiceInterface $auctions,
         private readonly BidServiceInterface $bids,
         private readonly WatchlistServiceInterface $watchlist,
+        private readonly PaymentServiceInterface $payments,
     ) {}
 
     public static function middleware(): array
@@ -56,9 +58,13 @@ class AuctionController extends Controller implements HasMiddleware
             $request->session()->put('url.intended', $request->url());
         }
 
+        $viewer = $this->auctions->viewer($model, $userId);
+
         return Inertia::render('auctions/Show', [
             'auction' => $model,
-            ...$this->auctions->viewer($model, $userId),
+            ...$viewer,
+            // The winner's link to complete the purchase.
+            'payment' => $viewer['isWinner'] ? ($this->payments->statusFor([$model->id])[$model->id] ?? null) : null,
             ...$this->bids->pageState($model, $userId),
             'isWatching' => $this->watchlist->isWatching($model->id, $userId),
             // The countdown runs on the server's clock, not the visitor's.

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\AuctionEnded;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\User;
@@ -30,7 +31,10 @@ class AuctionService implements AuctionServiceInterface
 
     private const MAX_IMAGES = 12;
 
-    public function __construct(private readonly BidServiceInterface $bids) {}
+    public function __construct(
+        private readonly BidServiceInterface $bids,
+        private readonly PaymentServiceInterface $payments,
+    ) {}
 
     /**
      * Allowed sorts: column and direction. Price sorts on what buyers see: the bid, else the start.
@@ -231,6 +235,9 @@ class AuctionService implements AuctionServiceInterface
             if ($sold) {
                 $winnerId = Bid::query()->where('auction_id', $id)->where('amount', $auction->current_price)->value('user_id');
                 Auction::query()->whereKey($id)->update(['winner_id' => $winnerId]);
+                if ($winnerId !== null) {
+                    $this->payments->openFor($id, (int) $winnerId, (int) $auction->current_price);
+                }
                 User::query()->find((int) $winnerId)?->notify(new AuctionWon($id, $auction->title, (int) $auction->current_price));
             }
 

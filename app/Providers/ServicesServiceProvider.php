@@ -6,12 +6,14 @@ use App\Interfaces\AccountServiceInterface;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Interfaces\NotificationServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\UserActivityServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use App\Services\AccountService;
 use App\Services\AuctionService;
 use App\Services\BidService;
 use App\Services\NotificationService;
+use App\Services\PaymentService;
 use App\Services\UserActivityService;
 use App\Services\WatchlistService;
 use Illuminate\Support\ServiceProvider;
@@ -31,5 +33,6 @@ class ServicesServiceProvider extends ServiceProvider
         WatchlistServiceInterface::class => WatchlistService::class,
         UserActivityServiceInterface::class => UserActivityService::class,
         NotificationServiceInterface::class => NotificationService::class,
+        PaymentServiceInterface::class => PaymentService::class,
     ];
 }

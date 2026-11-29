@@ -22,6 +22,7 @@ const RELOAD_ONLY = [
     'isWinner',
     'canEdit',
     'reserveMet',
+    'payment',
 ];
 
 /**
@@ -40,6 +41,8 @@ export function useLiveBids(props: Source) {
 
     const live = reactive(fromProps());
 
+    const resync = () => router.reload({ only: RELOAD_ONLY });
+
     // Any server reload (own bid, resync, ended) replaces the live state.
     watch(
         () => [
@@ -52,60 +55,63 @@ export function useLiveBids(props: Source) {
         () => Object.assign(live, fromProps()),
     );
 
-    useEchoPublic<BidPlacedEvent>(
-        `auctions.${props.auction.id}`,
-        '.BidPlaced',
-        (event) => {
-            // Events older than what the page already shows (render/subscribe gap) are ignored.
-            if (
-                live.currentPrice !== null &&
-                event.amount <= live.currentPrice
-            ) {
-                return;
+    // Sockets only in the browser: during server-side rendering there is no Echo connection.
+    if (typeof window !== 'undefined') {
+        useEchoPublic<BidPlacedEvent>(
+            `auctions.${props.auction.id}`,
+            '.BidPlaced',
+            (event) => {
+                // Events older than what the page already shows (render/subscribe gap) are ignored.
+                if (
+                    live.currentPrice !== null &&
+                    event.amount <= live.currentPrice
+                ) {
+                    return;
+                }
+
+                live.currentPrice = event.amount;
+                live.minNextBid = event.min_next_bid;
+                live.bidCount = event.bid_count;
+                live.endsAt = event.ends_at;
+                live.reserveMet = event.reserve_met;
+                live.bids = [
+                    {
+                        amount: event.amount,
+                        bidder_no: event.bidder_no,
+                        created_at: event.created_at,
+                    },
+                    ...live.bids,
+                ].slice(0, 20);
+            },
+        );
+
+        // Sold (buy now) or closed: the page fetches the final state.
+        useEchoPublic(`auctions.${props.auction.id}`, '.AuctionEnded', resync);
+
+        // Broadcasts missed while the socket was down only come back through a reload.
+        const status = useConnectionStatus();
+        let wasDown = false;
+        watch(status, (value) => {
+            if (value !== 'connected') {
+                wasDown = true;
+            } else if (wasDown) {
+                wasDown = false;
+                resync();
             }
+        });
 
-            live.currentPrice = event.amount;
-            live.minNextBid = event.min_next_bid;
-            live.bidCount = event.bid_count;
-            live.endsAt = event.ends_at;
-            live.reserveMet = event.reserve_met;
-            live.bids = [
-                {
-                    amount: event.amount,
-                    bidder_no: event.bidder_no,
-                    created_at: event.created_at,
-                },
-                ...live.bids,
-            ].slice(0, 20);
-        },
-    );
-
-    const resync = () => router.reload({ only: RELOAD_ONLY });
-
-    // Sold (buy now) or closed: the page fetches the final state.
-    useEchoPublic(`auctions.${props.auction.id}`, '.AuctionEnded', resync);
-
-    // Broadcasts missed while the socket was down only come back through a reload.
-    const status = useConnectionStatus();
-    let wasDown = false;
-    watch(status, (value) => {
-        if (value !== 'connected') {
-            wasDown = true;
-        } else if (wasDown) {
-            wasDown = false;
-            resync();
-        }
-    });
-
-    const onVisible = () => {
-        if (document.visibilityState === 'visible') {
-            resync();
-        }
-    };
-    onMounted(() => document.addEventListener('visibilitychange', onVisible));
-    onUnmounted(() =>
-        document.removeEventListener('visibilitychange', onVisible),
-    );
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') {
+                resync();
+            }
+        };
+        onMounted(() =>
+            document.addEventListener('visibilitychange', onVisible),
+        );
+        onUnmounted(() =>
+            document.removeEventListener('visibilitychange', onVisible),
+        );
+    }
 
     const leaderNo = computed(() => live.bids[0]?.bidder_no ?? null);
     const iLead = computed(

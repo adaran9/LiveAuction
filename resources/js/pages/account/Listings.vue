@@ -15,6 +15,7 @@ type Row = {
     ends_at: string;
     bids_count: number;
     status: 'active' | 'sold' | 'unsold';
+    payment_status: 'pending' | 'paid' | null;
 };
 
 defineProps<{ listings: Row[] }>();
@@ -55,6 +56,14 @@ const statusLabel: Record<Row['status'], string> = {
                         <template v-if="row.reserve_price">
                             · reserve
                             {{ formatCents(row.reserve_price) }}</template
+                        >
+                        <template v-if="row.payment_status">
+                            · payment
+                            {{
+                                row.payment_status === 'paid'
+                                    ? 'received'
+                                    : 'pending'
+                            }}</template
                         >
                     </p>
                 </template>

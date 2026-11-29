@@ -52,3 +52,7 @@ arch('console commands go through service interfaces, never models')
 arch('notifications carry scalars only, never models')
     ->expect('App\Notifications')
     ->not->toUse('App\Models');
+
+arch('app/Interfaces holds only interfaces')
+    ->expect('App\Interfaces')
+    ->toBeInterfaces();

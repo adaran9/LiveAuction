@@ -3,12 +3,15 @@
 namespace App\Services;
 
 use App\Interfaces\AccountServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 class AccountService implements AccountServiceInterface
 {
+    public function __construct(private readonly PaymentServiceInterface $payments) {}
+
     public function assertCanDelete(int $userId): void
     {
         // Until closing records the winner, the seller must stay.
@@ -31,6 +34,10 @@ class AccountService implements AccountServiceInterface
                 ->whereColumn('bids.amount', 'auctions.current_price')
                 ->where('bids.user_id', $userId))
             ->exists();
+
+        if ($this->payments->hasPending($userId)) {
+            throw ValidationException::withMessages(['account' => __('You have a payment to complete.')]);
+        }
 
         if ($leadsUnclosedAuction) {
             throw ValidationException::withMessages([

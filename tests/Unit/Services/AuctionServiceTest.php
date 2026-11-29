@@ -105,3 +105,14 @@ test('facets return no models until a make is chosen', function () {
 
     expect($this->service->facets(null))->toBe(['makes' => ['BMW'], 'models' => []]);
 });
+
+test('viewer state for guest, seller and winner', function () {
+    $winner = User::factory()->create();
+    $open = Auction::factory()->open()->create();
+    $ended = Auction::factory()->ended()->create(['current_price' => 100]);
+    $ended->forceFill(['winner_id' => $winner->id])->save();
+
+    expect($this->service->viewer($open, null))->toBe(['canEdit' => false, 'isSeller' => false, 'isWinner' => false, 'ended' => false])
+        ->and($this->service->viewer($open, $open->seller_id))->toBe(['canEdit' => true, 'isSeller' => true, 'isWinner' => false, 'ended' => false])
+        ->and($this->service->viewer($ended, $winner->id))->toBe(['canEdit' => false, 'isSeller' => false, 'isWinner' => true, 'ended' => true]);
+});

@@ -105,9 +105,16 @@ class AuctionService implements AuctionServiceInterface
         return $auction;
     }
 
-    public function canEdit(Auction $auction, ?int $userId): bool
+    public function viewer(Auction $auction, ?int $userId): array
     {
-        return $userId !== null && $auction->seller_id === $userId && $this->isEditable($auction);
+        $isSeller = $userId !== null && $auction->seller_id === $userId;
+
+        return [
+            'canEdit' => $isSeller && $this->isEditable($auction),
+            'isSeller' => $isSeller,
+            'isWinner' => $userId !== null && $auction->winner_id === $userId,
+            'ended' => ! $auction->ends_at->isFuture(),
+        ];
     }
 
     public function create(int $sellerId, array $data, array $images): Auction

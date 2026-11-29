@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -22,15 +22,57 @@ import {
     horsepower,
     labelOf,
 } from '@/lib/auction';
+import { login } from '@/routes';
+import { useCountdown } from '@/composables/useCountdown';
 import type { Auction, CarOptions } from '@/types';
 
 const props = defineProps<{
     auction: Auction;
     canEdit: boolean;
+    isSeller: boolean;
+    isWinner: boolean;
+    ended: boolean;
+    serverNow: string;
     options: CarOptions;
 }>();
 
 const page = usePage();
+const isGuest = computed(() => !page.props.auth.user);
+
+const countdown = useCountdown(() => props.auction.ends_at, props.serverNow);
+
+// When the timer runs out on an open page, fetch the ended state from the server,
+// retrying while the server still says open (a request can land just before ends_at).
+let retry: ReturnType<typeof setTimeout> | undefined;
+
+function refreshEnded() {
+    router.reload({
+        only: ['auction', 'ended', 'canEdit', 'isWinner'],
+        onFinish: () => {
+            if (!props.ended) {
+                retry = setTimeout(refreshEnded, 1500);
+            }
+        },
+    });
+}
+
+watch(countdown.done, (done) => {
+    if (done && !props.ended) {
+        refreshEnded();
+    }
+});
+
+onUnmounted(() => clearTimeout(retry));
+
+const priceLabel = computed(() => {
+    const hasBid = props.auction.current_price !== null;
+
+    if (props.ended) {
+        return hasBid ? 'Sold for' : 'Ended without bids';
+    }
+
+    return hasBid ? 'Current bid' : 'Starting price';
+});
 const lockedError = computed(
     () => (page.props.errors as Record<string, string>).auction,
 );
@@ -129,19 +171,51 @@ const specs = computed(() => {
 
                 <div class="flex flex-col gap-1 rounded-lg border p-6">
                     <p class="text-sm text-muted-foreground">
-                        {{
-                            auction.current_price === null
-                                ? 'Starting price'
-                                : 'Current bid'
-                        }}
+                        {{ priceLabel }}
                     </p>
-                    <p class="text-4xl font-semibold tabular-nums">
+                    <p
+                        class="text-4xl font-semibold tabular-nums"
+                        :class="{
+                            'text-muted-foreground':
+                                ended && auction.current_price === null,
+                        }"
+                    >
                         {{ formatCents(displayPrice(auction)) }}
                     </p>
-                    <p class="text-sm text-muted-foreground">
-                        Minimum increment
-                        {{ formatCents(auction.min_increment) }} · Ends
-                        {{ formatDateTime(auction.ends_at) }}
+
+                    <p v-if="!ended" class="text-sm text-muted-foreground">
+                        Ends in
+                        <span
+                            role="timer"
+                            class="font-medium tabular-nums"
+                            :class="
+                                countdown.lastMinute.value
+                                    ? 'text-danger'
+                                    : 'text-foreground'
+                            "
+                            >{{ countdown.label.value }}</span
+                        >
+                        · {{ formatDateTime(auction.ends_at) }} · Minimum
+                        increment {{ formatCents(auction.min_increment) }}
+                    </p>
+                    <p v-else class="text-sm text-muted-foreground">
+                        Ended {{ formatDateTime(auction.ends_at) }}
+                    </p>
+
+                    <p v-if="isWinner" class="pt-2 font-medium" role="status">
+                        You won this auction.
+                    </p>
+
+                    <div v-if="!ended && isGuest" class="pt-4">
+                        <Button as-child class="w-full sm:w-auto">
+                            <Link :href="login()">Log in to bid</Link>
+                        </Button>
+                    </div>
+                    <p
+                        v-else-if="!ended && isSeller"
+                        class="pt-2 text-sm text-muted-foreground"
+                    >
+                        This is your listing.
                     </p>
                 </div>
 
@@ -198,6 +272,17 @@ const specs = computed(() => {
                 </dl>
             </section>
         </div>
+
+        <section
+            v-if="auction.current_price === null"
+            class="flex flex-col gap-2"
+            aria-labelledby="bids"
+        >
+            <h2 id="bids" class="text-lg font-semibold">Bids</h2>
+            <p class="text-sm text-muted-foreground">
+                {{ ended ? 'No bids were placed.' : 'No bids yet.' }}
+            </p>
+        </section>
 
         <section class="flex max-w-prose flex-col gap-2">
             <h2 class="text-lg font-semibold">Description</h2>

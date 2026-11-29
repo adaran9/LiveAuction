@@ -19,6 +19,7 @@
 - Starter kit tokens (shadcn neutral palette, Instrument Sans, radius) stay; dark mode + appearance setting stay
 - One brand accent only for the bid action (`--brand`), added in the bid slice; everything else neutral
 - Money: whole dollars, `$12,500`, tabular numerals
+- Signature: the countdown turns `--danger` (text role, measured AA light and dark) in the last minute
 - Logo: text wordmark "LiveAuction", no Laravel mark
 
 ## Machine-read

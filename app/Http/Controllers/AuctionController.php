@@ -45,11 +45,15 @@ class AuctionController extends Controller implements HasMiddleware
 
         if ($userId === null) {
             $model->makeHidden('vin');
+            // "Log in to bid" brings the guest back to this car (Fortify redirects to the intended URL).
+            $request->session()->put('url.intended', $request->url());
         }
 
         return Inertia::render('auctions/Show', [
             'auction' => $model,
-            'canEdit' => $this->auctions->canEdit($model, $userId),
+            ...$this->auctions->viewer($model, $userId),
+            // The countdown runs on the server's clock, not the visitor's.
+            'serverNow' => now()->toIso8601String(),
             'options' => self::options(),
         ]);
     }

@@ -46,7 +46,12 @@ interface AuctionServiceInterface
      */
     public function findForSeller(int $id, int $sellerId): Auction;
 
-    public function canEdit(Auction $auction, ?int $userId): bool;
+    /**
+     * What the viewer may see and do on an auction page.
+     *
+     * @return array{canEdit: bool, isSeller: bool, isWinner: bool, ended: bool}
+     */
+    public function viewer(Auction $auction, ?int $userId): array;
 
     /**
      * @param  array<string, mixed>  $data

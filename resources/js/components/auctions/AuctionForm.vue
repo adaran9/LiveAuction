@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -31,10 +32,6 @@ const firstImageError = (errors: Record<string, string>) =>
 
 const textareaClass =
     'min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
-
-// Native select: submits with the form and opens the platform picker on phones.
-const selectClass =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
 
 const selects = [
     { name: 'fuel', label: 'Fuel', items: props.options.fuel },
@@ -135,10 +132,9 @@ const selects = [
                     class="grid gap-2"
                 >
                     <Label :for="select.name">{{ select.label }}</Label>
-                    <select
+                    <NativeSelect
                         :id="select.name"
                         :name="select.name"
-                        :class="selectClass"
                         required
                     >
                         <option value="" disabled :selected="!a">Choose</option>
@@ -150,7 +146,7 @@ const selects = [
                         >
                             {{ item.label }}
                         </option>
-                    </select>
+                    </NativeSelect>
                     <InputError :message="errors[select.name]" />
                 </div>
             </div>

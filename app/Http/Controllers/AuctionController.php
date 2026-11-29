@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BodyType;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
+use App\Http\Requests\Auctions\SearchAuctionsRequest;
 use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
@@ -24,11 +25,16 @@ class AuctionController extends Controller implements HasMiddleware
         return [new Middleware('auth', except: ['index', 'show'])];
     }
 
-    public function index(): Response
+    public function index(SearchAuctionsRequest $request): Response
     {
+        $filters = $request->filters();
+
         return Inertia::render('auctions/Index', [
-            'auctions' => $this->auctions->list(),
-            'options' => $this->options(),
+            'auctions' => $this->auctions->search($filters),
+            // Echo the filters as typed (price in dollars) so the form keeps its values.
+            'filters' => array_filter($request->validated(), fn ($value) => $value !== null && $value !== ''),
+            'facets' => $this->auctions->facets($filters['make'] ?? null),
+            'options' => self::options(),
         ]);
     }
 
@@ -44,13 +50,13 @@ class AuctionController extends Controller implements HasMiddleware
         return Inertia::render('auctions/Show', [
             'auction' => $model,
             'canEdit' => $this->auctions->canEdit($model, $userId),
-            'options' => $this->options(),
+            'options' => self::options(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('auctions/Create', ['options' => $this->options()]);
+        return Inertia::render('auctions/Create', ['options' => self::options()]);
     }
 
     public function store(StoreAuctionRequest $request): RedirectResponse
@@ -66,7 +72,7 @@ class AuctionController extends Controller implements HasMiddleware
     {
         return Inertia::render('auctions/Edit', [
             'auction' => $this->auctions->findForSeller($auction, $this->userId($request)),
-            'options' => $this->options(),
+            'options' => self::options(),
         ]);
     }
 
@@ -96,7 +102,7 @@ class AuctionController extends Controller implements HasMiddleware
     /**
      * @return array<string, list<array{value: string, label: string}>>
      */
-    private function options(): array
+    public static function options(): array
     {
         $map = fn (array $cases) => array_values(array_map(fn (Fuel|Transmission|BodyType $case) => ['value' => $case->value, 'label' => $case->label()], $cases));
 

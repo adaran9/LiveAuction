@@ -8,10 +8,13 @@ use App\Enums\Transmission;
 use Carbon\CarbonImmutable;
 use Database\Factories\AuctionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Prices are integer cents.
@@ -101,5 +104,26 @@ class Auction extends Model
     public function images(): HasMany
     {
         return $this->hasMany(AuctionImage::class)->orderBy('position');
+    }
+
+    /**
+     * The first photo, for listings that only need the cover.
+     *
+     * @return HasOne<AuctionImage, $this>
+     */
+    public function cover(): HasOne
+    {
+        return $this->hasOne(AuctionImage::class)->ofMany('position', 'min');
+    }
+
+    /**
+     * Auctions still taking bids.
+     *
+     * @param  Builder<Auction>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->where('ends_at', '>', now());
     }
 }

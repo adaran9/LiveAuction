@@ -1,0 +1,121 @@
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
+import AuctionCard from '@/components/auctions/AuctionCard.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
+import { Button } from '@/components/ui/button';
+import type { AuctionListItem, CarOptions } from '@/types';
+
+defineProps<{
+    endingSoon: AuctionListItem[];
+    newest: AuctionListItem[];
+    makes: string[];
+    options: CarOptions;
+}>();
+
+const make = ref('');
+
+function search() {
+    router.get(
+        AuctionController.index.url(),
+        make.value ? { make: make.value } : {},
+    );
+}
+</script>
+
+<template>
+    <Head title="Live car auctions" />
+
+    <div class="flex flex-col gap-16">
+        <section class="flex max-w-2xl flex-col gap-6 pt-8">
+            <div class="flex flex-col gap-2">
+                <h1 class="text-4xl font-semibold tracking-tight">
+                    Live car auctions
+                </h1>
+                <p class="text-lg text-muted-foreground">
+                    Browse used cars with photos and full specs, then bid before
+                    the timer runs out.
+                </p>
+            </div>
+
+            <form
+                class="flex flex-col gap-2 sm:flex-row"
+                role="search"
+                @submit.prevent="search"
+            >
+                <label for="home-make" class="sr-only">Make</label>
+                <NativeSelect
+                    id="home-make"
+                    class="h-10 sm:w-64"
+                    :value="make"
+                    @change="make = ($event.target as HTMLSelectElement).value"
+                >
+                    <option value="">All makes</option>
+                    <option v-for="m in makes" :key="m" :value="m">
+                        {{ m }}
+                    </option>
+                </NativeSelect>
+                <Button type="submit" size="lg">Browse cars</Button>
+            </form>
+        </section>
+
+        <template v-if="endingSoon.length">
+            <section class="flex flex-col gap-6" aria-labelledby="ending-soon">
+                <div class="flex items-baseline justify-between">
+                    <h2 id="ending-soon" class="text-xl font-semibold">
+                        Ending soon
+                    </h2>
+                    <Link
+                        :href="AuctionController.index()"
+                        class="inline-flex h-6 items-center text-sm underline-offset-4 hover:underline"
+                        >See all</Link
+                    >
+                </div>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <AuctionCard
+                        v-for="auction in endingSoon"
+                        :key="auction.id"
+                        :auction="auction"
+                        :options="options"
+                    />
+                </div>
+            </section>
+
+            <section class="flex flex-col gap-6" aria-labelledby="newest">
+                <div class="flex items-baseline justify-between">
+                    <h2 id="newest" class="text-xl font-semibold">
+                        Just listed
+                    </h2>
+                    <Link
+                        :href="
+                            AuctionController.index({
+                                query: { sort: 'newest' },
+                            })
+                        "
+                        class="inline-flex h-6 items-center text-sm underline-offset-4 hover:underline"
+                        >See all</Link
+                    >
+                </div>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <AuctionCard
+                        v-for="auction in newest"
+                        :key="auction.id"
+                        :auction="auction"
+                        :options="options"
+                    />
+                </div>
+            </section>
+        </template>
+
+        <section
+            v-else
+            class="flex flex-col items-start gap-4 rounded-lg border p-8"
+        >
+            <p class="text-muted-foreground">No cars are listed yet.</p>
+            <Button as-child>
+                <Link :href="AuctionController.create()">Sell a car</Link>
+            </Button>
+        </section>
+    </div>
+</template>

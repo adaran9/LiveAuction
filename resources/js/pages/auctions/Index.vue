@@ -1,18 +1,78 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { SlidersHorizontal } from '@lucide/vue';
+import { computed, reactive } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionCard from '@/components/auctions/AuctionCard.vue';
+import AuctionFilters from '@/components/auctions/AuctionFilters.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
-import type { Auction, CarOptions, Paginated } from '@/types';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
+import type {
+    AuctionFacets,
+    AuctionFilters as Filters,
+    AuctionListItem,
+    CarOptions,
+    Paginated,
+} from '@/types';
 
-defineProps<{ auctions: Paginated<Auction>; options: CarOptions }>();
+const props = defineProps<{
+    auctions: Paginated<AuctionListItem>;
+    filters: Filters;
+    facets: AuctionFacets;
+    options: CarOptions;
+}>();
+
+const state = reactive<Filters>({ ...props.filters });
+
+const activeCount = computed(
+    () =>
+        Object.entries(state).filter(([key, value]) => key !== 'sort' && value)
+            .length,
+);
+
+function apply() {
+    const query = Object.fromEntries(
+        Object.entries(state).filter(([, value]) => value),
+    );
+
+    router.get(AuctionController.index.url(), query, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
+}
+
+function reset() {
+    Object.keys(state).forEach((key) => delete state[key as keyof Filters]);
+    apply();
+}
+
+function sortBy(event: Event) {
+    state.sort = (event.target as HTMLSelectElement).value || undefined;
+    apply();
+}
+
+const sorts = [
+    { value: '', label: 'Ending soonest' },
+    { value: 'newest', label: 'Newly listed' },
+    { value: 'price_asc', label: 'Price: low to high' },
+    { value: 'price_desc', label: 'Price: high to low' },
+    { value: 'mileage_asc', label: 'Lowest mileage' },
+];
 </script>
 
 <template>
     <Head title="Cars for auction" />
 
     <div class="flex flex-col gap-8">
-        <header class="flex items-end justify-between gap-4">
+        <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-semibold tracking-tight">
                     Cars for auction
@@ -22,64 +82,136 @@ defineProps<{ auctions: Paginated<Auction>; options: CarOptions }>();
                     {{ auctions.total === 1 ? 'car' : 'cars' }}
                 </p>
             </div>
+
+            <div class="flex items-center gap-2">
+                <Sheet>
+                    <SheetTrigger as-child>
+                        <Button variant="outline" class="lg:hidden">
+                            <SlidersHorizontal />
+                            Filters
+                            <span v-if="activeCount" class="tabular-nums"
+                                >({{ activeCount }})</span
+                            >
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" class="overflow-y-auto p-6">
+                        <SheetHeader class="p-0">
+                            <SheetTitle>Filters</SheetTitle>
+                        </SheetHeader>
+                        <AuctionFilters
+                            :filters="state"
+                            :facets="facets"
+                            :options="options"
+                            id-prefix="sheet"
+                            @apply="apply"
+                        />
+                    </SheetContent>
+                </Sheet>
+
+                <label for="sort" class="sr-only">Sort by</label>
+                <NativeSelect id="sort" class="w-auto" @change="sortBy">
+                    <option
+                        v-for="sort in sorts"
+                        :key="sort.value"
+                        :value="sort.value"
+                        :selected="(state.sort ?? '') === sort.value"
+                    >
+                        {{ sort.label }}
+                    </option>
+                </NativeSelect>
+            </div>
         </header>
 
-        <div
-            v-if="auctions.data.length"
-            class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-            <AuctionCard
-                v-for="auction in auctions.data"
-                :key="auction.id"
-                :auction="auction"
-                :options="options"
-            />
-        </div>
-
-        <div
-            v-else
-            class="flex flex-col items-start gap-4 rounded-lg border p-8"
-        >
-            <p class="text-muted-foreground">No cars are listed yet.</p>
-            <Button as-child>
-                <Link :href="AuctionController.create()">Sell a car</Link>
-            </Button>
-        </div>
-
-        <nav
-            v-if="auctions.last_page > 1"
-            class="flex items-center justify-between"
-            aria-label="Pagination"
-        >
-            <Button
-                variant="outline"
-                :disabled="!auctions.prev_page_url"
-                as-child
-            >
-                <Link
-                    v-if="auctions.prev_page_url"
-                    :href="auctions.prev_page_url"
-                    preserve-scroll
-                    >Previous</Link
+        <div class="grid gap-8 lg:grid-cols-[16rem_1fr]">
+            <aside class="hidden flex-col gap-6 lg:flex" aria-label="Filters">
+                <AuctionFilters
+                    :filters="state"
+                    :facets="facets"
+                    :options="options"
+                    id-prefix="side"
+                    @apply="apply"
+                />
+                <Button
+                    v-if="activeCount"
+                    variant="ghost"
+                    class="self-start"
+                    @click="reset"
+                    >Clear filters</Button
                 >
-                <span v-else>Previous</span>
-            </Button>
-            <span class="text-sm text-muted-foreground">
-                Page {{ auctions.current_page }} of {{ auctions.last_page }}
-            </span>
-            <Button
-                variant="outline"
-                :disabled="!auctions.next_page_url"
-                as-child
-            >
-                <Link
-                    v-if="auctions.next_page_url"
-                    :href="auctions.next_page_url"
-                    preserve-scroll
-                    >Next</Link
+            </aside>
+
+            <div class="flex flex-col gap-8">
+                <div
+                    v-if="auctions.data.length"
+                    class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
                 >
-                <span v-else>Next</span>
-            </Button>
-        </nav>
+                    <AuctionCard
+                        v-for="auction in auctions.data"
+                        :key="auction.id"
+                        :auction="auction"
+                        :options="options"
+                    />
+                </div>
+
+                <div
+                    v-else
+                    class="flex flex-col items-start gap-4 rounded-lg border p-8"
+                >
+                    <template v-if="activeCount">
+                        <p class="text-muted-foreground">
+                            No cars match these filters.
+                        </p>
+                        <Button variant="outline" @click="reset"
+                            >Clear filters</Button
+                        >
+                    </template>
+                    <template v-else>
+                        <p class="text-muted-foreground">
+                            No cars are listed yet.
+                        </p>
+                        <Button as-child>
+                            <Link :href="AuctionController.create()"
+                                >Sell a car</Link
+                            >
+                        </Button>
+                    </template>
+                </div>
+
+                <nav
+                    v-if="auctions.last_page > 1"
+                    class="flex items-center justify-between"
+                    aria-label="Pagination"
+                >
+                    <Button
+                        variant="outline"
+                        :disabled="!auctions.prev_page_url"
+                        as-child
+                    >
+                        <Link
+                            v-if="auctions.prev_page_url"
+                            :href="auctions.prev_page_url"
+                            >Previous</Link
+                        >
+                        <span v-else>Previous</span>
+                    </Button>
+                    <span class="text-sm text-muted-foreground tabular-nums">
+                        Page {{ auctions.current_page }} of
+                        {{ auctions.last_page }}
+                    </span>
+                    <Button
+                        variant="outline"
+                        :disabled="!auctions.next_page_url"
+                        as-child
+                    >
+                        <Link
+                            v-if="auctions.next_page_url"
+                            :href="auctions.next_page_url"
+                            >Next</Link
+                        >
+                        <span v-else>Next</span>
+                    </Button>
+                </nav>
+            </div>
+        </div>
     </div>
 </template>

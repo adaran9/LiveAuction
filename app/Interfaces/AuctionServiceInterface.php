@@ -5,6 +5,7 @@ namespace App\Interfaces;
 use App\Models\Auction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 
@@ -14,9 +15,26 @@ use Illuminate\Validation\ValidationException;
 interface AuctionServiceInterface
 {
     /**
+     * Open auctions matching the filters, with only the cover photo.
+     *
+     * @param  array{make?: string, model?: string, fuel?: string, transmission?: string, body_type?: string, year_from?: int, year_to?: int, mileage_max?: int, price_max?: int, sort?: string}  $filters  price_max in cents
      * @return LengthAwarePaginator<int, Auction>
      */
-    public function list(int $perPage = 24): LengthAwarePaginator;
+    public function search(array $filters, int $perPage = 24): LengthAwarePaginator;
+
+    /**
+     * Filter choices: makes of open auctions, and models of the chosen make.
+     *
+     * @return array{makes: list<string>, models: list<string>}
+     */
+    public function facets(?string $make): array;
+
+    /**
+     * Home page rows of open auctions.
+     *
+     * @return array{endingSoon: Collection<int, Auction>, newest: Collection<int, Auction>}
+     */
+    public function featured(int $limit = 6): array;
 
     public function find(int $id): Auction;
 

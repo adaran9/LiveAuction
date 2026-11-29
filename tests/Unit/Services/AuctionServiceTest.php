@@ -92,3 +92,16 @@ test('update ignores image ids of another auction', function () {
 
     expect(AuctionImage::find($foreign->id))->not->toBeNull();
 });
+
+test('search takes the price filter in cents', function () {
+    Auction::factory()->open()->create(['starting_price' => 1_000_000, 'title' => 'Cheap']);
+    Auction::factory()->open()->create(['starting_price' => 2_000_000, 'title' => 'Dear']);
+
+    expect($this->service->search(['price_max' => 1_500_000])->pluck('title')->all())->toBe(['Cheap']);
+});
+
+test('facets return no models until a make is chosen', function () {
+    Auction::factory()->open()->create(['make' => 'BMW', 'model' => 'X3']);
+
+    expect($this->service->facets(null))->toBe(['makes' => ['BMW'], 'models' => []]);
+});

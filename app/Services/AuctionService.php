@@ -7,6 +7,7 @@ use App\Models\Auction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,9 +21,68 @@ class AuctionService implements AuctionServiceInterface
 
     private const MAX_IMAGES = 12;
 
-    public function list(int $perPage = 24): LengthAwarePaginator
+    /**
+     * Allowed sorts: column and direction. Price sorts on what buyers see: the bid, else the start.
+     */
+    private const SORTS = [
+        'ending' => ['ends_at', 'asc'],
+        'newest' => ['created_at', 'desc'],
+        'price_asc' => ['display_price', 'asc'],
+        'price_desc' => ['display_price', 'desc'],
+        'mileage_asc' => ['mileage_km', 'asc'],
+    ];
+
+    public function search(array $filters, int $perPage = 24): LengthAwarePaginator
     {
-        return Auction::query()->with('images')->latest()->paginate($perPage);
+        [$column, $direction] = self::SORTS[$filters['sort'] ?? 'ending'] ?? self::SORTS['ending'];
+
+        return Auction::query()
+            ->open()
+            ->select('*')
+            ->selectRaw('COALESCE(current_price, starting_price) AS display_price')
+            ->with('cover')
+            ->when($filters['make'] ?? null, fn (Builder $q, string $v) => $q->where('make', $v))
+            ->when($filters['model'] ?? null, fn (Builder $q, string $v) => $q->where('model', $v))
+            ->when($filters['fuel'] ?? null, fn (Builder $q, string $v) => $q->where('fuel', $v))
+            ->when($filters['transmission'] ?? null, fn (Builder $q, string $v) => $q->where('transmission', $v))
+            ->when($filters['body_type'] ?? null, fn (Builder $q, string $v) => $q->where('body_type', $v))
+            ->when($filters['year_from'] ?? null, fn (Builder $q, int $v) => $q->where('first_registration', '>=', "{$v}-01-01"))
+            ->when($filters['year_to'] ?? null, fn (Builder $q, int $v) => $q->where('first_registration', '<', ($v + 1).'-01-01'))
+            ->when($filters['mileage_max'] ?? null, fn (Builder $q, int $v) => $q->where('mileage_km', '<=', $v))
+            ->when($filters['price_max'] ?? null, fn (Builder $q, int $v) => $q->whereRaw('COALESCE(current_price, starting_price) <= ?', [$v]))
+            ->orderBy($column, $direction)
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    public function facets(?string $make): array
+    {
+        $values = fn (string $column, ?string $make = null) => Auction::query()->open()
+            ->when($make, fn (Builder $q, string $v) => $q->where('make', $v))
+            ->distinct()->orderBy($column)->pluck($column)->map(fn ($v) => (string) $v)->all();
+
+        return [
+            'makes' => array_values($values('make')),
+            'models' => $make ? array_values($values('model', $make)) : [],
+        ];
+    }
+
+    public function featured(int $limit = 6): array
+    {
+        return [
+            'endingSoon' => $this->openRows('ends_at', 'asc', $limit),
+            'newest' => $this->openRows('created_at', 'desc', $limit),
+        ];
+    }
+
+    /**
+     * @param  'asc'|'desc'  $direction
+     * @return Collection<int, Auction>
+     */
+    private function openRows(string $column, string $direction, int $limit): Collection
+    {
+        return Auction::query()->open()->with('cover')->orderBy($column, $direction)->orderBy('id')->limit($limit)->get();
     }
 
     public function find(int $id): Auction

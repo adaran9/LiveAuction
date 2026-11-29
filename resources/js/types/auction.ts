@@ -52,3 +52,24 @@ export type Paginated<T> = {
     prev_page_url: string | null;
     next_page_url: string | null;
 };
+
+/** A catalogue row: the cover photo instead of every photo. */
+export type AuctionListItem = Omit<Auction, 'images'> & {
+    cover: AuctionImage | null;
+};
+
+/** Catalogue filters as they appear in the query string (price in dollars). */
+export type AuctionFilters = {
+    make?: string;
+    model?: string;
+    fuel?: string;
+    transmission?: string;
+    body_type?: string;
+    year_from?: number | string;
+    year_to?: number | string;
+    mileage_max?: number | string;
+    price_max?: number | string;
+    sort?: string;
+};
+
+export type AuctionFacets = { makes: string[]; models: string[] };

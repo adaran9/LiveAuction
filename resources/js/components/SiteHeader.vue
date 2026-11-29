@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { getInitials } from '@/composables/useInitials';
-import { login, register } from '@/routes';
+import { home, login, register } from '@/routes';
 import type { User } from '@/types';
 
 const page = usePage();
@@ -25,15 +25,12 @@ const user = computed(() => page.props.auth.user as User | null);
         <div
             class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6"
         >
-            <Link
-                :href="AuctionController.index()"
-                class="flex items-center gap-2"
-            >
+            <Link :href="home()" class="flex items-center gap-2">
                 <AppLogo />
             </Link>
 
             <nav class="flex items-center gap-1 text-sm">
-                <!-- On phones the logo already links to the catalogue. -->
+                <!-- On phones the logo (home) and its search lead to the catalogue. -->
                 <Button variant="ghost" class="hidden sm:inline-flex" as-child>
                     <Link :href="AuctionController.index()">Browse cars</Link>
                 </Button>

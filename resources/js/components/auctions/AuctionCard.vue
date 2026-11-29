@@ -9,11 +9,13 @@ import {
     formatKm,
     labelOf,
 } from '@/lib/auction';
-import type { Auction, CarOptions } from '@/types';
+import type { AuctionListItem, CarOptions } from '@/types';
 
-const props = defineProps<{ auction: Auction; options: CarOptions }>();
+const props = defineProps<{
+    auction: AuctionListItem;
+    options: CarOptions;
+}>();
 
-const cover = computed(() => props.auction.images[0]);
 const year = computed(() =>
     new Date(props.auction.first_registration).getFullYear(),
 );
@@ -26,8 +28,8 @@ const year = computed(() =>
     >
         <div class="aspect-[4/3] bg-muted">
             <img
-                v-if="cover"
-                :src="cover.url"
+                v-if="auction.cover"
+                :src="auction.cover.url"
                 :alt="auction.title"
                 class="size-full object-cover"
                 loading="lazy"

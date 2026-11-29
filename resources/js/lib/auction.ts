@@ -1,4 +1,4 @@
-import type { Auction, Option } from '@/types';
+import type { Auction, AuctionListItem, Option } from '@/types';
 
 const usd = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -23,7 +23,7 @@ export function formatKm(km: number): string {
 }
 
 /** The price shown to buyers: the leading bid, or the starting price before any bid. */
-export function displayPrice(auction: Auction): number {
+export function displayPrice(auction: Auction | AuctionListItem): number {
     return auction.current_price ?? auction.starting_price;
 }
 

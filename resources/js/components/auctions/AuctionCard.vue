@@ -57,9 +57,12 @@ const year = computed(() =>
                         {{ formatCents(displayPrice(auction)) }}
                     </p>
                 </div>
-                <p class="text-xs text-muted-foreground">
-                    Ends {{ formatDateTime(auction.ends_at) }}
-                </p>
+                <div class="text-right text-xs text-muted-foreground">
+                    <p v-if="auction.buy_now_price" class="tabular-nums">
+                        Buy now {{ formatCents(auction.buy_now_price) }}
+                    </p>
+                    <p>Ends {{ formatDateTime(auction.ends_at) }}</p>
+                </div>
             </div>
         </div>
     </Link>

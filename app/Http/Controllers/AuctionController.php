@@ -44,11 +44,10 @@ class AuctionController extends Controller implements HasMiddleware
 
     public function show(Request $request, int $auction): Response
     {
-        $model = $this->auctions->find($auction);
         $userId = $request->user()?->id;
+        $model = $this->auctions->forViewer($auction, $userId);
 
         if ($userId === null) {
-            $model->makeHidden('vin');
             // "Log in to bid" brings the guest back to this car (Fortify redirects to the intended URL).
             $request->session()->put('url.intended', $request->url());
         }

@@ -11,9 +11,10 @@ class AccountService implements AccountServiceInterface
 {
     public function assertCanDelete(int $userId): void
     {
+        // Until closing records the winner, the seller must stay.
         $hasActiveAuctions = Auction::query()
             ->where('seller_id', $userId)
-            ->where('ends_at', '>', now())
+            ->whereNull('closed_at')
             ->exists();
 
         if ($hasActiveAuctions) {

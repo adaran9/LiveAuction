@@ -4,6 +4,8 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
+import BuyNow from '@/components/auctions/BuyNow.vue';
+import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +42,7 @@ const props = defineProps<{
     bidCount: number;
     minNextBid: number;
     myBidderNo: number | null;
+    reserveMet: boolean | null;
 }>();
 
 const page = usePage();
@@ -55,9 +58,19 @@ let retry: ReturnType<typeof setTimeout> | undefined;
 
 function refreshEnded() {
     router.reload({
-        only: ['auction', 'ended', 'canEdit', 'isWinner', 'bids', 'bidCount'],
+        only: [
+            'auction',
+            'ended',
+            'canEdit',
+            'isWinner',
+            'bids',
+            'bidCount',
+            'reserveMet',
+        ],
         onFinish: () => {
-            if (!props.ended) {
+            // Retry only while the local timer is still at zero: an anti-sniping
+            // extension arriving with the reload restarts the countdown instead.
+            if (!props.ended && countdown.done.value) {
                 retry = setTimeout(refreshEnded, 1500);
             }
         },
@@ -76,7 +89,11 @@ const priceLabel = computed(() => {
     const hasBid = live.currentPrice !== null;
 
     if (props.ended) {
-        return hasBid ? 'Sold for' : 'Ended without bids';
+        if (!hasBid) {
+            return 'Ended without bids';
+        }
+
+        return live.reserveMet === false ? 'Reserve not met' : 'Sold for';
     }
 
     return hasBid ? 'Current bid' : 'Starting price';
@@ -180,6 +197,16 @@ const specs = computed(() => {
                 <div class="flex flex-col gap-1 rounded-lg border p-6">
                     <p class="text-sm text-muted-foreground">
                         {{ priceLabel }}
+                        <Badge
+                            v-if="!ended && live.reserveMet !== null"
+                            variant="secondary"
+                            class="ml-2 align-middle"
+                            >{{
+                                live.reserveMet
+                                    ? 'Reserve met'
+                                    : 'Reserve not met'
+                            }}</Badge
+                        >
                     </p>
                     <p
                         class="text-4xl font-semibold tabular-nums"
@@ -215,6 +242,14 @@ const specs = computed(() => {
                         You won this auction.
                     </p>
 
+                    <p
+                        v-if="isSeller && auction.reserve_price"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Your reserve: {{ formatCents(auction.reserve_price) }}
+                        (hidden from buyers)
+                    </p>
+
                     <template v-if="!ended">
                         <div v-if="isGuest" class="pt-4">
                             <Button as-child class="w-full sm:w-auto">
@@ -241,9 +276,28 @@ const specs = computed(() => {
                             <BidForm
                                 :auction-id="auction.id"
                                 :min-next-bid="live.minNextBid"
+                                :buy-now-price="auction.buy_now_price"
                             />
                         </div>
                     </template>
+
+                    <div
+                        v-if="!ended && auction.buy_now_price"
+                        class="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <p class="text-sm text-muted-foreground">
+                            Don't want to wait? Buy it now.
+                        </p>
+                        <BuyNow
+                            v-if="!isGuest && !isSeller"
+                            :auction-id="auction.id"
+                            :price="auction.buy_now_price"
+                            :title="auction.title"
+                        />
+                        <p v-else class="font-medium tabular-nums">
+                            Buy now {{ formatCents(auction.buy_now_price) }}
+                        </p>
+                    </div>
                 </div>
 
                 <div v-if="canEdit" class="flex gap-2">

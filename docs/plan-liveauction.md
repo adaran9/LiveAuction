@@ -171,3 +171,30 @@ Boost (`composer require laravel/boost --dev`, user runs `! php artisan boost:in
 8. Resync on tab visibility / reconnect. Anti-sniping deferred (ends_at already in the payload).
 9. Postgres must stay at READ COMMITTED (REPEATABLE READ/SERIALIZABLE turns a lost race into a 500).
 10. Required tests: real two-process concurrency, Reverb down still saves the bid, privacy + labels (A, B, A -> 1, 2, 1).
+
+## 7. New requirements (user, 2026-11-29) and revised slice order
+
+- **Anti-sniping:** a bid placed in the last minute resets the end to 1 minute from that bid. An auction ends only after 1 full minute with no higher bid.
+- **Reserve price:** optional, set by the seller when listing; never shown to buyers. Below the reserve at the end there is no winner.
+- **Buy now:** optional price set by the seller when listing, visible to buyers; buying ends the auction at that price.
+- **Watchlist:** logged-in users can mark a car to watch.
+- **Notifications** and **payments**: details to be agreed with the user before their slices.
+
+Revised slices (6 and 7 replace the old 6; anti-sniping is no longer deferred): 6. Bidding rules: anti-sniping, reserve price, buy now (create/edit form, bid rules, page states). 7. Closing: `auctions:close` every minute, winner only if the reserve is met, `AuctionEnded` broadcast once. 8. My bids / My listings / Watchlist (`/account/*`). 9. Notifications. 10. Payments.
+
+User answers (2026-11-29):
+
+- Buy now stays available until the auction ends, as long as the current bid is <= the buy-now price (edge case "equal" to confirm).
+- Reserve: public badge "Reserve not met / Reserve met", never the amount.
+- Notifications: in-app only (bell in the header, stored in the database). No email.
+- Payments: simulated for now (to pay / paid flow, no real money); a real provider later.
+
+Slice 6/7 decisions (architect review + user "ok tot", 2026-11-29):
+
+- Bids must stay below the buy-now price; a bid >= buy-now is rejected with "Use Buy now".
+- `reserve_price` and `winner_id` are `$hidden` on the model; only the seller sees the reserve.
+- Anti-sniping in the bid UPDATE (`ends_at = now + 60 s` when less than 60 s remain), guarded by `closed_at IS NULL`.
+- Buy now blocked once `ends_at` has passed, even before closing. Buy now closes the auction itself and broadcasts `AuctionEnded`.
+- Lazy closing: opening an expired auction runs the same idempotent close; the scheduler is the safety net. One transaction per auction; `AuctionEnded` once.
+- Seller account deletion blocked while any of their auctions has `closed_at IS NULL`.
+- `reserve_met` in the BidPlaced payload; countdown retries only while it has hit zero.

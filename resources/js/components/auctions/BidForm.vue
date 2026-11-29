@@ -8,7 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatCents } from '@/lib/auction';
 
-const props = defineProps<{ auctionId: number; minNextBid: number }>();
+const props = defineProps<{
+    auctionId: number;
+    minNextBid: number;
+    buyNowPrice: number | null;
+}>();
 
 // The form works in whole dollars; the server converts to cents.
 const amount = ref(props.minNextBid / 100);
@@ -39,6 +43,7 @@ watch(
                 name="amount"
                 type="number"
                 :min="minNextBid / 100"
+                :max="buyNowPrice ? buyNowPrice / 100 - 1 : undefined"
                 step="1"
                 inputmode="numeric"
                 class="h-10 tabular-nums"

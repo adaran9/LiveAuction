@@ -39,6 +39,11 @@ interface AuctionServiceInterface
     public function find(int $id): Auction;
 
     /**
+     * The auction as this viewer may see it: no VIN for guests, the reserve only for the seller.
+     */
+    public function forViewer(int $id, ?int $userId): Auction;
+
+    /**
      * The seller's own auction, only while it can still be changed.
      *
      * @throws AuthorizationException when the user is not the seller

@@ -8,6 +8,7 @@ use App\Enums\Transmission;
 use Carbon\CarbonImmutable;
 use Database\Factories\AuctionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $starting_price
  * @property int $min_increment
  * @property int|null $current_price
+ * @property int|null $reserve_price
+ * @property int|null $buy_now_price
  * @property CarbonImmutable $ends_at
  * @property CarbonImmutable|null $closed_at
  * @property string $make
@@ -50,10 +53,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $updated_at
  */
 #[Fillable([
-    'seller_id', 'title', 'description', 'starting_price', 'min_increment', 'ends_at',
+    'seller_id', 'title', 'description', 'starting_price', 'min_increment', 'reserve_price', 'buy_now_price', 'ends_at',
     'make', 'model', 'variant', 'first_registration', 'mileage_km', 'fuel', 'transmission',
     'power_kw', 'engine_cc', 'body_type', 'color', 'doors', 'seats', 'vin', 'location', 'damaged',
 ])]
+// Never serialized to buyers: the reserve is secret and the winner is anonymous.
+#[Hidden(['reserve_price', 'winner_id'])]
 class Auction extends Model
 {
     /** @use HasFactory<AuctionFactory> */
@@ -68,6 +73,8 @@ class Auction extends Model
             'starting_price' => 'integer',
             'min_increment' => 'integer',
             'current_price' => 'integer',
+            'reserve_price' => 'integer',
+            'buy_now_price' => 'integer',
             'ends_at' => 'datetime',
             'closed_at' => 'datetime',
             'first_registration' => 'date',

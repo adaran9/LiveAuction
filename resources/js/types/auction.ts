@@ -14,6 +14,9 @@ export type Auction = {
     starting_price: number;
     min_increment: number;
     current_price: number | null;
+    /** Only present for the seller. */
+    reserve_price?: number | null;
+    buy_now_price: number | null;
     ends_at: string;
     closed_at: string | null;
     make: string;
@@ -87,4 +90,5 @@ export type BidPlacedEvent = PublicBid & {
     min_next_bid: number;
     bid_count: number;
     ends_at: string;
+    reserve_met: boolean | null;
 };

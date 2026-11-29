@@ -354,6 +354,45 @@ const selects = [
                     <InputError :message="errors.ends_at" />
                 </div>
             </div>
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="reserve_price"
+                        >Reserve price ($, optional)</Label
+                    >
+                    <Input
+                        id="reserve_price"
+                        name="reserve_price"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        :default-value="dollars(a?.reserve_price ?? undefined)"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        Never shown to buyers. Below it at the end, the car
+                        isn't sold.
+                    </p>
+                    <InputError :message="errors.reserve_price" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="buy_now_price"
+                        >Buy now price ($, optional)</Label
+                    >
+                    <Input
+                        id="buy_now_price"
+                        name="buy_now_price"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        :default-value="dollars(a?.buy_now_price ?? undefined)"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        Shown to buyers. Buying at this price ends the auction.
+                    </p>
+                    <InputError :message="errors.buy_now_price" />
+                </div>
+            </div>
         </fieldset>
 
         <div>

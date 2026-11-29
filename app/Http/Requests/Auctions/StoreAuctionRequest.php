@@ -48,6 +48,8 @@ class StoreAuctionRequest extends FormRequest
             'damaged' => ['sometimes', 'boolean'],
             'starting_price' => ['required', 'integer', 'min:1', 'max:10000000'],
             'min_increment' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'reserve_price' => ['nullable', 'integer', 'max:10000000', 'gte:starting_price'],
+            'buy_now_price' => ['nullable', 'integer', 'max:10000000', 'gt:starting_price', ...($this->filled('reserve_price') ? ['gte:reserve_price'] : [])],
             'ends_at' => ['required', 'date', 'after:now', 'before_or_equal:'.now()->addDays(30)->toIso8601String()],
             'images' => ['required', 'array', 'min:1', 'max:12'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -65,6 +67,8 @@ class StoreAuctionRequest extends FormRequest
 
         $data['starting_price'] = $this->integer('starting_price') * 100;
         $data['min_increment'] = $this->integer('min_increment') * 100;
+        $data['reserve_price'] = $this->filled('reserve_price') ? $this->integer('reserve_price') * 100 : null;
+        $data['buy_now_price'] = $this->filled('buy_now_price') ? $this->integer('buy_now_price') * 100 : null;
         $data['damaged'] = $this->boolean('damaged');
         $data['ends_at'] = Carbon::parse($this->string('ends_at')->toString())->utc();
 

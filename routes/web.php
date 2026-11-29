@@ -18,4 +18,9 @@ Route::post('auctions/{auction}/bids', [BidController::class, 'store'])
     ->middleware(['auth', 'throttle:30,1'])
     ->name('auctions.bids.store');
 
+Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
+    ->whereNumber('auction')
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('auctions.buy-now');
+
 require __DIR__.'/settings.php';

@@ -24,6 +24,7 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
         public readonly int $bidCount,
         public readonly string $endsAt,
         public readonly string $createdAt,
+        public readonly ?bool $reserveMet = null,
     ) {}
 
     /**
@@ -40,7 +41,7 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
     }
 
     /**
-     * @return array{amount: int, min_next_bid: int, bidder_no: int, bid_count: int, ends_at: string, created_at: string}
+     * @return array{amount: int, min_next_bid: int, bidder_no: int, bid_count: int, ends_at: string, created_at: string, reserve_met: bool|null}
      */
     public function broadcastWith(): array
     {
@@ -51,6 +52,7 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
             'bid_count' => $this->bidCount,
             'ends_at' => $this->endsAt,
             'created_at' => $this->createdAt,
+            'reserve_met' => $this->reserveMet,
         ];
     }
 }

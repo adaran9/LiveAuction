@@ -15,9 +15,9 @@ test('user with an active auction cannot delete the account', function () {
     expect(User::find($user->id))->not->toBeNull();
 });
 
-test('ended auctions stay with a deleted seller when the account is deleted', function () {
+test('closed auctions stay with a deleted seller when the account is deleted', function () {
     $user = User::factory()->create();
-    $auction = Auction::factory()->for($user, 'seller')->ended()->create();
+    $auction = Auction::factory()->for($user, 'seller')->ended()->create(['closed_at' => now()]);
 
     $this->actingAs($user)
         ->delete(route('profile.destroy'), ['password' => 'password'])

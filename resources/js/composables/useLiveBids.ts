@@ -9,6 +9,7 @@ type Source = {
     bidCount: number;
     minNextBid: number;
     myBidderNo: number | null;
+    reserveMet: boolean | null;
 };
 
 const RELOAD_ONLY = [
@@ -20,6 +21,7 @@ const RELOAD_ONLY = [
     'ended',
     'isWinner',
     'canEdit',
+    'reserveMet',
 ];
 
 /**
@@ -32,6 +34,7 @@ export function useLiveBids(props: Source) {
         minNextBid: props.minNextBid,
         bidCount: props.bidCount,
         endsAt: props.auction.ends_at,
+        reserveMet: props.reserveMet,
         bids: [...props.bids],
     });
 
@@ -39,7 +42,13 @@ export function useLiveBids(props: Source) {
 
     // Any server reload (own bid, resync, ended) replaces the live state.
     watch(
-        () => [props.auction, props.bids, props.bidCount, props.minNextBid],
+        () => [
+            props.auction,
+            props.bids,
+            props.bidCount,
+            props.minNextBid,
+            props.reserveMet,
+        ],
         () => Object.assign(live, fromProps()),
     );
 
@@ -59,6 +68,7 @@ export function useLiveBids(props: Source) {
             live.minNextBid = event.min_next_bid;
             live.bidCount = event.bid_count;
             live.endsAt = event.ends_at;
+            live.reserveMet = event.reserve_met;
             live.bids = [
                 {
                     amount: event.amount,
@@ -71,6 +81,9 @@ export function useLiveBids(props: Source) {
     );
 
     const resync = () => router.reload({ only: RELOAD_ONLY });
+
+    // Sold (buy now) or closed: the page fetches the final state.
+    useEchoPublic(`auctions.${props.auction.id}`, '.AuctionEnded', resync);
 
     // Broadcasts missed while the socket was down only come back through a reload.
     const status = useConnectionStatus();

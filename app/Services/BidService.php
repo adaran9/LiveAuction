@@ -2,16 +2,21 @@
 
 namespace App\Services;
 
+use App\Events\AuctionEnded;
 use App\Events\BidPlaced;
 use App\Interfaces\BidServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class BidService implements BidServiceInterface
 {
+    /** A bid in the last minute pushes the end to one minute after it. */
+    private const SNIPING_WINDOW_SECONDS = 60;
+
     public function placeBid(int $auctionId, int $userId, int $amount): Bid
     {
         Auction::query()->findOrFail($auctionId);
@@ -19,69 +24,83 @@ class BidService implements BidServiceInterface
         $bid = DB::transaction(function () use ($auctionId, $userId, $amount): ?Bid {
             // One conditional write decides the bid; it also locks the auction row until commit,
             // so the bidder_no lookup below is serialized per auction.
-            $accepted = Auction::query()
-                ->whereKey($auctionId)
-                ->where('ends_at', '>', now())
-                ->where('seller_id', '<>', $userId)
+            $accepted = $this->open(Auction::query()->whereKey($auctionId), $userId)
                 ->whereRaw('? >= CASE WHEN current_price IS NULL THEN starting_price ELSE current_price + min_increment END', [$amount])
-                ->whereNotExists(fn (QueryBuilder $q) => $q->selectRaw('1')->from('bids')
-                    ->whereColumn('bids.auction_id', 'auctions.id')
-                    ->whereColumn('bids.amount', 'auctions.current_price')
-                    ->where('bids.user_id', $userId))
+                ->where(fn (Builder $q) => $q->whereNull('buy_now_price')->orWhere('buy_now_price', '>', $amount))
+                ->whereNotExists(fn (QueryBuilder $q) => $this->leads($q, $userId))
                 ->update(['current_price' => $amount, 'updated_at' => now()]);
 
             if ($accepted === 0) {
                 return null;
             }
 
-            $bids = Bid::query()->where('auction_id', $auctionId);
-            $bidderNo = (clone $bids)->where('user_id', $userId)->value('bidder_no')
-                ?? ((int) (clone $bids)->max('bidder_no')) + 1;
+            // Anti-sniping, still inside the transaction that holds the row lock.
+            $soon = now()->addSeconds(self::SNIPING_WINDOW_SECONDS);
+            Auction::query()->whereKey($auctionId)->where('ends_at', '<', $soon)->update(['ends_at' => $soon]);
 
-            $bid = Bid::create(['auction_id' => $auctionId, 'user_id' => $userId, 'bidder_no' => $bidderNo, 'amount' => $amount]);
+            $bid = $this->record($auctionId, $userId, $amount);
             $auction = Auction::query()->findOrFail($auctionId);
 
             BidPlaced::dispatch(
                 $auctionId,
                 $amount,
                 $this->minNextBid($auction),
-                (int) $bidderNo,
-                (clone $bids)->count(),
+                $bid->bidder_no,
+                Bid::query()->where('auction_id', $auctionId)->count(),
                 $auction->ends_at->toIso8601String(),
                 $bid->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                $this->reserveMet($auction),
             );
 
             return $bid;
         });
 
-        return $bid ?? throw $this->rejection(Auction::query()->findOrFail($auctionId), $userId);
+        return $bid ?? throw $this->rejection('amount', Auction::query()->findOrFail($auctionId), $userId, $amount);
     }
 
-    /**
-     * Why the conditional write refused the bid. Read after the fact, so under
-     * concurrency the stated minimum can already be stale; the refusal itself is not.
-     */
-    private function rejection(Auction $auction, int $userId): ValidationException
+    public function buyNow(int $auctionId, int $userId): Bid
     {
-        $leads = $auction->current_price !== null && Bid::query()
-            ->where('auction_id', $auction->id)
-            ->where('amount', $auction->current_price)
-            ->where('user_id', $userId)
-            ->exists();
+        Auction::query()->findOrFail($auctionId);
 
-        $message = match (true) {
-            ! $auction->ends_at->isFuture() => __('This auction has ended.'),
-            $auction->seller_id === $userId => __("You can't bid on your own car."),
-            $leads => __('You are already the highest bidder.'),
-            default => __('Bid at least :amount.', ['amount' => '$'.number_format(intdiv($this->minNextBid($auction), 100))]),
-        };
+        $bid = DB::transaction(function () use ($auctionId, $userId): ?Bid {
+            // Bids always stay below the buy-now price, so the purchase can't collide with one.
+            $bought = $this->open(Auction::query()->whereKey($auctionId), $userId)
+                ->whereNotNull('buy_now_price')
+                ->update([
+                    'current_price' => DB::raw('buy_now_price'),
+                    'ends_at' => now(),
+                    'closed_at' => now(),
+                    'winner_id' => $userId,
+                    'updated_at' => now(),
+                ]);
 
-        return ValidationException::withMessages(['amount' => $message]);
+            if ($bought === 0) {
+                return null;
+            }
+
+            $auction = Auction::query()->findOrFail($auctionId);
+            $bid = $this->record($auctionId, $userId, (int) $auction->buy_now_price);
+
+            AuctionEnded::dispatch($auctionId, $auction->current_price, true, $this->reserveMet($auction) ?? true);
+
+            return $bid;
+        });
+
+        return $bid ?? throw $this->rejection('buy_now', Auction::query()->findOrFail($auctionId), $userId, null);
     }
 
     public function minNextBid(Auction $auction): int
     {
         return $auction->current_price === null ? $auction->starting_price : $auction->current_price + $auction->min_increment;
+    }
+
+    public function reserveMet(Auction $auction): ?bool
+    {
+        if ($auction->reserve_price === null) {
+            return null;
+        }
+
+        return $auction->current_price !== null && $auction->current_price >= $auction->reserve_price;
     }
 
     public function pageState(Auction $auction, ?int $userId): array
@@ -101,6 +120,68 @@ class BidService implements BidServiceInterface
             'bidCount' => (clone $bids)->count(),
             'minNextBid' => $this->minNextBid($auction),
             'myBidderNo' => $myBidderNo === null ? null : (int) $myBidderNo,
+            'reserveMet' => $this->reserveMet($auction),
         ];
+    }
+
+    /**
+     * Still taking bids: not closed, not past its end, and the user is not the seller.
+     *
+     * @param  Builder<Auction>  $query
+     * @return Builder<Auction>
+     */
+    private function open(Builder $query, int $userId): Builder
+    {
+        return $query->whereNull('closed_at')->where('ends_at', '>', now())->where('seller_id', '<>', $userId);
+    }
+
+    /**
+     * Subquery: the user holds the current highest bid.
+     */
+    private function leads(QueryBuilder $q, int $userId): QueryBuilder
+    {
+        return $q->selectRaw('1')->from('bids')
+            ->whereColumn('bids.auction_id', 'auctions.id')
+            ->whereColumn('bids.amount', 'auctions.current_price')
+            ->where('bids.user_id', $userId);
+    }
+
+    /**
+     * Insert the bid row, reusing the user's label on this auction or taking the next one.
+     * Runs inside the transaction that holds the auction row lock.
+     */
+    private function record(int $auctionId, int $userId, int $amount): Bid
+    {
+        $bids = Bid::query()->where('auction_id', $auctionId);
+        $bidderNo = (clone $bids)->where('user_id', $userId)->value('bidder_no')
+            ?? ((int) (clone $bids)->max('bidder_no')) + 1;
+
+        return Bid::create(['auction_id' => $auctionId, 'user_id' => $userId, 'bidder_no' => (int) $bidderNo, 'amount' => $amount]);
+    }
+
+    /**
+     * Why the conditional write refused. Read after the fact, so under concurrency
+     * the stated minimum can already be stale; the refusal itself is not.
+     */
+    private function rejection(string $field, Auction $auction, int $userId, ?int $amount): ValidationException
+    {
+        $leads = $auction->current_price !== null && Bid::query()
+            ->where('auction_id', $auction->id)
+            ->where('amount', $auction->current_price)
+            ->where('user_id', $userId)
+            ->exists();
+
+        $dollars = fn (int $cents) => '$'.number_format(intdiv($cents, 100));
+
+        $message = match (true) {
+            $auction->closed_at !== null || ! $auction->ends_at->isFuture() => __('This auction has ended.'),
+            $auction->seller_id === $userId => __("You can't bid on your own car."),
+            $field === 'buy_now' => __('Buy now is not available for this car.'),
+            $leads => __('You are already the highest bidder.'),
+            $amount !== null && $auction->buy_now_price !== null && $amount >= $auction->buy_now_price => __('Use Buy now to get it for :amount.', ['amount' => $dollars($auction->buy_now_price)]),
+            default => __('Bid at least :amount.', ['amount' => $dollars($this->minNextBid($auction))]),
+        };
+
+        return ValidationException::withMessages([$field => $message]);
     }
 }

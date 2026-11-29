@@ -91,9 +91,22 @@ class AuctionService implements AuctionServiceInterface
         return Auction::query()->with(['images', 'seller:id,name'])->findOrFail($id);
     }
 
-    public function findForSeller(int $id, int $sellerId): Auction
+    public function forViewer(int $id, ?int $userId): Auction
     {
         $auction = $this->find($id);
+
+        if ($userId === null) {
+            $auction->makeHidden('vin');
+        } elseif ($auction->seller_id === $userId) {
+            $auction->makeVisible('reserve_price');
+        }
+
+        return $auction;
+    }
+
+    public function findForSeller(int $id, int $sellerId): Auction
+    {
+        $auction = $this->find($id)->makeVisible('reserve_price');
 
         if ($auction->seller_id !== $sellerId) {
             throw new AuthorizationException;
@@ -114,7 +127,7 @@ class AuctionService implements AuctionServiceInterface
             'canEdit' => $isSeller && $this->isEditable($auction),
             'isSeller' => $isSeller,
             'isWinner' => $userId !== null && $auction->winner_id === $userId,
-            'ended' => ! $auction->ends_at->isFuture(),
+            'ended' => $auction->closed_at !== null || ! $auction->ends_at->isFuture(),
         ];
     }
 
@@ -188,7 +201,7 @@ class AuctionService implements AuctionServiceInterface
 
     private function isEditable(Auction $auction): bool
     {
-        return $auction->current_price === null && $auction->ends_at->isFuture();
+        return $auction->current_price === null && $auction->closed_at === null && $auction->ends_at->isFuture();
     }
 
     /**
@@ -197,7 +210,7 @@ class AuctionService implements AuctionServiceInterface
      */
     private function editable(Builder $query): Builder
     {
-        return $query->whereNull('current_price')->where('ends_at', '>', now());
+        return $query->whereNull('current_price')->whereNull('closed_at')->where('ends_at', '>', now());
     }
 
     private function locked(): ValidationException

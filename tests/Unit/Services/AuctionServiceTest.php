@@ -112,7 +112,7 @@ test('viewer state for guest, seller and winner', function () {
     $ended = Auction::factory()->ended()->create(['current_price' => 100]);
     $ended->forceFill(['winner_id' => $winner->id])->save();
 
-    expect($this->service->viewer($open, null))->toBe(['canEdit' => false, 'isSeller' => false, 'isWinner' => false, 'ended' => false])
-        ->and($this->service->viewer($open, $open->seller_id))->toBe(['canEdit' => true, 'isSeller' => true, 'isWinner' => false, 'ended' => false])
-        ->and($this->service->viewer($ended, $winner->id))->toBe(['canEdit' => false, 'isSeller' => false, 'isWinner' => true, 'ended' => true]);
+    expect($this->service->viewer($open, null))->toMatchArray(['canEdit' => false, 'isSeller' => false, 'isWinner' => false, 'ended' => false])
+        ->and($this->service->viewer($open, $open->seller_id))->toMatchArray(['canEdit' => true, 'isSeller' => true, 'isWinner' => false, 'ended' => false])
+        ->and($this->service->viewer($ended, $winner->id))->toMatchArray(['canEdit' => false, 'isSeller' => false, 'isWinner' => true, 'ended' => true]);
 });

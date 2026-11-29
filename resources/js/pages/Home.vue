@@ -16,6 +16,21 @@ defineProps<{
 
 const make = ref('');
 
+const steps = [
+    {
+        title: 'Find a car',
+        body: 'Filter by make, fuel, year, mileage and price. Every listing has photos and full specs.',
+    },
+    {
+        title: 'Bid live',
+        body: 'Create an account and bid. New bids appear for everyone instantly, no refresh needed.',
+    },
+    {
+        title: 'Win when the timer ends',
+        body: 'The highest bid when the countdown reaches zero wins the car.',
+    },
+];
+
 function search() {
     router.get(
         AuctionController.index.url(),
@@ -116,6 +131,25 @@ function search() {
             <Button as-child>
                 <Link :href="AuctionController.create()">Sell a car</Link>
             </Button>
+        </section>
+
+        <section class="flex flex-col gap-6" aria-labelledby="how">
+            <h2 id="how" class="text-xl font-semibold">How it works</h2>
+            <ol class="grid gap-6 sm:grid-cols-3">
+                <li
+                    v-for="(step, index) in steps"
+                    :key="step.title"
+                    class="flex flex-col gap-1"
+                >
+                    <span class="text-sm text-muted-foreground tabular-nums">{{
+                        index + 1
+                    }}</span>
+                    <span class="font-medium">{{ step.title }}</span>
+                    <span class="text-sm text-muted-foreground">{{
+                        step.body
+                    }}</span>
+                </li>
+            </ol>
         </section>
     </div>
 </template>

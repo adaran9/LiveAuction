@@ -41,6 +41,7 @@ class AuctionService implements AuctionServiceInterface
             ->select('*')
             ->selectRaw('COALESCE(current_price, starting_price) AS display_price')
             ->with('cover')
+            ->withCount('bids')
             ->when($filters['make'] ?? null, fn (Builder $q, string $v) => $q->where('make', $v))
             ->when($filters['model'] ?? null, fn (Builder $q, string $v) => $q->where('model', $v))
             ->when($filters['fuel'] ?? null, fn (Builder $q, string $v) => $q->where('fuel', $v))
@@ -82,7 +83,7 @@ class AuctionService implements AuctionServiceInterface
      */
     private function openRows(string $column, string $direction, int $limit): Collection
     {
-        return Auction::query()->open()->with('cover')->orderBy($column, $direction)->orderBy('id')->limit($limit)->get();
+        return Auction::query()->open()->with('cover')->withCount('bids')->orderBy($column, $direction)->orderBy('id')->limit($limit)->get();
     }
 
     public function find(int $id): Auction

@@ -56,6 +56,7 @@ export type Paginated<T> = {
 /** A catalogue row: the cover photo instead of every photo. */
 export type AuctionListItem = Omit<Auction, 'images'> & {
     cover: AuctionImage | null;
+    bids_count: number;
 };
 
 /** Catalogue filters as they appear in the query string (price in dollars). */
@@ -73,3 +74,17 @@ export type AuctionFilters = {
 };
 
 export type AuctionFacets = { makes: string[]; models: string[] };
+
+/** One bid as the public sees it: no identity, only the stable "Bidder N" label. */
+export type PublicBid = {
+    amount: number;
+    bidder_no: number;
+    created_at: string | null;
+};
+
+/** Payload of the BidPlaced broadcast (cents). */
+export type BidPlacedEvent = PublicBid & {
+    min_next_bid: number;
+    bid_count: number;
+    ends_at: string;
+};

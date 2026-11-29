@@ -50,7 +50,7 @@ const year = computed(() =>
                         {{
                             auction.current_price === null
                                 ? 'Starting price'
-                                : 'Current bid'
+                                : `Current bid · ${auction.bids_count} ${auction.bids_count === 1 ? 'bid' : 'bids'}`
                         }}
                     </p>
                     <p class="text-lg font-semibold tabular-nums">

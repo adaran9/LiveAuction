@@ -2,6 +2,8 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
+import BidForm from '@/components/auctions/BidForm.vue';
+import BidHistory from '@/components/auctions/BidHistory.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +17,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import {
-    displayPrice,
     formatCents,
     formatDateTime,
     formatKm,
@@ -24,7 +25,8 @@ import {
 } from '@/lib/auction';
 import { login } from '@/routes';
 import { useCountdown } from '@/composables/useCountdown';
-import type { Auction, CarOptions } from '@/types';
+import { useLiveBids } from '@/composables/useLiveBids';
+import type { Auction, CarOptions, PublicBid } from '@/types';
 
 const props = defineProps<{
     auction: Auction;
@@ -34,12 +36,18 @@ const props = defineProps<{
     ended: boolean;
     serverNow: string;
     options: CarOptions;
+    bids: PublicBid[];
+    bidCount: number;
+    minNextBid: number;
+    myBidderNo: number | null;
 }>();
 
 const page = usePage();
 const isGuest = computed(() => !page.props.auth.user);
 
-const countdown = useCountdown(() => props.auction.ends_at, props.serverNow);
+const { live, iLead, outbid } = useLiveBids(props);
+const countdown = useCountdown(() => live.endsAt, props.serverNow);
+const price = computed(() => live.currentPrice ?? props.auction.starting_price);
 
 // When the timer runs out on an open page, fetch the ended state from the server,
 // retrying while the server still says open (a request can land just before ends_at).
@@ -47,7 +55,7 @@ let retry: ReturnType<typeof setTimeout> | undefined;
 
 function refreshEnded() {
     router.reload({
-        only: ['auction', 'ended', 'canEdit', 'isWinner'],
+        only: ['auction', 'ended', 'canEdit', 'isWinner', 'bids', 'bidCount'],
         onFinish: () => {
             if (!props.ended) {
                 retry = setTimeout(refreshEnded, 1500);
@@ -65,7 +73,7 @@ watch(countdown.done, (done) => {
 onUnmounted(() => clearTimeout(retry));
 
 const priceLabel = computed(() => {
-    const hasBid = props.auction.current_price !== null;
+    const hasBid = live.currentPrice !== null;
 
     if (props.ended) {
         return hasBid ? 'Sold for' : 'Ended without bids';
@@ -177,10 +185,11 @@ const specs = computed(() => {
                         class="text-4xl font-semibold tabular-nums"
                         :class="{
                             'text-muted-foreground':
-                                ended && auction.current_price === null,
+                                ended && live.currentPrice === null,
                         }"
+                        aria-live="polite"
                     >
-                        {{ formatCents(displayPrice(auction)) }}
+                        {{ formatCents(price) }}
                     </p>
 
                     <p v-if="!ended" class="text-sm text-muted-foreground">
@@ -195,8 +204,8 @@ const specs = computed(() => {
                             "
                             >{{ countdown.label.value }}</span
                         >
-                        · {{ formatDateTime(auction.ends_at) }} · Minimum
-                        increment {{ formatCents(auction.min_increment) }}
+                        · {{ formatDateTime(live.endsAt) }} · Minimum increment
+                        {{ formatCents(auction.min_increment) }}
                     </p>
                     <p v-else class="text-sm text-muted-foreground">
                         Ended {{ formatDateTime(auction.ends_at) }}
@@ -206,17 +215,35 @@ const specs = computed(() => {
                         You won this auction.
                     </p>
 
-                    <div v-if="!ended && isGuest" class="pt-4">
-                        <Button as-child class="w-full sm:w-auto">
-                            <Link :href="login()">Log in to bid</Link>
-                        </Button>
-                    </div>
-                    <p
-                        v-else-if="!ended && isSeller"
-                        class="pt-2 text-sm text-muted-foreground"
-                    >
-                        This is your listing.
-                    </p>
+                    <template v-if="!ended">
+                        <div v-if="isGuest" class="pt-4">
+                            <Button as-child class="w-full sm:w-auto">
+                                <Link :href="login()">Log in to bid</Link>
+                            </Button>
+                        </div>
+                        <p
+                            v-else-if="isSeller"
+                            class="pt-2 text-sm text-muted-foreground"
+                        >
+                            This is your listing.
+                        </p>
+                        <p
+                            v-else-if="iLead"
+                            class="pt-4 font-medium"
+                            role="status"
+                        >
+                            You are the highest bidder.
+                        </p>
+                        <div v-else class="flex flex-col gap-2 pt-4">
+                            <p v-if="outbid" class="font-medium" role="status">
+                                You've been outbid.
+                            </p>
+                            <BidForm
+                                :auction-id="auction.id"
+                                :min-next-bid="live.minNextBid"
+                            />
+                        </div>
+                    </template>
                 </div>
 
                 <div v-if="canEdit" class="flex gap-2">
@@ -273,16 +300,12 @@ const specs = computed(() => {
             </section>
         </div>
 
-        <section
-            v-if="auction.current_price === null"
-            class="flex flex-col gap-2"
-            aria-labelledby="bids"
-        >
-            <h2 id="bids" class="text-lg font-semibold">Bids</h2>
-            <p class="text-sm text-muted-foreground">
-                {{ ended ? 'No bids were placed.' : 'No bids yet.' }}
-            </p>
-        </section>
+        <BidHistory
+            :bids="live.bids"
+            :bid-count="live.bidCount"
+            :my-bidder-no="myBidderNo"
+            :ended="ended"
+        />
 
         <section class="flex max-w-prose flex-col gap-2">
             <h2 class="text-lg font-semibold">Description</h2>

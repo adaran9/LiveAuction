@@ -40,3 +40,7 @@ test('every service implements an interface from App\Interfaces', function () {
         expect($interfaces)->not->toBeEmpty("{$class} must implement an App\\Interfaces interface");
     }
 });
+
+arch('broadcast events carry scalars only, never models')
+    ->expect('App\Events')
+    ->not->toUse('App\Models');

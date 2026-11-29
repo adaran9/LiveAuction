@@ -42,7 +42,9 @@ return [
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
             'client_options' => [
-                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // A bid request must not hang when Reverb is down (the broadcast is rescued).
+                'timeout' => 2,
+                'connect_timeout' => 1,
             ],
         ],
 

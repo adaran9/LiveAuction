@@ -45,6 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $vin
  * @property string $location
  * @property bool $damaged
+ * @property-read int|null $bids_count
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -104,6 +105,14 @@ class Auction extends Model
     public function images(): HasMany
     {
         return $this->hasMany(AuctionImage::class)->orderBy('position');
+    }
+
+    /**
+     * @return HasMany<Bid, $this>
+     */
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class);
     }
 
     /**

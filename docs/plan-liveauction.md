@@ -158,3 +158,16 @@ Boost (`composer require laravel/boost --dev`, user runs `! php artisan boost:in
 - Larastan ships with the kit at level 7 (kept). Pint ships. JS format/lint is `vp check` (oxfmt/oxlint), used instead of a separate Prettier.
 - Installed: Pest 4.7.8 + pest-plugin-laravel, Reverb 1.14 (+ laravel-echo, pusher-js, @laravel/echo-vue), Boost 2.10.4 (`boost:install` pending, run by the user).
 - `.gitignore` from the kit ignores `CLAUDE.md`, `AGENTS.md`, `.claude/`, `boost.json`: agent files stay local; `docs/` is versioned.
+
+## 6. Slice 5 decisions (architect review + user, 2026-11-29)
+
+1. `bids.user_id` nullable + `nullOnDelete`; `bids.bidder_no` (usmallint) stored on a user's first bid per auction, so "Bidder N" stays stable after account deletion. UNIQUE(auction_id, amount); index(user_id, auction_id).
+2. The leading bidder cannot outbid themself (checked inside the same conditional UPDATE).
+3. Rejections are `ValidationException` on `amount` (like `AuctionService::locked()`), no `BidRejected` class.
+4. Page props carry `myBidderNo`; the client compares it with live events for "highest bidder" / "outbid". Payloads and props never contain user ids or names.
+5. Account deletion is also blocked while the user leads an auction with `closed_at IS NULL`.
+6. SQLite: WAL, busy_timeout 5000, `transaction_mode` IMMEDIATE. Reverb client timeout 2 s, connect timeout 1 s.
+7. Event payload: amount, min_next_bid (server-computed), bidder_no, bid_count, ends_at, created_at. Bid max $10,000,000.
+8. Resync on tab visibility / reconnect. Anti-sniping deferred (ends_at already in the payload).
+9. Postgres must stay at READ COMMITTED (REPEATABLE READ/SERIALIZABLE turns a lost race into a 500).
+10. Required tests: real two-process concurrency, Reverb down still saves the bid, privacy + labels (A, B, A -> 1, 2, 1).

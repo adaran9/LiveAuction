@@ -9,6 +9,7 @@ use App\Http\Requests\Auctions\SearchAuctionsRequest;
 use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
+use App\Interfaces\BidServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -18,7 +19,10 @@ use Inertia\Response;
 
 class AuctionController extends Controller implements HasMiddleware
 {
-    public function __construct(private readonly AuctionServiceInterface $auctions) {}
+    public function __construct(
+        private readonly AuctionServiceInterface $auctions,
+        private readonly BidServiceInterface $bids,
+    ) {}
 
     public static function middleware(): array
     {
@@ -52,6 +56,7 @@ class AuctionController extends Controller implements HasMiddleware
         return Inertia::render('auctions/Show', [
             'auction' => $model,
             ...$this->auctions->viewer($model, $userId),
+            ...$this->bids->pageState($model, $userId),
             // The countdown runs on the server's clock, not the visitor's.
             'serverNow' => now()->toIso8601String(),
             'options' => self::options(),

@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BodyType;
+use App\Enums\Fuel;
+use App\Enums\Transmission;
+use Carbon\CarbonImmutable;
+use Database\Factories\AuctionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Prices are integer cents.
+ *
+ * @property int $id
+ * @property int $seller_id
+ * @property int|null $winner_id
+ * @property string $title
+ * @property string $description
+ * @property int $starting_price
+ * @property int $min_increment
+ * @property int|null $current_price
+ * @property CarbonImmutable $ends_at
+ * @property CarbonImmutable|null $closed_at
+ * @property string $make
+ * @property string $model
+ * @property string|null $variant
+ * @property CarbonImmutable $first_registration
+ * @property int $mileage_km
+ * @property Fuel $fuel
+ * @property Transmission $transmission
+ * @property int $power_kw
+ * @property int|null $engine_cc
+ * @property BodyType $body_type
+ * @property string $color
+ * @property int $doors
+ * @property int $seats
+ * @property string|null $vin
+ * @property string $location
+ * @property bool $damaged
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
+#[Fillable([
+    'seller_id', 'title', 'description', 'starting_price', 'min_increment', 'ends_at',
+    'make', 'model', 'variant', 'first_registration', 'mileage_km', 'fuel', 'transmission',
+    'power_kw', 'engine_cc', 'body_type', 'color', 'doors', 'seats', 'vin', 'location', 'damaged',
+])]
+class Auction extends Model
+{
+    /** @use HasFactory<AuctionFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'starting_price' => 'integer',
+            'min_increment' => 'integer',
+            'current_price' => 'integer',
+            'ends_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'first_registration' => 'date',
+            'mileage_km' => 'integer',
+            'fuel' => Fuel::class,
+            'transmission' => Transmission::class,
+            'power_kw' => 'integer',
+            'engine_cc' => 'integer',
+            'body_type' => BodyType::class,
+            'doors' => 'integer',
+            'seats' => 'integer',
+            'damaged' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function winner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'winner_id');
+    }
+
+    /**
+     * @return HasMany<AuctionImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(AuctionImage::class)->orderBy('position');
+    }
+}

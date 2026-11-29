@@ -3,6 +3,9 @@ export type AuctionImage = {
     path: string;
     position: number;
     url: string;
+    /** Author and license when the photo requires attribution. */
+    credit?: string | null;
+    credit_url?: string | null;
 };
 
 /** Prices are integer cents; format with formatCents(). */
@@ -91,4 +94,18 @@ export type BidPlacedEvent = PublicBid & {
     bid_count: number;
     ends_at: string;
     reserve_met: boolean | null;
+};
+
+export type HomeStats = {
+    live: number;
+    bidsToday: number;
+    nextEndsAt: string | null;
+};
+
+export type SoldItem = {
+    id: number;
+    title: string;
+    price: number;
+    cover: string | null;
+    closed_at: string;
 };

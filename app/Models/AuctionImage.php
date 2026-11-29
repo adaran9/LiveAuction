@@ -16,11 +16,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $auction_id
  * @property string $path
  * @property int $position
+ * @property string|null $credit
+ * @property string|null $credit_url
  * @property-read string $url
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['auction_id', 'path', 'position'])]
+#[Fillable(['auction_id', 'path', 'position', 'credit', 'credit_url'])]
 #[Appends(['url'])]
 class AuctionImage extends Model
 {

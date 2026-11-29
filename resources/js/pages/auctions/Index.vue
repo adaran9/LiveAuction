@@ -4,6 +4,7 @@ import { SlidersHorizontal } from '@lucide/vue';
 import { computed, reactive } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionListRow from '@/components/auctions/AuctionListRow.vue';
+import FeaturedCar from '@/components/auctions/FeaturedCar.vue';
 import AuctionFilters from '@/components/auctions/AuctionFilters.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,8 @@ const props = defineProps<{
     filters: Filters;
     facets: AuctionFacets;
     options: CarOptions;
+    endingNext: AuctionListItem | null;
+    serverNow: string;
 }>();
 
 const state = reactive<Filters>({ ...props.filters });
@@ -85,13 +88,13 @@ const sorts = [
                     update in real time
                 </p>
             </div>
-            <Button
-                variant="outline"
-                class="self-start rounded-full border-white bg-transparent px-5 text-white hover:bg-white/10 hover:text-white sm:self-auto"
-                as-child
-            >
-                <Link :href="AuctionController.create()">Sell a car</Link>
-            </Button>
+            <FeaturedCar
+                v-if="endingNext"
+                :auction="endingNext"
+                :server-now="serverNow"
+                size="compact"
+                class="sm:w-96"
+            />
         </section>
 
         <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">

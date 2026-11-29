@@ -52,7 +52,7 @@ watch(
             <Button
                 type="submit"
                 size="lg"
-                class="bg-brand text-brand-foreground hover:bg-brand/90"
+                class="rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
                 :disabled="processing"
                 >Place bid</Button
             >

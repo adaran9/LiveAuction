@@ -89,4 +89,23 @@ interface AuctionServiceInterface
      * Tell watchers, once per auction, that it ends within the given minutes. Returns how many auctions.
      */
     public function remindEndingSoon(int $minutes = 15): int;
+
+    /**
+     * Live numbers for the home banner.
+     *
+     * @return array{live: int, bidsToday: int, nextEndsAt: string|null}
+     */
+    public function stats(): array;
+
+    /**
+     * Latest closed auctions that sold (no identities).
+     *
+     * @return list<array{id: int, title: string, price: int, cover: string|null, closed_at: string}>
+     */
+    public function recentlySold(int $limit = 6): array;
+
+    /**
+     * The open auction that ends first, with its cover.
+     */
+    public function endingNext(): ?Auction;
 }

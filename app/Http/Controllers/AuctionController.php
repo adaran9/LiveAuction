@@ -42,6 +42,8 @@ class AuctionController extends Controller implements HasMiddleware
             // Echo the filters as typed (price in dollars) so the form keeps its values.
             'filters' => array_filter($request->validated(), fn ($value) => $value !== null && $value !== ''),
             'facets' => $this->auctions->facets($filters['make'] ?? null),
+            'endingNext' => $this->auctions->endingNext(),
+            'serverNow' => now()->toIso8601String(),
             'options' => self::options(),
         ]);
     }

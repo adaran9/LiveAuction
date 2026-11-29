@@ -157,6 +157,19 @@ const specs = computed(() => {
                         class="size-full object-cover"
                     />
                 </div>
+                <p
+                    v-if="current?.credit"
+                    class="-mt-2 text-xs text-muted-foreground"
+                >
+                    Photo:
+                    <a
+                        :href="current.credit_url ?? undefined"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline underline-offset-2"
+                        >{{ current.credit }}</a
+                    >
+                </p>
                 <div
                     v-if="auction.images.length > 1"
                     class="grid grid-cols-6 gap-2"
@@ -285,7 +298,11 @@ const specs = computed(() => {
 
                     <template v-if="!ended">
                         <div v-if="isGuest" class="pt-4">
-                            <Button as-child class="w-full sm:w-auto">
+                            <Button
+                                as-child
+                                size="lg"
+                                class="w-full rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90 sm:w-auto"
+                            >
                                 <Link :href="login()">Log in to bid</Link>
                             </Button>
                         </div>

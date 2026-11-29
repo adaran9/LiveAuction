@@ -2,24 +2,203 @@
 
 namespace Database\Seeders;
 
+use App\Interfaces\AuctionServiceInterface;
+use App\Interfaces\PaymentServiceInterface;
+use App\Models\Auction;
+use App\Models\Bid;
+use App\Models\Payment;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\WatchlistItem;
+use Database\Seeders\Demo\CommonsPhotos;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * Demo data: real models with exact Wikimedia Commons photos and every auction state.
+ * Run with `php artisan migrate:fresh --seed`. All accounts use the password "password".
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    public function run(AuctionServiceInterface $auctions, PaymentServiceInterface $payments): void
+    {
+        $seller = User::factory()->create(['name' => 'Sam Seller', 'email' => 'seller@example.com']);
+        $dealer = User::factory()->create(['name' => 'Dana Dealer', 'email' => 'dealer@example.com']);
+        $buyer = User::factory()->create(['name' => 'Bea Buyer', 'email' => 'buyer@example.com']);
+        $third = User::factory()->create(['name' => 'Cal Third', 'email' => 'third@example.com']);
+
+        $sellers = [$seller, $dealer];
+        $bidders = [$buyer, $third, $dealer];
+
+        foreach (require __DIR__.'/Demo/cars.php' as $i => $car) {
+            $owner = $sellers[$i % 2];
+            $auction = $this->listing($car, $owner);
+            $this->photos($auction, $car);
+            $this->bids($auction, $car, array_values(array_filter($bidders, fn (User $u) => $u->id !== $owner->id)));
+
+            if (in_array($car['scenario'], ['sold', 'paid', 'unsold', 'nobids'], true)) {
+                $auctions->close($auction->id);
+            }
+
+            if ($car['scenario'] === 'paid') {
+                $payment = Payment::query()->where('auction_id', $auction->id)->first();
+                if ($payment !== null && $payment->user_id !== null) {
+                    $payments->pay($payment->id, $payment->user_id);
+                }
+            }
+        }
+
+        // Bea follows a few cars, including the ones ending soon.
+        Auction::query()->whereIn('make', ['Tesla', 'Porsche', 'Mazda', 'Volkswagen'])->pluck('id')
+            ->each(fn (int $id) => WatchlistItem::query()->create(['user_id' => $buyer->id, 'auction_id' => $id]));
+    }
 
     /**
-     * Seed the application's database.
+     * @param  array<string, mixed>  $car
      */
-    public function run(): void
+    private function listing(array $car, User $seller): Auction
     {
-        // User::factory(10)->create();
+        $endsAt = match ($car['scenario']) {
+            'soon' => now()->addMinutes(3),
+            'soon2' => now()->addMinutes(9),
+            'hour' => now()->addMinutes(50),
+            'sold' => now()->subHours(2),
+            'paid' => now()->subDay(),
+            'unsold' => now()->subHours(3),
+            'nobids' => now()->subHours(5),
+            default => now()->addHours(fake()->numberBetween(20, 140)),
+        };
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        return Auction::query()->create([
+            'seller_id' => $seller->id,
+            'title' => "{$car['make']} {$car['model']} {$car['variant']}",
+            'description' => $this->description($car),
+            'starting_price' => $car['start'] * 100,
+            'min_increment' => $this->increment($car['start']) * 100,
+            'reserve_price' => $car['reserve'] === null ? null : $car['reserve'] * 100,
+            'buy_now_price' => $car['buy_now'] === null ? null : $car['buy_now'] * 100,
+            'ends_at' => $endsAt,
+            'make' => $car['make'],
+            'model' => $car['model'],
+            'variant' => $car['variant'],
+            'first_registration' => sprintf('%d-%02d-15', $car['year'], fake()->numberBetween(1, 12)),
+            'mileage_km' => $car['km'],
+            'fuel' => $car['fuel'],
+            'transmission' => $car['transmission'],
+            'power_kw' => $car['kw'],
+            'engine_cc' => $car['cc'],
+            'body_type' => $car['body'],
+            'color' => $car['color'],
+            'doors' => $car['doors'],
+            'seats' => $car['seats'],
+            'vin' => strtoupper(fake()->bothify('???##############')),
+            'location' => $car['location'],
+            'damaged' => false,
         ]);
+    }
+
+    /**
+     * Copy the cached Commons photos into this auction, keeping each credit.
+     *
+     * @param  array<string, mixed>  $car
+     */
+    private function photos(Auction $auction, array $car): void
+    {
+        foreach (CommonsPhotos::fetch($car['slug'], $car['photos']) as $position => $photo) {
+            $path = "auctions/{$auction->id}/{$photo['file']}";
+            Storage::disk('public')->put($path, File::get(storage_path("app/demo-photos/{$car['slug']}/{$photo['file']}")));
+
+            $auction->images()->create([
+                'path' => $path,
+                'position' => $position,
+                'credit' => $photo['credit'],
+                'credit_url' => $photo['credit_url'],
+            ]);
+        }
+    }
+
+    /**
+     * A believable bid history: alternating bidders rising by the increment over the last day and a half.
+     * Sold / paid auctions end at or above the reserve, unsold ones below it; bids stay under buy now.
+     *
+     * @param  array<string, mixed>  $car
+     * @param  list<User>  $bidders
+     */
+    private function bids(Auction $auction, array $car, array $bidders): void
+    {
+        $count = match ($car['scenario']) {
+            'nobids' => 0,
+            'live' => fake()->numberBetween(0, 6),
+            default => fake()->numberBetween(4, 8),
+        };
+
+        if ($count === 0) {
+            return;
+        }
+
+        $step = $this->increment($car['start']);
+        $reserve = $car['reserve'];
+
+        if (in_array($car['scenario'], ['sold', 'paid'], true) && $reserve !== null) {
+            $step = max($step, (int) ceil(($reserve - $car['start']) / ($count - 1) / 100) * 100);
+        } elseif ($car['scenario'] === 'unsold' && $reserve !== null) {
+            $step = max(100, (int) floor(($reserve - $car['start'] - 100) / $count / 100) * 100);
+        }
+
+        $cap = $car['buy_now'] !== null ? $car['buy_now'] - 1 : PHP_INT_MAX;
+        $labels = [];
+        $at = $auction->ends_at->subHours(36);
+        $amount = $car['start'];
+        $last = $amount;
+
+        for ($n = 0; $n < $count && $amount <= $cap; $n++) {
+            $bidder = $bidders[$n % count($bidders)];
+            $labels[$bidder->id] ??= count($labels) + 1;
+            $at = $at->addMinutes(fake()->numberBetween(20, 240));
+
+            Bid::query()->create([
+                'auction_id' => $auction->id,
+                'user_id' => $bidder->id,
+                'bidder_no' => $labels[$bidder->id],
+                'amount' => $amount * 100,
+            ])->forceFill(['created_at' => $at->min(now()->subMinute())])->save();
+
+            $last = $amount;
+            $amount += $step;
+        }
+
+        $auction->forceFill(['current_price' => $last * 100])->save();
+    }
+
+    private function increment(int $start): int
+    {
+        return match (true) {
+            $start < 20000 => 100,
+            $start < 50000 => 250,
+            default => 1000,
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $car
+     */
+    private function description(array $car): string
+    {
+        $km = number_format($car['km']);
+        $owner = fake()->randomElement(['One owner', 'Two owners', 'Company car, one driver']);
+        $history = fake()->randomElement([
+            'full service history at an official dealer',
+            'complete service book, last service 3,000 km ago',
+            'all services documented, new brakes and tyres this year',
+        ]);
+        $extras = fake()->randomElement([
+            'LED headlights, adaptive cruise control, heated seats, rear camera',
+            'navigation, parking sensors front and rear, keyless entry, Apple CarPlay',
+            'panoramic roof, leather interior, blind spot assist, wireless charging',
+        ]);
+
+        return "{$owner}, {$history}. {$car['variant']}, first registered {$car['year']}, {$km} km.\n\n"
+            ."Equipment: {$extras}.\n\n"
+            ."Located in {$car['location']}. Viewing by appointment.";
     }
 }

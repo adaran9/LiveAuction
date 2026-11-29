@@ -3,15 +3,20 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionCard from '@/components/auctions/AuctionCard.vue';
+import FeaturedCar from '@/components/auctions/FeaturedCar.vue';
+import JustSold from '@/components/auctions/JustSold.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
-import type { AuctionListItem, CarOptions } from '@/types';
+import type { AuctionListItem, CarOptions, HomeStats, SoldItem } from '@/types';
 
 defineProps<{
     endingSoon: AuctionListItem[];
     newest: AuctionListItem[];
     makes: string[];
     options: CarOptions;
+    stats: HomeStats;
+    recentlySold: SoldItem[];
+    serverNow: string;
 }>();
 
 const make = ref('');
@@ -42,38 +47,73 @@ function search() {
 <template>
     <Head title="Live car auctions" />
 
-    <div class="flex flex-col gap-16">
-        <section class="flex max-w-2xl flex-col gap-6 pt-8">
-            <div class="flex flex-col gap-2">
-                <h1 class="text-4xl font-semibold tracking-tight">
-                    Live car auctions
-                </h1>
-                <p class="text-lg text-muted-foreground">
-                    Browse used cars with photos and full specs, then bid before
-                    the timer runs out.
-                </p>
+    <div class="flex flex-col gap-12">
+        <section
+            class="grid gap-6 overflow-hidden rounded-md bg-navy p-6 text-navy-foreground sm:p-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center"
+        >
+            <div class="flex flex-col gap-6">
+                <div class="flex flex-col gap-3">
+                    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+                        Live car auctions
+                    </h1>
+                    <p class="max-w-xl text-lg opacity-85">
+                        Real cars with photos and full specs. Bid live and watch
+                        every new bid arrive instantly.
+                    </p>
+                </div>
+
+                <dl class="flex flex-wrap gap-x-8 gap-y-3">
+                    <div>
+                        <dt class="text-sm opacity-75">Live now</dt>
+                        <dd class="text-2xl font-bold tabular-nums">
+                            {{ stats.live }}
+                            {{ stats.live === 1 ? 'car' : 'cars' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm opacity-75">Bids, last 24 h</dt>
+                        <dd class="text-2xl font-bold tabular-nums">
+                            {{ stats.bidsToday }}
+                        </dd>
+                    </div>
+                </dl>
+
+                <form
+                    class="flex flex-col gap-2 sm:flex-row"
+                    role="search"
+                    @submit.prevent="search"
+                >
+                    <label for="home-make" class="sr-only">Make</label>
+                    <NativeSelect
+                        id="home-make"
+                        class="h-11 bg-card text-card-foreground sm:w-64 dark:bg-card"
+                        :value="make"
+                        @change="
+                            make = ($event.target as HTMLSelectElement).value
+                        "
+                    >
+                        <option value="">All makes</option>
+                        <option v-for="m in makes" :key="m" :value="m">
+                            {{ m }}
+                        </option>
+                    </NativeSelect>
+                    <Button
+                        type="submit"
+                        size="lg"
+                        class="h-11 rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
+                        >Browse cars</Button
+                    >
+                </form>
             </div>
 
-            <form
-                class="flex flex-col gap-2 sm:flex-row"
-                role="search"
-                @submit.prevent="search"
-            >
-                <label for="home-make" class="sr-only">Make</label>
-                <NativeSelect
-                    id="home-make"
-                    class="h-10 sm:w-64"
-                    :value="make"
-                    @change="make = ($event.target as HTMLSelectElement).value"
-                >
-                    <option value="">All makes</option>
-                    <option v-for="m in makes" :key="m" :value="m">
-                        {{ m }}
-                    </option>
-                </NativeSelect>
-                <Button type="submit" size="lg">Browse cars</Button>
-            </form>
+            <FeaturedCar
+                v-if="endingSoon[0]"
+                :auction="endingSoon[0]"
+                :server-now="serverNow"
+            />
         </section>
+
+        <JustSold :items="recentlySold" />
 
         <template v-if="endingSoon.length">
             <section class="flex flex-col gap-6" aria-labelledby="ending-soon">

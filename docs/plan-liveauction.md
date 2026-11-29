@@ -219,3 +219,9 @@ Slice 10, simulated payments:
 - `payments` row created when an auction is won (closing or buy now): auction_id unique, buyer, amount (cents), status pending/paid, reference, paid_at.
 - `/payments/{id}`: buyer-only page with a "Pay (simulated)" button; paid sets a `SIM-` reference and notifies the seller. Won tab and My listings show pending / paid.
 - A buyer with a pending payment cannot delete the account.
+
+## 9. Real content (user, 2026-11-29, branch design/openlane)
+
+- Photos: Wikimedia Commons, CC BY / CC BY-SA / CC0 / public domain only; each photo keeps its author, license and source URL (`auction_images.credit`, `credit_url`) and the car page shows the credit under the photo.
+- `php artisan migrate:fresh --seed` builds a clean demo: 4 users (seller, buyer, third, dealer; password `password`), ~16 real models with real specs and every state (live, ending in minutes, sold + payment, paid, reserve not met, no bids), bid history, watchlist. Photos are downloaded once into `storage/app/demo-photos` and reused.
+- Banners with real data: Home hero (next car to end: photo, price, live countdown; live stats), "Just sold" strip (latest real results), catalogue banner "Ending next".

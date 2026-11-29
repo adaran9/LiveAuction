@@ -1,0 +1,43 @@
+<?php
+
+/*
+ * Demo catalogue: real models with real specs; trim, year and fuel match the pinned
+ * Wikimedia Commons photos exactly (first photo = cover; all photos of one listing show
+ * the same car, so the color matches). Prices in whole dollars.
+ * Scenarios: live, soon (ends in ~3 min), hour (~50 min), sold (won, payment due),
+ * paid, unsold (reserve not met), nobids (ended without bids).
+ */
+return [
+    ['slug' => 'vw-golf-8', 'make' => 'Volkswagen', 'model' => 'Golf', 'variant' => '1.5 eTSI Life', 'year' => 2021, 'km' => 48200, 'fuel' => 'petrol', 'transmission' => 'automatic', 'kw' => 110, 'cc' => 1498, 'body' => 'hatchback', 'color' => 'Moonstone Grey', 'doors' => 5, 'seats' => 5, 'location' => 'Cluj-Napoca, Romania', 'start' => 17900, 'reserve' => 19500, 'buy_now' => 23500, 'scenario' => 'soon',
+        'photos' => ['Volkswagen Golf VIII 1X7A0353.jpg']],
+    ['slug' => 'bmw-x3-g01', 'make' => 'BMW', 'model' => 'X3', 'variant' => 'xDrive20d M Sport', 'year' => 2020, 'km' => 86400, 'fuel' => 'diesel', 'transmission' => 'automatic', 'kw' => 140, 'cc' => 1995, 'body' => 'suv', 'color' => 'Phytonic Blue', 'doors' => 5, 'seats' => 5, 'location' => 'Munich, Germany', 'start' => 27500, 'reserve' => 31000, 'buy_now' => null, 'scenario' => 'live',
+        'photos' => ['BMW X3 (G01) China (26).jpg', 'BMW X3 (G01) China (11).jpg']],
+    ['slug' => 'audi-a4-avant-b9', 'make' => 'Audi', 'model' => 'A4 Avant', 'variant' => '2.0 TDI Sport', 'year' => 2018, 'km' => 124300, 'fuel' => 'diesel', 'transmission' => 'automatic', 'kw' => 110, 'cc' => 1968, 'body' => 'estate', 'color' => 'Brilliant Black', 'doors' => 5, 'seats' => 5, 'location' => 'Milan, Italy', 'start' => 16500, 'reserve' => null, 'buy_now' => 21900, 'scenario' => 'live',
+        'photos' => ['Audi A4 Avant B9 Brilliant Black (1).jpg', 'Audi A4 Avant B9 Brilliant Black (2).jpg']],
+    ['slug' => 'tesla-model-3', 'make' => 'Tesla', 'model' => 'Model 3', 'variant' => 'Long Range AWD', 'year' => 2021, 'km' => 46800, 'fuel' => 'electric', 'transmission' => 'automatic', 'kw' => 366, 'cc' => null, 'body' => 'sedan', 'color' => 'Pearl White', 'doors' => 4, 'seats' => 5, 'location' => 'Amsterdam, Netherlands', 'start' => 26500, 'reserve' => 30000, 'buy_now' => 35500, 'scenario' => 'hour',
+        'photos' => ['2021 Tesla Model 3, front 11.10.21.jpg', '2021 Tesla Model 3, rear 11.10.21.jpg']],
+    ['slug' => 'skoda-octavia-4-combi', 'make' => 'Skoda', 'model' => 'Octavia Combi', 'variant' => '2.0 TDI Style', 'year' => 2024, 'km' => 21400, 'fuel' => 'diesel', 'transmission' => 'automatic', 'kw' => 110, 'cc' => 1968, 'body' => 'estate', 'color' => 'Moon White', 'doors' => 5, 'seats' => 5, 'location' => 'Prague, Czech Republic', 'start' => 24400, 'reserve' => null, 'buy_now' => null, 'scenario' => 'live',
+        'photos' => ['Škoda Octavia IV Combi Facelift DSC 6047.jpg']],
+    ['slug' => 'toyota-rav4-xa50', 'make' => 'Toyota', 'model' => 'RAV4', 'variant' => '2.5 Plug-in Hybrid GR Sport', 'year' => 2023, 'km' => 24100, 'fuel' => 'plugin_hybrid', 'transmission' => 'automatic', 'kw' => 225, 'cc' => 2487, 'body' => 'suv', 'color' => 'Emotional Red', 'doors' => 5, 'seats' => 5, 'location' => 'Lyon, France', 'start' => 36800, 'reserve' => 39000, 'buy_now' => 45900, 'scenario' => 'sold',
+        'photos' => ['Toyota RAV4 Plug-in Hybrid GR Sport IMG 9891.jpg', 'Toyota RAV4 Plug-in Hybrid GR Sport IMG 9896.jpg']],
+    ['slug' => 'mercedes-c-w206', 'make' => 'Mercedes-Benz', 'model' => 'C-Class', 'variant' => 'C 220 d AMG Line', 'year' => 2022, 'km' => 41500, 'fuel' => 'diesel', 'transmission' => 'automatic', 'kw' => 147, 'cc' => 1993, 'body' => 'sedan', 'color' => 'High-Tech Silver', 'doors' => 4, 'seats' => 5, 'location' => 'Stuttgart, Germany', 'start' => 33500, 'reserve' => 37000, 'buy_now' => null, 'scenario' => 'live',
+        'photos' => ['Mercedes-Benz W206 IMG 6380.jpg', 'Mercedes-Benz W206 IMG 5796.jpg']],
+    ['slug' => 'volvo-xc60-2', 'make' => 'Volvo', 'model' => 'XC60', 'variant' => 'B5 AWD Inscription', 'year' => 2022, 'km' => 52300, 'fuel' => 'hybrid', 'transmission' => 'automatic', 'kw' => 184, 'cc' => 1969, 'body' => 'suv', 'color' => 'Silver Dawn', 'doors' => 5, 'seats' => 5, 'location' => 'Gothenburg, Sweden', 'start' => 33000, 'reserve' => 38000, 'buy_now' => null, 'scenario' => 'unsold',
+        'photos' => ['Volvo XC60 II Shishi 01 2022-03-11.jpg', 'Volvo XC60 II Shishi 02 2022-03-11.jpg']],
+    ['slug' => 'ford-kuga-3', 'make' => 'Ford', 'model' => 'Kuga', 'variant' => '2.5 FHEV AWD ST-Line', 'year' => 2024, 'km' => 15800, 'fuel' => 'hybrid', 'transmission' => 'automatic', 'kw' => 134, 'cc' => 2488, 'body' => 'suv', 'color' => 'Magnetic Grey', 'doors' => 5, 'seats' => 5, 'location' => 'Cologne, Germany', 'start' => 27800, 'reserve' => null, 'buy_now' => 33900, 'scenario' => 'live',
+        'photos' => ['Ford Kuga 2.5 Duratec FHEV AWD ST-Line (III, Facelift) – f 16082025.jpg', 'Ford Kuga 2.5 Duratec FHEV AWD ST-Line (III, Facelift) – h 16082025.jpg']],
+    ['slug' => 'hyundai-tucson-nx4', 'make' => 'Hyundai', 'model' => 'Tucson', 'variant' => '1.6 T-GDi Plug-in Hybrid', 'year' => 2022, 'km' => 33600, 'fuel' => 'plugin_hybrid', 'transmission' => 'automatic', 'kw' => 195, 'cc' => 1598, 'body' => 'suv', 'color' => 'White Cream', 'doors' => 5, 'seats' => 5, 'location' => 'Bucharest, Romania', 'start' => 26900, 'reserve' => 29000, 'buy_now' => 33500, 'scenario' => 'paid',
+        'photos' => ['Hyundai Tucson (NX4, SWB) PHEV 1X7A1858.jpg', 'Hyundai Tucson (NX4, SWB) PHEV 1X7A1859.jpg']],
+    ['slug' => 'peugeot-3008-2', 'make' => 'Peugeot', 'model' => '3008', 'variant' => '1.5 BlueHDi Allure', 'year' => 2019, 'km' => 89400, 'fuel' => 'diesel', 'transmission' => 'automatic', 'kw' => 96, 'cc' => 1499, 'body' => 'suv', 'color' => 'Pearl White', 'doors' => 5, 'seats' => 5, 'location' => 'Brest, France', 'start' => 15500, 'reserve' => null, 'buy_now' => null, 'scenario' => 'nobids',
+        'photos' => ['Peugeot-3008-II-BegMeil-1-byRundvald.jpg', 'Peugeot-3008-II-BegMeil-2-byRundvald.jpg', 'Peugeot-3008-II-BegMeil-3-byRundvald.jpg']],
+    ['slug' => 'renault-clio-5', 'make' => 'Renault', 'model' => 'Clio', 'variant' => 'E-Tech Full Hybrid 145 Esprit Alpine', 'year' => 2023, 'km' => 19900, 'fuel' => 'hybrid', 'transmission' => 'automatic', 'kw' => 105, 'cc' => 1598, 'body' => 'hatchback', 'color' => 'Iron Blue', 'doors' => 5, 'seats' => 5, 'location' => 'Madrid, Spain', 'start' => 16900, 'reserve' => null, 'buy_now' => 20900, 'scenario' => 'live',
+        'photos' => ['Renault Clio V (2023) Esprit Alpine Automesse Ludwigsburg 2023 1X7A0012.jpg', 'Renault Clio V (2023) Esprit Alpine Automesse Ludwigsburg 2023 1X7A0015.jpg']],
+    ['slug' => 'kia-sportage-nq5', 'make' => 'Kia', 'model' => 'Sportage', 'variant' => '1.6 T-GDi Plug-in Hybrid', 'year' => 2022, 'km' => 28200, 'fuel' => 'plugin_hybrid', 'transmission' => 'automatic', 'kw' => 195, 'cc' => 1598, 'body' => 'suv', 'color' => 'Steel Grey', 'doors' => 5, 'seats' => 5, 'location' => 'Vienna, Austria', 'start' => 28500, 'reserve' => 31500, 'buy_now' => null, 'scenario' => 'live',
+        'photos' => ['Kia Sportage Plug-in-Hybrid (NQ5) 1X7A0317.jpg']],
+    ['slug' => 'mazda-mx5-nd', 'make' => 'Mazda', 'model' => 'MX-5', 'variant' => '2.0 Skyactiv-G Sports-Line', 'year' => 2019, 'km' => 31200, 'fuel' => 'petrol', 'transmission' => 'manual', 'kw' => 135, 'cc' => 1998, 'body' => 'convertible', 'color' => 'Platinum Quartz', 'doors' => 2, 'seats' => 2, 'location' => 'Vienna, Austria', 'start' => 21500, 'reserve' => 24000, 'buy_now' => null, 'scenario' => 'soon2',
+        'photos' => ['Mazda MX-5 (ND) 1X7A7471.jpg']],
+    ['slug' => 'dacia-duster-2', 'make' => 'Dacia', 'model' => 'Duster', 'variant' => '1.5 Blue dCi 4x4 Prestige', 'year' => 2021, 'km' => 64100, 'fuel' => 'diesel', 'transmission' => 'manual', 'kw' => 85, 'cc' => 1461, 'body' => 'suv', 'color' => 'Arizona Orange', 'doors' => 5, 'seats' => 5, 'location' => 'Brașov, Romania', 'start' => 11500, 'reserve' => null, 'buy_now' => 14900, 'scenario' => 'live',
+        'photos' => ['Dacia Duster II Facelift IAA 2021 1X7A0132.jpg']],
+    ['slug' => 'porsche-911-992', 'make' => 'Porsche', 'model' => '911', 'variant' => 'Carrera S', 'year' => 2020, 'km' => 22600, 'fuel' => 'petrol', 'transmission' => 'automatic', 'kw' => 331, 'cc' => 2981, 'body' => 'coupe', 'color' => 'Carrara White', 'doors' => 2, 'seats' => 4, 'location' => 'Zurich, Switzerland', 'start' => 98000, 'reserve' => 110000, 'buy_now' => null, 'scenario' => 'live',
+        'photos' => ['Porsche 992 Carrera S coupe IMG 5832.jpg', 'Porsche 992 Carrera S coupe IMG 5838.jpg', 'Porsche 992 Carrera S coupe IMG 5843.jpg', 'Porsche 992 Carrera S coupe IMG 5847.jpg']],
+];

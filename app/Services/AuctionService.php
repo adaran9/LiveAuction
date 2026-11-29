@@ -18,6 +18,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -290,6 +291,42 @@ class AuctionService implements AuctionServiceInterface
             });
 
         return $reminded;
+    }
+
+    public function stats(): array
+    {
+        $next = Auction::query()->open()->orderBy('ends_at')->value('ends_at');
+
+        return [
+            'live' => Auction::query()->open()->count(),
+            'bidsToday' => Bid::query()->where('created_at', '>=', now()->subDay())->count(),
+            'nextEndsAt' => $next === null ? null : Carbon::parse($next)->toIso8601String(),
+        ];
+    }
+
+    public function recentlySold(int $limit = 6): array
+    {
+        $rows = Auction::query()
+            ->whereNotNull('closed_at')
+            ->whereNotNull('winner_id')
+            ->with('cover')
+            ->latest('closed_at')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Auction $a) => [
+                'id' => $a->id,
+                'title' => $a->title,
+                'price' => (int) $a->current_price,
+                'cover' => $a->cover?->url,
+                'closed_at' => (string) $a->closed_at?->toIso8601String(),
+            ])->all();
+
+        return array_values($rows);
+    }
+
+    public function endingNext(): ?Auction
+    {
+        return Auction::query()->open()->with('cover')->withCount('bids')->orderBy('ends_at')->first();
     }
 
     private function isEditable(Auction $auction): bool

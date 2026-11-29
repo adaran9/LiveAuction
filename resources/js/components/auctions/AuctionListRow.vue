@@ -80,9 +80,7 @@ const tags = computed(() =>
 
                 <div class="flex min-w-0 flex-1 flex-col gap-4">
                     <div>
-                        <p
-                            class="text-xs font-semibold uppercase"
-                        >
+                        <p class="text-xs font-semibold uppercase">
                             {{
                                 a.current_price === null
                                     ? 'Starting price'

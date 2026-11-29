@@ -13,6 +13,9 @@ class HomeController extends Controller
         return Inertia::render('Home', [
             ...$auctions->featured(),
             'makes' => $auctions->facets(null)['makes'],
+            'stats' => $auctions->stats(),
+            'recentlySold' => $auctions->recentlySold(),
+            'serverNow' => now()->toIso8601String(),
             'options' => AuctionController::options(),
         ]);
     }

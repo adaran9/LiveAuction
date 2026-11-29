@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from '@lucide/vue';
+import { Bookmark, Car, Gavel, LogOut, Settings } from '@lucide/vue';
+import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -29,6 +30,36 @@ defineProps<Props>();
             <UserInfo :user="user" :show-email="true" />
         </div>
     </DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuGroup>
+        <DropdownMenuItem :as-child="true">
+            <Link
+                class="block w-full cursor-pointer"
+                :href="AccountController.bids()"
+            >
+                <Gavel class="mr-2 h-4 w-4" />
+                My bids
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link
+                class="block w-full cursor-pointer"
+                :href="AccountController.auctions()"
+            >
+                <Car class="mr-2 h-4 w-4" />
+                My listings
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link
+                class="block w-full cursor-pointer"
+                :href="AccountController.watchlist()"
+            >
+                <Bookmark class="mr-2 h-4 w-4" />
+                Watchlist
+            </Link>
+        </DropdownMenuItem>
+    </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">

@@ -198,3 +198,24 @@ Slice 6/7 decisions (architect review + user "ok tot", 2026-11-29):
 - Lazy closing: opening an expired auction runs the same idempotent close; the scheduler is the safety net. One transaction per auction; `AuctionEnded` once.
 - Seller account deletion blocked while any of their auctions has `closed_at IS NULL`.
 - `reserve_met` in the BidPlaced payload; countdown retries only while it has hit zero.
+
+## 8. Slices 8-10 decisions (taken by Claude; user asked to build without approval stops, 2026-11-29)
+
+Slice 8, account pages (all behind auth, SiteLayout):
+
+- `/account/bids` tabs active (leading / outbid), won, lost; `/account/auctions` (my listings: active, sold, not sold); `/account/watchlist`.
+- `/dashboard` redirects to `/account/bids` (Fortify's home stays `/dashboard`). User menu links to the three pages.
+- Watchlist: table `watchlist` (user_id, auction_id, created_at, unique pair); `POST /auctions/{id}/watch` toggles. Watch button on the car page for logged-in non-sellers.
+- Services: `WatchlistService`, `UserActivityService` (my bids / my listings; expired auctions in the list are lazily closed).
+
+Slice 9, notifications (in-app only, database channel):
+
+- Outbid (previous leader), AuctionWon (winner), AuctionResult (seller: sold / not sold), WatchedEndingSoon (watchers, once, < 15 min left, via `auctions:remind` every minute + `auctions.ending_soon_notified_at`), PaymentReceived (seller, slice 10).
+- Bell in the header with unread count (shared Inertia prop) and the latest 10; opening marks them read. Not pushed live: the count refreshes on navigation.
+- Payloads: auction id, title, amount (cents), never other users' identities.
+
+Slice 10, simulated payments:
+
+- `payments` row created when an auction is won (closing or buy now): auction_id unique, buyer, amount (cents), status pending/paid, reference, paid_at.
+- `/payments/{id}`: buyer-only page with a "Pay (simulated)" button; paid sets a `SIM-` reference and notifies the seller. Won tab and My listings show pending / paid.
+- A buyer with a pending payment cannot delete the account.

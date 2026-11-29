@@ -1,14 +1,21 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+// Fortify sends users to /dashboard after login; their bids are the dashboard.
+Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('account.bids'))->name('dashboard');
+
+Route::middleware('auth')->prefix('account')->name('account.')->controller(AccountController::class)->group(function () {
+    Route::get('bids', 'bids')->name('bids');
+    Route::get('auctions', 'auctions')->name('auctions');
+    Route::get('watchlist', 'watchlist')->name('watchlist');
 });
 
 Route::resource('auctions', AuctionController::class)->where(['auction' => '[0-9]+']);
@@ -22,5 +29,10 @@ Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
     ->whereNumber('auction')
     ->middleware(['auth', 'throttle:10,1'])
     ->name('auctions.buy-now');
+
+Route::post('auctions/{auction}/watch', [WatchController::class, 'store'])
+    ->whereNumber('auction')
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('auctions.watch');
 
 require __DIR__.'/settings.php';

@@ -1,0 +1,74 @@
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
+import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
+import AuctionRow from '@/components/account/AuctionRow.vue';
+import { Button } from '@/components/ui/button';
+import { formatCents } from '@/lib/auction';
+
+type Row = {
+    id: number;
+    title: string;
+    cover: string | null;
+    current_price: number | null;
+    starting_price: number;
+    reserve_price: number | null;
+    ends_at: string;
+    bids_count: number;
+    status: 'active' | 'sold' | 'unsold';
+};
+
+defineProps<{ listings: Row[] }>();
+
+const statusLabel: Record<Row['status'], string> = {
+    active: 'Live',
+    sold: 'Sold',
+    unsold: 'Not sold',
+};
+</script>
+
+<template>
+    <Head title="My listings" />
+
+    <div class="flex max-w-3xl flex-col gap-6">
+        <div class="flex items-center justify-between gap-4">
+            <h1 class="text-2xl font-semibold tracking-tight">My listings</h1>
+            <Button as-child>
+                <Link :href="AuctionController.create()">Sell a car</Link>
+            </Button>
+        </div>
+
+        <ul v-if="listings.length" class="divide-y">
+            <AuctionRow
+                v-for="row in listings"
+                :id="row.id"
+                :key="row.id"
+                :title="row.title"
+                :cover="row.cover"
+                :status="statusLabel[row.status]"
+                :ends-at="row.ends_at"
+                :ended="row.status !== 'active'"
+            >
+                <template #details>
+                    <p class="text-sm text-muted-foreground tabular-nums">
+                        {{ row.bids_count }}
+                        {{ row.bids_count === 1 ? 'bid' : 'bids' }}
+                        <template v-if="row.reserve_price">
+                            · reserve
+                            {{ formatCents(row.reserve_price) }}</template
+                        >
+                    </p>
+                </template>
+                <template #aside>
+                    <p class="text-sm font-semibold tabular-nums">
+                        {{
+                            formatCents(row.current_price ?? row.starting_price)
+                        }}
+                    </p>
+                </template>
+            </AuctionRow>
+        </ul>
+        <p v-else class="text-sm text-muted-foreground">
+            You haven't listed a car yet.
+        </p>
+    </div>
+</template>

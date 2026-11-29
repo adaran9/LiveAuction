@@ -5,6 +5,7 @@ import AuctionController from '@/actions/App/Http/Controllers/AuctionController'
 import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
+import WatchButton from '@/components/auctions/WatchButton.vue';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ const props = defineProps<{
     minNextBid: number;
     myBidderNo: number | null;
     reserveMet: boolean | null;
+    isWatching: boolean;
 }>();
 
 const page = usePage();
@@ -181,9 +183,17 @@ const specs = computed(() => {
 
             <section class="flex flex-col gap-6">
                 <div class="flex flex-col gap-1">
-                    <h1 class="text-2xl font-semibold tracking-tight">
-                        {{ auction.title }}
-                    </h1>
+                    <div class="flex items-start justify-between gap-4">
+                        <h1 class="text-2xl font-semibold tracking-tight">
+                            {{ auction.title }}
+                        </h1>
+                        <WatchButton
+                            v-if="!isGuest && !isSeller"
+                            class="shrink-0"
+                            :auction-id="auction.id"
+                            :watching="isWatching"
+                        />
+                    </div>
                     <p class="text-sm text-muted-foreground">
                         {{ formatKm(auction.mileage_km) }} ·
                         {{ labelOf(options.fuel, auction.fuel) }} ·

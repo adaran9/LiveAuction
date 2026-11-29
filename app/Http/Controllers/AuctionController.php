@@ -10,6 +10,7 @@ use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -22,6 +23,7 @@ class AuctionController extends Controller implements HasMiddleware
     public function __construct(
         private readonly AuctionServiceInterface $auctions,
         private readonly BidServiceInterface $bids,
+        private readonly WatchlistServiceInterface $watchlist,
     ) {}
 
     public static function middleware(): array
@@ -58,6 +60,7 @@ class AuctionController extends Controller implements HasMiddleware
             'auction' => $model,
             ...$this->auctions->viewer($model, $userId),
             ...$this->bids->pageState($model, $userId),
+            'isWatching' => $this->watchlist->isWatching($model->id, $userId),
             // The countdown runs on the server's clock, not the visitor's.
             'serverNow' => now()->toIso8601String(),
             'options' => self::options(),

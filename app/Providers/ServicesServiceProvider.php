@@ -5,9 +5,13 @@ namespace App\Providers;
 use App\Interfaces\AccountServiceInterface;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\UserActivityServiceInterface;
+use App\Interfaces\WatchlistServiceInterface;
 use App\Services\AccountService;
 use App\Services\AuctionService;
 use App\Services\BidService;
+use App\Services\UserActivityService;
+use App\Services\WatchlistService;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -22,5 +26,7 @@ class ServicesServiceProvider extends ServiceProvider
         AuctionServiceInterface::class => AuctionService::class,
         AccountServiceInterface::class => AccountService::class,
         BidServiceInterface::class => BidService::class,
+        WatchlistServiceInterface::class => WatchlistService::class,
+        UserActivityServiceInterface::class => UserActivityService::class,
     ];
 }

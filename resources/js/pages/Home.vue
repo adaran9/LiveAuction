@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Gavel, KeyRound, Search } from '@lucide/vue';
 import { ref } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionCard from '@/components/auctions/AuctionCard.vue';
@@ -7,6 +8,7 @@ import FeaturedCar from '@/components/auctions/FeaturedCar.vue';
 import JustSold from '@/components/auctions/JustSold.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
+import { register } from '@/routes';
 import type { AuctionListItem, CarOptions, HomeStats, SoldItem } from '@/types';
 
 defineProps<{
@@ -23,16 +25,25 @@ const make = ref('');
 
 const steps = [
     {
-        title: 'Find a car',
-        body: 'Filter by make, fuel, year, mileage and price. Every listing has photos and full specs.',
+        icon: Search,
+        title: 'Find your car',
+        body: 'Filter by make, fuel, year, mileage and price. Every listing has real photos, full specs and a live countdown.',
+        cta: 'Browse cars',
+        href: AuctionController.index(),
     },
     {
+        icon: Gavel,
         title: 'Bid live',
-        body: 'Create an account and bid. New bids appear for everyone instantly, no refresh needed.',
+        body: 'Create a free account and bid. Every new bid appears for everyone instantly, and a bid in the last minute adds one more minute.',
+        cta: 'Create an account',
+        href: register(),
     },
     {
-        title: 'Win when the timer ends',
-        body: 'The highest bid when the countdown reaches zero wins the car.',
+        icon: KeyRound,
+        title: 'Win and pay',
+        body: 'The highest bid when the timer ends wins, if it meets the reserve. Pay from My bids and arrange the pick-up.',
+        cta: 'See cars ending soon',
+        href: AuctionController.index(),
     },
 ];
 
@@ -174,20 +185,43 @@ function search() {
         </section>
 
         <section class="flex flex-col gap-6" aria-labelledby="how">
-            <h2 id="how" class="text-xl font-semibold">How it works</h2>
-            <ol class="grid gap-6 sm:grid-cols-3">
+            <div class="flex flex-col gap-1">
+                <h2 id="how" class="text-2xl font-bold tracking-tight">
+                    How it works
+                </h2>
+                <p class="text-muted-foreground">
+                    From browsing to keys in hand, in three steps.
+                </p>
+            </div>
+            <ol class="grid gap-4 md:grid-cols-3">
                 <li
                     v-for="(step, index) in steps"
                     :key="step.title"
-                    class="flex flex-col gap-1"
+                    class="flex flex-col gap-4 rounded-md border bg-card p-6"
                 >
-                    <span class="text-sm text-muted-foreground tabular-nums">{{
-                        index + 1
-                    }}</span>
-                    <span class="font-medium">{{ step.title }}</span>
-                    <span class="text-sm text-muted-foreground">{{
-                        step.body
-                    }}</span>
+                    <div class="flex items-center justify-between">
+                        <span
+                            class="flex size-11 items-center justify-center rounded-full bg-brand/10 text-brand"
+                            aria-hidden="true"
+                        >
+                            <component :is="step.icon" class="size-5" />
+                        </span>
+                        <span
+                            class="text-sm font-semibold text-muted-foreground tabular-nums"
+                            >Step {{ index + 1 }}</span
+                        >
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <h3 class="text-lg font-semibold">{{ step.title }}</h3>
+                        <p class="text-sm text-muted-foreground">
+                            {{ step.body }}
+                        </p>
+                    </div>
+                    <Link
+                        :href="step.href"
+                        class="mt-auto inline-flex h-6 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
+                        >{{ step.cta }} →</Link
+                    >
                 </li>
             </ol>
         </section>

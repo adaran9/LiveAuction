@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import AccountController from '@/actions/App/Http/Controllers/AccountController';
+import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { home, login, register } from '@/routes';
+import { edit } from '@/routes/profile';
+
+const page = usePage();
+const signedIn = computed(() => Boolean(page.props.auth.user));
+
+// Only links to pages that exist.
+const columns = computed(() => [
+    {
+        title: 'Buy',
+        links: [
+            { label: 'Browse cars', href: AuctionController.index() },
+            {
+                label: 'Ending soon',
+                href: AuctionController.index({ query: { sort: 'ending' } }),
+            },
+            {
+                label: 'Just listed',
+                href: AuctionController.index({ query: { sort: 'newest' } }),
+            },
+        ],
+    },
+    {
+        title: 'Sell',
+        links: [
+            { label: 'Sell a car', href: AuctionController.create() },
+            { label: 'My listings', href: AccountController.auctions() },
+        ],
+    },
+    {
+        title: 'Account',
+        links: signedIn.value
+            ? [
+                  { label: 'My bids', href: AccountController.bids() },
+                  { label: 'Watchlist', href: AccountController.watchlist() },
+                  { label: 'Settings', href: edit() },
+              ]
+            : [
+                  { label: 'Log in', href: login() },
+                  { label: 'Register', href: register() },
+              ],
+    },
+]);
+</script>
+
+<template>
+    <footer class="mt-16 bg-navy text-navy-foreground">
+        <div
+            class="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]"
+        >
+            <div class="flex flex-col gap-3">
+                <Link
+                    :href="home()"
+                    class="flex items-center gap-2 font-semibold"
+                >
+                    <span
+                        class="flex size-8 items-center justify-center rounded-md bg-brand text-white"
+                    >
+                        <AppLogoIcon class="size-6 fill-current" />
+                    </span>
+                    LiveAuction
+                </Link>
+                <p class="max-w-xs text-sm opacity-80">
+                    Live car auctions with real-time bidding, anti-sniping and
+                    transparent results.
+                </p>
+            </div>
+
+            <nav
+                v-for="column in columns"
+                :key="column.title"
+                :aria-label="column.title"
+                class="flex flex-col gap-3"
+            >
+                <h2 class="text-sm font-semibold">{{ column.title }}</h2>
+                <ul class="flex flex-col gap-2 text-sm">
+                    <li v-for="link in column.links" :key="link.label">
+                        <Link
+                            :href="link.href"
+                            class="inline-flex h-6 items-center underline-offset-4 opacity-80 hover:underline hover:opacity-100"
+                            >{{ link.label }}</Link
+                        >
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-t border-white/15">
+            <div
+                class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs opacity-80 sm:flex-row sm:justify-between"
+            >
+                <p>
+                    © {{ new Date().getFullYear() }} LiveAuction. Demo project.
+                </p>
+                <p>
+                    Car photos from
+                    <a
+                        href="https://commons.wikimedia.org"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline underline-offset-2"
+                        >Wikimedia Commons</a
+                    >; author and license under each photo.
+                </p>
+            </div>
+        </div>
+    </footer>
+</template>

@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogo from '@/components/AppLogo.vue';
+import NotificationBell from '@/components/NotificationBell.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +41,7 @@ const user = computed(() => page.props.auth.user as User | null);
             </nav>
 
             <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                <NotificationBell v-if="user" />
                 <DropdownMenu v-if="user">
                     <DropdownMenuTrigger as-child>
                         <Button

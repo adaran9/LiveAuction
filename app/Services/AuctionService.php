@@ -7,12 +7,18 @@ use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
+use App\Models\User;
+use App\Models\WatchlistItem;
+use App\Notifications\AuctionResult;
+use App\Notifications\AuctionWon;
+use App\Notifications\WatchedEndingSoon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -225,7 +231,10 @@ class AuctionService implements AuctionServiceInterface
             if ($sold) {
                 $winnerId = Bid::query()->where('auction_id', $id)->where('amount', $auction->current_price)->value('user_id');
                 Auction::query()->whereKey($id)->update(['winner_id' => $winnerId]);
+                User::query()->find((int) $winnerId)?->notify(new AuctionWon($id, $auction->title, (int) $auction->current_price));
             }
+
+            $auction->seller?->notify(new AuctionResult($id, $auction->title, $sold ? $auction->current_price : null));
 
             AuctionEnded::dispatch($id, $auction->current_price, $sold, $reserveMet);
 
@@ -245,6 +254,35 @@ class AuctionService implements AuctionServiceInterface
             });
 
         return $closed;
+    }
+
+    public function remindEndingSoon(int $minutes = 15): int
+    {
+        $reminded = 0;
+
+        Auction::query()
+            ->whereNull('closed_at')
+            ->whereNull('ending_soon_notified_at')
+            ->where('ends_at', '>', now())
+            ->where('ends_at', '<=', now()->addMinutes($minutes))
+            ->select(['id', 'title'])
+            ->chunkById(100, function ($auctions) use (&$reminded) {
+                foreach ($auctions as $auction) {
+                    // Claim first, so overlapping runs never remind twice.
+                    $claimed = Auction::query()->whereKey($auction->id)->whereNull('ending_soon_notified_at')
+                        ->update(['ending_soon_notified_at' => now()]);
+
+                    if ($claimed === 0) {
+                        continue;
+                    }
+
+                    $watchers = User::query()->whereIn('id', WatchlistItem::query()->where('auction_id', $auction->id)->select('user_id'))->get();
+                    Notification::send($watchers, new WatchedEndingSoon($auction->id, $auction->title));
+                    $reminded++;
+                }
+            });
+
+        return $reminded;
     }
 
     private function isEditable(Auction $auction): bool

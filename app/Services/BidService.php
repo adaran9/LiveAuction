@@ -7,6 +7,10 @@ use App\Events\BidPlaced;
 use App\Interfaces\BidServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
+use App\Models\User;
+use App\Notifications\AuctionResult;
+use App\Notifications\AuctionWon;
+use App\Notifications\Outbid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +44,13 @@ class BidService implements BidServiceInterface
 
             $bid = $this->record($auctionId, $userId, $amount);
             $auction = Auction::query()->findOrFail($auctionId);
+
+            // The bidder just below this one was leading until now.
+            $previousLeader = Bid::query()->where('auction_id', $auctionId)->where('amount', '<', $amount)
+                ->orderByDesc('amount')->value('user_id');
+            if ($previousLeader !== null && $previousLeader !== $userId) {
+                User::query()->find((int) $previousLeader)?->notify(new Outbid($auctionId, $auction->title, $amount));
+            }
 
             BidPlaced::dispatch(
                 $auctionId,
@@ -82,6 +93,10 @@ class BidService implements BidServiceInterface
             $bid = $this->record($auctionId, $userId, (int) $auction->buy_now_price);
 
             AuctionEnded::dispatch($auctionId, $auction->current_price, true, $this->reserveMet($auction) ?? true);
+
+            $price = (int) $auction->current_price;
+            User::query()->find($userId)?->notify(new AuctionWon($auctionId, $auction->title, $price));
+            $auction->seller?->notify(new AuctionResult($auctionId, $auction->title, $price));
 
             return $bid;
         });

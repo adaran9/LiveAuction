@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,10 @@ Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
     ->whereNumber('auction')
     ->middleware(['auth', 'throttle:10,1'])
     ->name('auctions.buy-now');
+
+Route::post('notifications/read', [NotificationController::class, 'markAllRead'])
+    ->middleware('auth')
+    ->name('notifications.read');
 
 Route::post('auctions/{auction}/watch', [WatchController::class, 'store'])
     ->whereNumber('auction')

@@ -84,4 +84,9 @@ interface AuctionServiceInterface
      * Close every ended, unclosed auction. Returns how many were closed.
      */
     public function closeExpired(): int;
+
+    /**
+     * Tell watchers, once per auction, that it ends within the given minutes. Returns how many auctions.
+     */
+    public function remindEndingSoon(int $minutes = 15): int;
 }

@@ -48,3 +48,7 @@ arch('broadcast events carry scalars only, never models')
 arch('console commands go through service interfaces, never models')
     ->expect('App\Console')
     ->not->toUse('App\Models');
+
+arch('notifications carry scalars only, never models')
+    ->expect('App\Notifications')
+    ->not->toUse('App\Models');

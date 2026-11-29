@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Safety net for lazy closing (opening an ended auction closes it too).
 Schedule::command('auctions:close')->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('auctions:remind')->everyMinute()->withoutOverlapping()->onOneServer();

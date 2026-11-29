@@ -33,7 +33,8 @@ test('the previous leader is told they were outbid; nobody else is', function ()
         ->and(typesOf($b))->toBe([])
         ->and($a->fresh()->notifications->first()->data)->toMatchArray([
             'auction_id' => $auction->id,
-            'message' => "You've been outbid on {$auction->title}. Current bid \$10,100.",
+            'key' => "You've been outbid on :title. Current bid :amount.",
+            'replace' => ['title' => $auction->title, 'amount' => '$10,100'],
         ]);
 });
 
@@ -47,7 +48,7 @@ test('closing tells the winner they won and the seller it sold', function () {
 
     expect(typesOf($winner))->toBe([AuctionWon::class])
         ->and(typesOf($auction->seller))->toBe([AuctionResult::class])
-        ->and($auction->seller->fresh()->notifications->first()->data['message'])->toBe("{$auction->title} sold for \$12,000.");
+        ->and($auction->seller->fresh()->notifications->first()->data['replace'])->toBe(['title' => $auction->title, 'amount' => '$12,000']);
 });
 
 test('an unsold auction tells only the seller', function () {
@@ -59,7 +60,7 @@ test('an unsold auction tells only the seller', function () {
     app(AuctionServiceInterface::class)->closeExpired();
 
     expect(typesOf($bidder))->toBe([])
-        ->and($auction->seller->fresh()->notifications->first()->data['message'])->toBe("{$auction->title} ended without a sale.");
+        ->and($auction->seller->fresh()->notifications->first()->data['key'])->toBe(':title ended without a sale.');
 });
 
 test('buy now notifies the buyer and the seller', function () {
@@ -92,7 +93,7 @@ test('notification data never carries other users identities', function () {
     placeAs($b, $auction, '10100');
 
     $data = $a->fresh()->notifications->first()->data;
-    expect(array_keys($data))->toEqualCanonicalizing(['auction_id', 'title', 'message'])
+    expect(array_keys($data))->toEqualCanonicalizing(['auction_id', 'title', 'key', 'replace'])
         ->and(json_encode($data))->not->toContain($b->name);
 });
 

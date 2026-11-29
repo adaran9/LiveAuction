@@ -9,8 +9,8 @@ class AuctionWon extends AuctionNotification
         parent::__construct($auctionId, $title);
     }
 
-    protected function message(): string
+    protected function message(): array
     {
-        return __('You won :title for :amount.', ['title' => $this->title, 'amount' => self::dollars($this->price)]);
+        return ['You won :title for :amount.', ['title' => $this->title, 'amount' => self::dollars($this->price)]];
     }
 }

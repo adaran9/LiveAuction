@@ -36,7 +36,8 @@ defineProps<{
                 >{{ title }}</Link
             >
             <p class="text-sm text-muted-foreground">
-                {{ ended ? 'Ended' : 'Ends' }} {{ formatDateTime(endsAt) }}
+                {{ ended ? $t('Ended') : $t('Ends') }}
+                {{ formatDateTime(endsAt) }}
             </p>
             <slot name="details" />
         </div>

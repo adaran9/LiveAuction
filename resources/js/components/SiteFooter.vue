@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
@@ -13,37 +14,40 @@ const signedIn = computed(() => Boolean(page.props.auth.user));
 // Only links to pages that exist.
 const columns = computed(() => [
     {
-        title: 'Buy',
+        title: trans('Buy'),
         links: [
-            { label: 'Browse cars', href: AuctionController.index() },
+            { label: trans('Browse cars'), href: AuctionController.index() },
             {
-                label: 'Ending soon',
+                label: trans('Ending soon'),
                 href: AuctionController.index({ query: { sort: 'ending' } }),
             },
             {
-                label: 'Just listed',
+                label: trans('Just listed'),
                 href: AuctionController.index({ query: { sort: 'newest' } }),
             },
         ],
     },
     {
-        title: 'Sell',
+        title: trans('Sell'),
         links: [
-            { label: 'Sell a car', href: AuctionController.create() },
-            { label: 'My listings', href: AccountController.auctions() },
+            { label: trans('Sell a car'), href: AuctionController.create() },
+            { label: trans('My listings'), href: AccountController.auctions() },
         ],
     },
     {
-        title: 'Account',
+        title: trans('Account'),
         links: signedIn.value
             ? [
-                  { label: 'My bids', href: AccountController.bids() },
-                  { label: 'Watchlist', href: AccountController.watchlist() },
-                  { label: 'Settings', href: edit() },
+                  { label: trans('My bids'), href: AccountController.bids() },
+                  {
+                      label: trans('Watchlist'),
+                      href: AccountController.watchlist(),
+                  },
+                  { label: trans('Settings'), href: edit() },
               ]
             : [
-                  { label: 'Log in', href: login() },
-                  { label: 'Register', href: register() },
+                  { label: trans('Log in'), href: login() },
+                  { label: trans('Register'), href: register() },
               ],
     },
 ]);
@@ -64,11 +68,14 @@ const columns = computed(() => [
                     >
                         <AppLogoIcon class="size-6 fill-current" />
                     </span>
-                    LiveAuction
+                    {{ $t('LiveAuction') }}
                 </Link>
                 <p class="max-w-xs text-sm opacity-80">
-                    Live car auctions with real-time bidding, anti-sniping and
-                    transparent results.
+                    {{
+                        $t(
+                            'Live car auctions with real-time bidding, anti-sniping and transparent results.',
+                        )
+                    }}
                 </p>
             </div>
 
@@ -96,17 +103,18 @@ const columns = computed(() => [
                 class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs opacity-80 sm:flex-row sm:justify-between"
             >
                 <p>
-                    © {{ new Date().getFullYear() }} LiveAuction. Demo project.
+                    © {{ new Date().getFullYear() }}
+                    {{ $t('LiveAuction. Demo project.') }}
                 </p>
                 <p>
-                    Car photos from
+                    {{ $t('Car photos from') }}
                     <a
                         href="https://commons.wikimedia.org"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="underline underline-offset-2"
-                        >Wikimedia Commons</a
-                    >; author and license under each photo.
+                        >{{ $t('Wikimedia Commons') }}</a
+                    >{{ $t('; author and license under each photo.') }}
                 </p>
             </div>
         </div>

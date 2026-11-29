@@ -38,7 +38,7 @@ defineProps<Props>();
                 :href="AccountController.bids()"
             >
                 <Gavel class="mr-2 h-4 w-4" />
-                My bids
+                {{ $t('My bids') }}
             </Link>
         </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
@@ -47,7 +47,7 @@ defineProps<Props>();
                 :href="AccountController.auctions()"
             >
                 <Car class="mr-2 h-4 w-4" />
-                My listings
+                {{ $t('My listings') }}
             </Link>
         </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
@@ -56,7 +56,7 @@ defineProps<Props>();
                 :href="AccountController.watchlist()"
             >
                 <Bookmark class="mr-2 h-4 w-4" />
-                Watchlist
+                {{ $t('Watchlist') }}
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
@@ -65,7 +65,7 @@ defineProps<Props>();
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />
-                Settings
+                {{ $t('Settings') }}
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
@@ -79,7 +79,7 @@ defineProps<Props>();
             data-test="logout-button"
         >
             <LogOut class="mr-2 h-4 w-4" />
-            Log out
+            {{ $t('Log out') }}
         </Link>
     </DropdownMenuItem>
 </template>

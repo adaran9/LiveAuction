@@ -8,14 +8,16 @@ defineProps<{ options: CarOptions }>();
 </script>
 
 <template>
-    <Head title="Sell a car" />
+    <Head :title="$t('Sell a car')" />
 
     <div class="flex flex-col gap-8">
-        <h1 class="text-2xl font-semibold tracking-tight">Sell a car</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">
+            {{ $t('Sell a car') }}
+        </h1>
         <AuctionForm
             :form="AuctionController.store.form()"
             :options="options"
-            submit-label="Publish auction"
+            :submit-label="$t('Publish auction')"
         />
     </div>
 </template>

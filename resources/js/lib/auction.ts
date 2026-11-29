@@ -1,4 +1,8 @@
+import { getActiveLanguage } from 'laravel-vue-i18n';
 import type { Auction, AuctionListItem, Option } from '@/types';
+
+/** Dates follow the chosen language; money stays in US dollars ($12,500). */
+const dateLocale = () => (getActiveLanguage() === 'ro' ? 'ro-RO' : 'en-US');
 
 const usd = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -12,14 +16,14 @@ export function formatCents(cents: number): string {
 }
 
 export function formatDateTime(iso: string): string {
-    return new Intl.DateTimeFormat('en-US', {
+    return new Intl.DateTimeFormat(dateLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short',
     }).format(new Date(iso));
 }
 
 export function formatKm(km: number): string {
-    return `${new Intl.NumberFormat('en-US').format(km)} km`;
+    return `${new Intl.NumberFormat(dateLocale()).format(km)} km`;
 }
 
 /** The price shown to buyers: the leading bid, or the starting price before any bid. */

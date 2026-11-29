@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Head, Link } from '@inertiajs/vue3';
 import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
 import { computed, ref } from 'vue';
@@ -20,34 +21,40 @@ type Row = {
 const props = defineProps<{ active: Row[]; won: Row[]; lost: Row[] }>();
 
 const tabs = [
-    { key: 'active', label: 'Active' },
-    { key: 'won', label: 'Won' },
-    { key: 'lost', label: 'Lost' },
+    { key: 'active', label: trans('Active') },
+    { key: 'won', label: trans('Won') },
+    { key: 'lost', label: trans('Lost') },
 ] as const;
 
 const tab = ref<(typeof tabs)[number]['key']>('active');
 const rows = computed(() => props[tab.value]);
 
 const statusLabel: Record<Row['status'], string> = {
-    leading: 'Highest bidder',
-    outbid: 'Outbid',
-    won: 'Won',
-    lost: 'Lost',
+    leading: trans('Highest bidder'),
+    outbid: trans('Outbid'),
+    won: trans('Won'),
+    lost: trans('Lost'),
 };
 const empty = {
-    active: 'No active bids. Find a car and place your first bid.',
+    active: trans('No active bids. Find a car and place your first bid.'),
     won: "You haven't won an auction yet.",
-    lost: 'No lost auctions.',
+    lost: trans('No lost auctions.'),
 };
 </script>
 
 <template>
-    <Head title="My bids" />
+    <Head :title="$t('My bids')" />
 
     <div class="flex max-w-3xl flex-col gap-6">
-        <h1 class="text-2xl font-semibold tracking-tight">My bids</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">
+            {{ $t('My bids') }}
+        </h1>
 
-        <div role="tablist" aria-label="Bids" class="flex gap-1 border-b">
+        <div
+            role="tablist"
+            :aria-label="$t('Bids')"
+            class="flex gap-1 border-b"
+        >
             <button
                 v-for="t in tabs"
                 :key="t.key"
@@ -80,7 +87,8 @@ const empty = {
             >
                 <template #details>
                     <p class="text-sm tabular-nums">
-                        Your highest bid {{ formatCents(row.my_bid) }}
+                        {{ $t('Your highest bid') }}
+                        {{ formatCents(row.my_bid) }}
                     </p>
                 </template>
                 <template #aside>
@@ -95,8 +103,8 @@ const empty = {
                         class="text-sm underline underline-offset-4"
                         >{{
                             row.payment.status === 'paid'
-                                ? 'Paid · receipt'
-                                : 'Pay now'
+                                ? $t('Paid · receipt')
+                                : $t('Pay now')
                         }}</Link
                     >
                 </template>

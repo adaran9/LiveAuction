@@ -20,7 +20,7 @@ defineProps<{ auctionId: number; watching: boolean }>();
             :disabled="processing"
         >
             <Bookmark :class="watching ? 'fill-current' : ''" />
-            {{ watching ? 'Watching' : 'Watch' }}
+            {{ watching ? $t('Watching') : $t('Watch') }}
         </Button>
     </Form>
 </template>

@@ -20,10 +20,12 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Payment" />
+    <Head :title="$t('Payment')" />
 
     <div class="flex max-w-xl flex-col gap-6">
-        <h1 class="text-2xl font-semibold tracking-tight">Payment</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">
+            {{ $t('Payment') }}
+        </h1>
 
         <div class="flex items-center gap-4">
             <div
@@ -45,9 +47,9 @@ defineProps<{
 
         <div class="flex flex-col gap-1 rounded-lg border p-6">
             <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                Amount
+                {{ $t('Amount') }}
                 <Badge variant="secondary">{{
-                    payment.status === 'paid' ? 'Paid' : 'To pay'
+                    payment.status === 'paid' ? $t('Paid') : $t('To pay')
                 }}</Badge>
             </div>
             <p class="text-4xl font-semibold tabular-nums">
@@ -58,9 +60,9 @@ defineProps<{
                 v-if="payment.status === 'paid'"
                 class="text-sm text-muted-foreground"
             >
-                Paid
+                {{ $t('Paid') }}
                 {{ payment.paid_at ? formatDateTime(payment.paid_at) : '' }}
-                · Reference
+                {{ $t('· Reference') }}
                 <span class="font-medium text-foreground">{{
                     payment.reference
                 }}</span>
@@ -73,12 +75,16 @@ defineProps<{
                     v-slot="{ errors, processing }"
                 >
                     <p class="text-sm text-muted-foreground">
-                        Payments are simulated for now: no card is needed and no
-                        money is charged.
+                        {{
+                            $t(
+                                'Payments are simulated for now: no card is needed and no money is charged.',
+                            )
+                        }}
                     </p>
                     <div>
                         <Button type="submit" size="lg" :disabled="processing"
-                            >Pay {{ formatCents(payment.amount) }}</Button
+                            >{{ $t('Pay') }}
+                            {{ formatCents(payment.amount) }}</Button
                         >
                     </div>
                     <InputError :message="errors.payment" />

@@ -12,10 +12,10 @@ class AuctionResult extends AuctionNotification
         parent::__construct($auctionId, $title);
     }
 
-    protected function message(): string
+    protected function message(): array
     {
         return $this->soldFor === null
-            ? __(':title ended without a sale.', ['title' => $this->title])
-            : __(':title sold for :amount.', ['title' => $this->title, 'amount' => self::dollars($this->soldFor)]);
+            ? [':title ended without a sale.', ['title' => $this->title]]
+            : [':title sold for :amount.', ['title' => $this->title, 'amount' => self::dollars($this->soldFor)]];
     }
 }

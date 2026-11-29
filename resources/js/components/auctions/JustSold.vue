@@ -13,7 +13,9 @@ defineProps<{ items: SoldItem[] }>();
         class="flex flex-col gap-4"
         aria-labelledby="just-sold"
     >
-        <h2 id="just-sold" class="text-xl font-semibold">Just sold</h2>
+        <h2 id="just-sold" class="text-xl font-semibold">
+            {{ $t('Just sold') }}
+        </h2>
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <li v-for="item in items" :key="item.id">
                 <Link
@@ -35,7 +37,7 @@ defineProps<{ items: SoldItem[] }>();
                             {{ item.title }}
                         </p>
                         <p class="text-sm tabular-nums">
-                            Sold for
+                            {{ $t('Sold for') }}
                             <span class="font-semibold">{{
                                 formatCents(item.price)
                             }}</span>

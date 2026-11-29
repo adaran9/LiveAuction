@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
@@ -31,11 +32,13 @@ const specs = computed(() => [
 
 const tags = computed(() =>
     [
-        a.value.buy_now_price ? 'Buy now available' : null,
+        a.value.buy_now_price ? trans('Buy now available') : null,
         a.value.bids_count
-            ? `${a.value.bids_count} ${a.value.bids_count === 1 ? 'bid' : 'bids'}`
-            : 'No bids yet',
-        a.value.damaged ? 'Damaged' : null,
+            ? trans(a.value.bids_count === 1 ? ':count bid' : ':count bids', {
+                  count: String(a.value.bids_count),
+              })
+            : trans('No bids yet'),
+        a.value.damaged ? trans('Damaged') : null,
     ].filter((t): t is string => t !== null),
 );
 </script>
@@ -56,7 +59,9 @@ const tags = computed(() =>
                         {{ formatKm(a.mileage_km) }}</span
                     >
                 </h2>
-                <p class="text-sm text-muted-foreground">Live auction</p>
+                <p class="text-sm text-muted-foreground">
+                    {{ $t('Live auction') }}
+                </p>
             </div>
 
             <div class="flex flex-col gap-4 sm:flex-row">
@@ -74,7 +79,7 @@ const tags = computed(() =>
                         class="bg-muted px-3 py-1.5 text-sm font-semibold tabular-nums"
                         :class="countdown.lastMinute.value ? 'text-danger' : ''"
                     >
-                        Ends in {{ countdown.label.value }}
+                        {{ $t('Ends in') }} {{ countdown.label.value }}
                     </p>
                 </div>
 
@@ -83,8 +88,8 @@ const tags = computed(() =>
                         <p class="text-xs font-semibold uppercase">
                             {{
                                 a.current_price === null
-                                    ? 'Starting price'
-                                    : 'Current bid'
+                                    ? $t('Starting price')
+                                    : $t('Current bid')
                             }}
                         </p>
                         <p class="text-xl font-bold tabular-nums">
@@ -94,7 +99,8 @@ const tags = computed(() =>
                             v-if="a.buy_now_price"
                             class="text-sm text-muted-foreground tabular-nums"
                         >
-                            Buy now {{ formatCents(a.buy_now_price) }}
+                            {{ $t('Buy now') }}
+                            {{ formatCents(a.buy_now_price) }}
                         </p>
                     </div>
                     <ul

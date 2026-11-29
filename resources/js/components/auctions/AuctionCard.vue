@@ -49,8 +49,8 @@ const year = computed(() =>
                     <p class="text-xs text-muted-foreground">
                         {{
                             auction.current_price === null
-                                ? 'Starting price'
-                                : `Current bid · ${auction.bids_count} ${auction.bids_count === 1 ? 'bid' : 'bids'}`
+                                ? $t('Starting price')
+                                : `${$t('Current bid')} · ${$t(auction.bids_count === 1 ? ':count bid' : ':count bids', { count: String(auction.bids_count) })}`
                         }}
                     </p>
                     <p class="text-lg font-semibold tabular-nums">
@@ -59,9 +59,12 @@ const year = computed(() =>
                 </div>
                 <div class="text-right text-xs text-muted-foreground">
                     <p v-if="auction.buy_now_price" class="tabular-nums">
-                        Buy now {{ formatCents(auction.buy_now_price) }}
+                        {{ $t('Buy now') }}
+                        {{ formatCents(auction.buy_now_price) }}
                     </p>
-                    <p>Ends {{ formatDateTime(auction.ends_at) }}</p>
+                    <p>
+                        {{ $t('Ends') }} {{ formatDateTime(auction.ends_at) }}
+                    </p>
                 </div>
             </div>
         </div>

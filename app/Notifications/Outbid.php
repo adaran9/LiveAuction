@@ -9,8 +9,8 @@ class Outbid extends AuctionNotification
         parent::__construct($auctionId, $title);
     }
 
-    protected function message(): string
+    protected function message(): array
     {
-        return __("You've been outbid on :title. Current bid :amount.", ['title' => $this->title, 'amount' => self::dollars($this->currentBid)]);
+        return ["You've been outbid on :title. Current bid :amount.", ['title' => $this->title, 'amount' => self::dollars($this->currentBid)]];
     }
 }

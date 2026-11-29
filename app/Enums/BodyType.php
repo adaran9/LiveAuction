@@ -15,13 +15,13 @@ enum BodyType: string
     public function label(): string
     {
         return match ($this) {
-            self::Hatchback => 'Hatchback',
-            self::Sedan => 'Sedan',
-            self::Estate => 'Estate',
-            self::Suv => 'SUV',
-            self::Coupe => 'Coupe',
-            self::Convertible => 'Convertible',
-            self::Van => 'Van',
+            self::Hatchback => __('Hatchback'),
+            self::Sedan => __('Sedan'),
+            self::Estate => __('Estate'),
+            self::Suv => __('SUV'),
+            self::Coupe => __('Coupe'),
+            self::Convertible => __('Convertible'),
+            self::Van => __('Van'),
         };
     }
 }

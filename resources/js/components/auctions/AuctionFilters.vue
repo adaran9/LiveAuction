@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,29 +32,39 @@ function set(key: Key, event: Event) {
 const id = (key: string) => `${props.idPrefix}-${key}`;
 
 const enumSelects = [
-    { key: 'fuel', label: 'Fuel', items: props.options.fuel },
+    { key: 'fuel', label: trans('Fuel'), items: props.options.fuel },
     {
         key: 'transmission',
-        label: 'Gearbox',
+        label: trans('Gearbox'),
         items: props.options.transmission,
     },
-    { key: 'body_type', label: 'Body', items: props.options.body_type },
+    { key: 'body_type', label: trans('Body'), items: props.options.body_type },
 ] as const;
 
 const numbers = [
-    { key: 'year_from', label: 'Year from', placeholder: 'Any' },
-    { key: 'year_to', label: 'Year to', placeholder: 'Any' },
-    { key: 'mileage_max', label: 'Max mileage (km)', placeholder: 'Any' },
-    { key: 'price_max', label: 'Max price ($)', placeholder: 'Any' },
+    { key: 'year_from', label: trans('Year from'), placeholder: trans('Any') },
+    { key: 'year_to', label: trans('Year to'), placeholder: trans('Any') },
+    {
+        key: 'mileage_max',
+        label: trans('Max mileage (km)'),
+        placeholder: trans('Any'),
+    },
+    {
+        key: 'price_max',
+        label: trans('Max price ($)'),
+        placeholder: trans('Any'),
+    },
 ] as const;
 </script>
 
 <template>
     <div class="flex flex-col gap-6">
         <div class="grid gap-2">
-            <Label :for="id('make')">Make</Label>
+            <Label :for="id('make')">{{ $t('Make') }}</Label>
             <NativeSelect :id="id('make')" @change="set('make', $event)">
-                <option value="" :selected="!filters.make">Any make</option>
+                <option value="" :selected="!filters.make">
+                    {{ $t('Any make') }}
+                </option>
                 <option
                     v-for="make in facets.makes"
                     :key="make"
@@ -66,14 +77,18 @@ const numbers = [
         </div>
 
         <div class="grid gap-2">
-            <Label :for="id('model')">Model</Label>
+            <Label :for="id('model')">{{ $t('Model') }}</Label>
             <NativeSelect
                 :id="id('model')"
                 :disabled="!filters.make"
                 @change="set('model', $event)"
             >
                 <option value="" :selected="!filters.model">
-                    {{ filters.make ? 'Any model' : 'Choose a make first' }}
+                    {{
+                        filters.make
+                            ? $t('Any model')
+                            : $t('Choose a make first')
+                    }}
                 </option>
                 <option
                     v-for="model in facets.models"
@@ -92,7 +107,9 @@ const numbers = [
                 :id="id(select.key)"
                 @change="set(select.key, $event)"
             >
-                <option value="" :selected="!filters[select.key]">Any</option>
+                <option value="" :selected="!filters[select.key]">
+                    {{ $t('Any') }}
+                </option>
                 <option
                     v-for="item in select.items"
                     :key="item.value"

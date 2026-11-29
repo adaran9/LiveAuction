@@ -6,6 +6,13 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 import SiteLayout from '@/layouts/SiteLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { configureEcho } from '@laravel/echo-vue';
+import { i18nVue } from 'laravel-vue-i18n';
+
+// All translations bundled up front so server rendering and hydration use the same language.
+const translations = import.meta.glob<{ default: Record<string, string> }>(
+    '../../lang/*.json',
+    { eager: true },
+);
 
 configureEcho({
     broadcaster: 'reverb',
@@ -30,7 +37,14 @@ void createInertiaApp({
                 return AppLayout;
         }
     },
-    withApp: (app) => {
+    withApp: (app, { page }) => {
+        app.use(i18nVue, {
+            lang: (page.props.locale as string | undefined) ?? 'en',
+            fallbackLang: 'en',
+            resolve: (lang: string) =>
+                translations[`../../lang/${lang}.json`]?.default ?? {},
+        });
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {

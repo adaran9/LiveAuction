@@ -10,8 +10,8 @@ enum Transmission: string
     public function label(): string
     {
         return match ($this) {
-            self::Manual => 'Manual',
-            self::Automatic => 'Automatic',
+            self::Manual => __('Manual'),
+            self::Automatic => __('Automatic'),
         };
     }
 }

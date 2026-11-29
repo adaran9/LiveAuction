@@ -13,7 +13,7 @@ defineProps<{
 <template>
     <section class="flex flex-col gap-4" aria-labelledby="bids">
         <h2 id="bids" class="text-lg font-semibold">
-            Bids
+            {{ $t('Bids') }}
             <span
                 v-if="bidCount"
                 class="font-normal text-muted-foreground tabular-nums"
@@ -22,7 +22,7 @@ defineProps<{
         </h2>
 
         <p v-if="!bids.length" class="text-sm text-muted-foreground">
-            {{ ended ? 'No bids were placed.' : 'No bids yet.' }}
+            {{ ended ? $t('No bids were placed.') : $t('No bids yet.') }}
         </p>
 
         <ol v-else class="flex max-w-md flex-col divide-y" aria-live="polite">
@@ -34,8 +34,8 @@ defineProps<{
                 <span :class="index === 0 ? 'font-medium' : ''">
                     {{
                         bid.bidder_no === myBidderNo
-                            ? 'You'
-                            : `Bidder ${bid.bidder_no}`
+                            ? $t('You')
+                            : $t('Bidder :n', { n: String(bid.bidder_no) })
                     }}
                 </span>
                 <span class="flex items-baseline gap-4">
@@ -56,7 +56,8 @@ defineProps<{
             v-if="bidCount > bids.length"
             class="text-sm text-muted-foreground tabular-nums"
         >
-            and {{ bidCount - bids.length }} earlier bids
+            {{ $t('and') }} {{ bidCount - bids.length }}
+            {{ $t('earlier bids') }}
         </p>
     </section>
 </template>

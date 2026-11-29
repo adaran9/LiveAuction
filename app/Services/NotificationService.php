@@ -15,7 +15,10 @@ class NotificationService implements NotificationServiceInterface
         $latest = $user->notifications()->limit($limit)->get()
             ->map(fn (DatabaseNotification $n) => [
                 'id' => (string) $n->id,
-                'message' => (string) ($n->data['message'] ?? ''),
+                // Rendered in the reader's language (older rows kept a ready-made message).
+                'message' => isset($n->data['key'])
+                    ? __((string) $n->data['key'], (array) ($n->data['replace'] ?? []))
+                    : (string) ($n->data['message'] ?? ''),
                 'url' => route('auctions.show', (int) ($n->data['auction_id'] ?? 0), false),
                 'read' => $n->read_at !== null,
                 'created_at' => $n->created_at?->toIso8601String(),

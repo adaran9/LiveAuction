@@ -4,8 +4,8 @@ namespace App\Notifications;
 
 class WatchedEndingSoon extends AuctionNotification
 {
-    protected function message(): string
+    protected function message(): array
     {
-        return __(':title ends in less than 15 minutes.', ['title' => $this->title]);
+        return [':title ends in less than 15 minutes.', ['title' => $this->title]];
     }
 }

@@ -14,7 +14,12 @@ abstract class AuctionNotification extends Notification
         public readonly string $title,
     ) {}
 
-    abstract protected function message(): string;
+    /**
+     * Translation key (English text) and its replacements.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    abstract protected function message(): array;
 
     /**
      * @return list<string>
@@ -25,14 +30,19 @@ abstract class AuctionNotification extends Notification
     }
 
     /**
-     * @return array{auction_id: int, title: string, message: string}
+     * Stored as a key + replacements so every reader sees it in their own language.
+     *
+     * @return array{auction_id: int, title: string, key: string, replace: array<string, string>}
      */
     public function toArray(object $notifiable): array
     {
+        [$key, $replace] = $this->message();
+
         return [
             'auction_id' => $this->auctionId,
             'title' => $this->title,
-            'message' => $this->message(),
+            'key' => $key,
+            'replace' => $replace,
         ];
     }
 

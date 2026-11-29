@@ -4,12 +4,15 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+Route::post('locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
 
 // Fortify sends users to /dashboard after login; their bids are the dashboard.
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('account.bids'))->name('dashboard');

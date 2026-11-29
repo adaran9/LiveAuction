@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getActiveLanguage, trans } from 'laravel-vue-i18n';
 import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
@@ -95,13 +96,15 @@ const priceLabel = computed(() => {
 
     if (props.ended) {
         if (!hasBid) {
-            return 'Ended without bids';
+            return trans('Ended without bids');
         }
 
-        return live.reserveMet === false ? 'Reserve not met' : 'Sold for';
+        return live.reserveMet === false
+            ? trans('Reserve not met')
+            : trans('Sold for');
     }
 
-    return hasBid ? 'Current bid' : 'Starting price';
+    return hasBid ? trans('Current bid') : trans('Starting price');
 });
 const lockedError = computed(
     () => (page.props.errors as Record<string, string>).auction,
@@ -114,26 +117,29 @@ const specs = computed(() => {
     const a = props.auction;
 
     return [
-        ['Make', a.make],
-        ['Model', a.model],
-        ['Version', a.variant ?? '—'],
+        [trans('Make'), a.make],
+        [trans('Model'), a.model],
+        [trans('Version'), a.variant ?? '—'],
         [
             'First registration',
-            new Intl.DateTimeFormat('en-US', {
-                month: 'short',
-                year: 'numeric',
-            }).format(new Date(a.first_registration)),
+            new Intl.DateTimeFormat(
+                getActiveLanguage() === 'ro' ? 'ro-RO' : 'en-US',
+                {
+                    month: 'short',
+                    year: 'numeric',
+                },
+            ).format(new Date(a.first_registration)),
         ],
-        ['Mileage', formatKm(a.mileage_km)],
-        ['Fuel', labelOf(props.options.fuel, a.fuel)],
-        ['Gearbox', labelOf(props.options.transmission, a.transmission)],
-        ['Power', `${a.power_kw} kW (${horsepower(a.power_kw)} hp)`],
-        ['Engine', a.engine_cc ? `${a.engine_cc} cc` : '—'],
-        ['Body', labelOf(props.options.body_type, a.body_type)],
-        ['Color', a.color],
-        ['Doors / seats', `${a.doors} / ${a.seats}`],
-        ['Damaged', a.damaged ? 'Yes' : 'No'],
-        ['Location', a.location],
+        [trans('Mileage'), formatKm(a.mileage_km)],
+        [trans('Fuel'), labelOf(props.options.fuel, a.fuel)],
+        [trans('Gearbox'), labelOf(props.options.transmission, a.transmission)],
+        [trans('Power'), `${a.power_kw} kW (${horsepower(a.power_kw)} hp)`],
+        [trans('Engine'), a.engine_cc ? `${a.engine_cc} cc` : '—'],
+        [trans('Body'), labelOf(props.options.body_type, a.body_type)],
+        [trans('Color'), a.color],
+        [trans('Doors / seats'), `${a.doors} / ${a.seats}`],
+        [trans('Damaged'), a.damaged ? trans('Yes') : trans('No')],
+        [trans('Location'), a.location],
         ...(a.vin !== undefined ? [['VIN', a.vin ?? '—']] : []),
     ];
 });
@@ -148,12 +154,18 @@ const specs = computed(() => {
         </Alert>
 
         <div class="grid gap-8 lg:grid-cols-[3fr_2fr]">
-            <section class="flex flex-col gap-4" aria-label="Photos">
+            <section class="flex flex-col gap-4" :aria-label="$t('Photos')">
                 <div class="aspect-[4/3] overflow-hidden rounded-lg bg-muted">
                     <img
                         v-if="current"
                         :src="current.url"
-                        :alt="`${auction.title}, photo ${selected + 1} of ${auction.images.length}`"
+                        :alt="
+                            $t(':title, photo :n of :total', {
+                                title: auction.title,
+                                n: String(selected + 1),
+                                total: String(auction.images.length),
+                            })
+                        "
                         class="size-full object-cover"
                     />
                 </div>
@@ -161,7 +173,7 @@ const specs = computed(() => {
                     v-if="current?.credit"
                     class="-mt-2 text-xs text-muted-foreground"
                 >
-                    Photo:
+                    {{ $t('Photo:') }}
                     <a
                         :href="current.credit_url ?? undefined"
                         target="_blank"
@@ -184,7 +196,9 @@ const specs = computed(() => {
                                 ? 'border-foreground'
                                 : 'border-transparent'
                         "
-                        :aria-label="`Show photo ${index + 1}`"
+                        :aria-label="
+                            $t('Show photo :n', { n: String(index + 1) })
+                        "
                         :aria-current="index === selected"
                         @click="selected = index"
                     >
@@ -229,8 +243,8 @@ const specs = computed(() => {
                             class="ml-2 align-middle"
                             >{{
                                 live.reserveMet
-                                    ? 'Reserve met'
-                                    : 'Reserve not met'
+                                    ? $t('Reserve met')
+                                    : $t('Reserve not met')
                             }}</Badge
                         >
                     </div>
@@ -246,7 +260,7 @@ const specs = computed(() => {
                     </p>
 
                     <p v-if="!ended" class="text-sm text-muted-foreground">
-                        Ends in
+                        {{ $t('Ends in') }}
                         <span
                             role="timer"
                             class="font-medium tabular-nums"
@@ -257,11 +271,12 @@ const specs = computed(() => {
                             "
                             >{{ countdown.label.value }}</span
                         >
-                        · {{ formatDateTime(live.endsAt) }} · Minimum increment
+                        · {{ formatDateTime(live.endsAt) }}
+                        {{ $t('· Minimum increment') }}
                         {{ formatCents(auction.min_increment) }}
                     </p>
                     <p v-else class="text-sm text-muted-foreground">
-                        Ended {{ formatDateTime(auction.ends_at) }}
+                        {{ $t('Ended') }} {{ formatDateTime(auction.ends_at) }}
                     </p>
 
                     <div
@@ -269,7 +284,7 @@ const specs = computed(() => {
                         class="flex flex-wrap items-center justify-between gap-2 pt-2"
                     >
                         <p class="font-medium" role="status">
-                            You won this auction.
+                            {{ $t('You won this auction.') }}
                         </p>
                         <Button
                             v-if="payment"
@@ -282,8 +297,8 @@ const specs = computed(() => {
                         >
                             <Link :href="PaymentController.show(payment.id)">{{
                                 payment.status === 'paid'
-                                    ? 'Paid · receipt'
-                                    : 'Complete payment'
+                                    ? $t('Paid · receipt')
+                                    : $t('Complete payment')
                             }}</Link>
                         </Button>
                     </div>
@@ -292,8 +307,9 @@ const specs = computed(() => {
                         v-if="isSeller && auction.reserve_price"
                         class="text-sm text-muted-foreground"
                     >
-                        Your reserve: {{ formatCents(auction.reserve_price) }}
-                        (hidden from buyers)
+                        {{ $t('Your reserve:') }}
+                        {{ formatCents(auction.reserve_price) }}
+                        {{ $t('(hidden from buyers)') }}
                     </p>
 
                     <template v-if="!ended">
@@ -303,25 +319,27 @@ const specs = computed(() => {
                                 size="lg"
                                 class="w-full rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90 sm:w-auto"
                             >
-                                <Link :href="login()">Log in to bid</Link>
+                                <Link :href="login()">{{
+                                    $t('Log in to bid')
+                                }}</Link>
                             </Button>
                         </div>
                         <p
                             v-else-if="isSeller"
                             class="pt-2 text-sm text-muted-foreground"
                         >
-                            This is your listing.
+                            {{ $t('This is your listing.') }}
                         </p>
                         <p
                             v-else-if="iLead"
                             class="pt-4 font-medium"
                             role="status"
                         >
-                            You are the highest bidder.
+                            {{ $t('You are the highest bidder.') }}
                         </p>
                         <div v-else class="flex flex-col gap-2 pt-4">
                             <p v-if="outbid" class="font-medium" role="status">
-                                You've been outbid.
+                                {{ $t("You've been outbid.") }}
                             </p>
                             <BidForm
                                 :auction-id="auction.id"
@@ -336,7 +354,7 @@ const specs = computed(() => {
                         class="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <p class="text-sm text-muted-foreground">
-                            Don't want to wait? Buy it now.
+                            {{ $t("Don't want to wait? Buy it now.") }}
                         </p>
                         <BuyNow
                             v-if="!isGuest && !isSeller"
@@ -345,20 +363,21 @@ const specs = computed(() => {
                             :title="auction.title"
                         />
                         <p v-else class="font-medium tabular-nums">
-                            Buy now {{ formatCents(auction.buy_now_price) }}
+                            {{ $t('Buy now') }}
+                            {{ formatCents(auction.buy_now_price) }}
                         </p>
                     </div>
                 </div>
 
                 <div v-if="canEdit" class="flex gap-2">
                     <Button variant="outline" as-child>
-                        <Link :href="AuctionController.edit(auction.id)"
-                            >Edit</Link
-                        >
+                        <Link :href="AuctionController.edit(auction.id)">{{
+                            $t('Edit')
+                        }}</Link>
                     </Button>
                     <Dialog>
                         <DialogTrigger as-child>
-                            <Button variant="ghost">Delete</Button>
+                            <Button variant="ghost">{{ $t('Delete') }}</Button>
                         </DialogTrigger>
                         <DialogContent>
                             <Form
@@ -369,25 +388,28 @@ const specs = computed(() => {
                                 v-slot="{ processing }"
                             >
                                 <DialogHeader>
-                                    <DialogTitle
-                                        >Delete this auction?</DialogTitle
-                                    >
+                                    <DialogTitle>{{
+                                        $t('Delete this auction?')
+                                    }}</DialogTitle>
                                     <DialogDescription>
-                                        The listing and its photos are removed.
-                                        This can't be undone.
+                                        {{
+                                            $t(
+                                                "The listing and its photos are removed. This can't be undone.",
+                                            )
+                                        }}
                                     </DialogDescription>
                                 </DialogHeader>
                                 <DialogFooter class="gap-2">
                                     <DialogClose as-child>
-                                        <Button variant="secondary"
-                                            >Keep it</Button
-                                        >
+                                        <Button variant="secondary">{{
+                                            $t('Keep it')
+                                        }}</Button>
                                     </DialogClose>
                                     <Button
                                         type="submit"
                                         variant="destructive"
                                         :disabled="processing"
-                                        >Delete auction</Button
+                                        >{{ $t('Delete auction') }}</Button
                                     >
                                 </DialogFooter>
                             </Form>
@@ -412,7 +434,7 @@ const specs = computed(() => {
         />
 
         <section class="flex max-w-prose flex-col gap-2">
-            <h2 class="text-lg font-semibold">Description</h2>
+            <h2 class="text-lg font-semibold">{{ $t('Description') }}</h2>
             <p class="text-sm whitespace-pre-line">{{ auction.description }}</p>
         </section>
     </div>

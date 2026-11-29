@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Head, Link } from '@inertiajs/vue3';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionRow from '@/components/account/AuctionRow.vue';
@@ -21,20 +22,24 @@ type Row = {
 defineProps<{ listings: Row[] }>();
 
 const statusLabel: Record<Row['status'], string> = {
-    active: 'Live',
-    sold: 'Sold',
-    unsold: 'Not sold',
+    active: trans('Live'),
+    sold: trans('Sold'),
+    unsold: trans('Not sold'),
 };
 </script>
 
 <template>
-    <Head title="My listings" />
+    <Head :title="$t('My listings')" />
 
     <div class="flex max-w-3xl flex-col gap-6">
         <div class="flex items-center justify-between gap-4">
-            <h1 class="text-2xl font-semibold tracking-tight">My listings</h1>
+            <h1 class="text-2xl font-semibold tracking-tight">
+                {{ $t('My listings') }}
+            </h1>
             <Button as-child>
-                <Link :href="AuctionController.create()">Sell a car</Link>
+                <Link :href="AuctionController.create()">{{
+                    $t('Sell a car')
+                }}</Link>
             </Button>
         </div>
 
@@ -52,17 +57,17 @@ const statusLabel: Record<Row['status'], string> = {
                 <template #details>
                     <p class="text-sm text-muted-foreground tabular-nums">
                         {{ row.bids_count }}
-                        {{ row.bids_count === 1 ? 'bid' : 'bids' }}
+                        {{ $t(row.bids_count === 1 ? 'bid' : 'bids') }}
                         <template v-if="row.reserve_price">
-                            · reserve
+                            {{ $t('· reserve') }}
                             {{ formatCents(row.reserve_price) }}</template
                         >
                         <template v-if="row.payment_status">
-                            · payment
+                            {{ $t('· payment') }}
                             {{
                                 row.payment_status === 'paid'
-                                    ? 'received'
-                                    : 'pending'
+                                    ? $t('received')
+                                    : $t('pending')
                             }}</template
                         >
                     </p>
@@ -77,7 +82,7 @@ const statusLabel: Record<Row['status'], string> = {
             </AuctionRow>
         </ul>
         <p v-else class="text-sm text-muted-foreground">
-            You haven't listed a car yet.
+            {{ $t("You haven't listed a car yet.") }}
         </p>
     </div>
 </template>

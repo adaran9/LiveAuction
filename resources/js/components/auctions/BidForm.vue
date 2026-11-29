@@ -35,7 +35,7 @@ watch(
         class="flex flex-col gap-2"
         v-slot="{ errors, processing }"
     >
-        <Label for="amount">Your bid ($)</Label>
+        <Label for="amount">{{ $t('Your bid ($)') }}</Label>
         <div class="flex gap-2">
             <Input
                 id="amount"
@@ -54,11 +54,11 @@ watch(
                 size="lg"
                 class="rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
                 :disabled="processing"
-                >Place bid</Button
+                >{{ $t('Place bid') }}</Button
             >
         </div>
         <p class="text-sm text-muted-foreground">
-            Minimum {{ formatCents(minNextBid) }}
+            {{ $t('Minimum') }} {{ formatCents(minNextBid) }}
         </p>
         <InputError :message="errors.amount" />
     </Form>

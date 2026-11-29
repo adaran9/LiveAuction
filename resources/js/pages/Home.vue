@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Gavel, KeyRound, Search } from '@lucide/vue';
 import { ref } from 'vue';
@@ -26,23 +27,29 @@ const make = ref('');
 const steps = [
     {
         icon: Search,
-        title: 'Find your car',
-        body: 'Filter by make, fuel, year, mileage and price. Every listing has real photos, full specs and a live countdown.',
-        cta: 'Browse cars',
+        title: trans('Find your car'),
+        body: trans(
+            'Filter by make, fuel, year, mileage and price. Every listing has real photos, full specs and a live countdown.',
+        ),
+        cta: trans('Browse cars'),
         href: AuctionController.index(),
     },
     {
         icon: Gavel,
-        title: 'Bid live',
-        body: 'Create a free account and bid. Every new bid appears for everyone instantly, and a bid in the last minute adds one more minute.',
-        cta: 'Create an account',
+        title: trans('Bid live'),
+        body: trans(
+            'Create a free account and bid. Every new bid appears for everyone instantly, and a bid in the last minute adds one more minute.',
+        ),
+        cta: trans('Create an account'),
         href: register(),
     },
     {
         icon: KeyRound,
-        title: 'Win and pay',
-        body: 'The highest bid when the timer ends wins, if it meets the reserve. Pay from My bids and arrange the pick-up.',
-        cta: 'See cars ending soon',
+        title: trans('Win and pay'),
+        body: trans(
+            'The highest bid when the timer ends wins, if it meets the reserve. Pay from My bids and arrange the pick-up.',
+        ),
+        cta: trans('See cars ending soon'),
         href: AuctionController.index(),
     },
 ];
@@ -56,7 +63,7 @@ function search() {
 </script>
 
 <template>
-    <Head title="Live car auctions" />
+    <Head :title="$t('Live car auctions')" />
 
     <div class="flex flex-col gap-12">
         <section
@@ -65,24 +72,31 @@ function search() {
             <div class="flex flex-col gap-6">
                 <div class="flex flex-col gap-3">
                     <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-                        Live car auctions
+                        {{ $t('Live car auctions') }}
                     </h1>
                     <p class="max-w-xl text-lg opacity-85">
-                        Real cars with photos and full specs. Bid live and watch
-                        every new bid arrive instantly.
+                        {{
+                            $t(
+                                'Real cars with photos and full specs. Bid live and watch every new bid arrive instantly.',
+                            )
+                        }}
                     </p>
                 </div>
 
                 <dl class="flex flex-wrap gap-x-8 gap-y-3">
                     <div>
-                        <dt class="text-sm opacity-75">Live now</dt>
+                        <dt class="text-sm opacity-75">
+                            {{ $t('Live now') }}
+                        </dt>
                         <dd class="text-2xl font-bold tabular-nums">
                             {{ stats.live }}
-                            {{ stats.live === 1 ? 'car' : 'cars' }}
+                            {{ $t(stats.live === 1 ? 'car' : 'cars') }}
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-sm opacity-75">Bids, last 24 h</dt>
+                        <dt class="text-sm opacity-75">
+                            {{ $t('Bids, last 24 h') }}
+                        </dt>
                         <dd class="text-2xl font-bold tabular-nums">
                             {{ stats.bidsToday }}
                         </dd>
@@ -94,7 +108,9 @@ function search() {
                     role="search"
                     @submit.prevent="search"
                 >
-                    <label for="home-make" class="sr-only">Make</label>
+                    <label for="home-make" class="sr-only">{{
+                        $t('Make')
+                    }}</label>
                     <NativeSelect
                         id="home-make"
                         class="h-11 bg-card text-card-foreground sm:w-64 dark:bg-card"
@@ -103,7 +119,7 @@ function search() {
                             make = ($event.target as HTMLSelectElement).value
                         "
                     >
-                        <option value="">All makes</option>
+                        <option value="">{{ $t('All makes') }}</option>
                         <option v-for="m in makes" :key="m" :value="m">
                             {{ m }}
                         </option>
@@ -112,7 +128,7 @@ function search() {
                         type="submit"
                         size="lg"
                         class="h-11 rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
-                        >Browse cars</Button
+                        >{{ $t('Browse cars') }}</Button
                     >
                 </form>
             </div>
@@ -130,12 +146,12 @@ function search() {
             <section class="flex flex-col gap-6" aria-labelledby="ending-soon">
                 <div class="flex items-baseline justify-between">
                     <h2 id="ending-soon" class="text-xl font-semibold">
-                        Ending soon
+                        {{ $t('Ending soon') }}
                     </h2>
                     <Link
                         :href="AuctionController.index()"
                         class="inline-flex h-6 items-center text-sm underline-offset-4 hover:underline"
-                        >See all</Link
+                        >{{ $t('See all') }}</Link
                     >
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -151,7 +167,7 @@ function search() {
             <section class="flex flex-col gap-6" aria-labelledby="newest">
                 <div class="flex items-baseline justify-between">
                     <h2 id="newest" class="text-xl font-semibold">
-                        Just listed
+                        {{ $t('Just listed') }}
                     </h2>
                     <Link
                         :href="
@@ -160,7 +176,7 @@ function search() {
                             })
                         "
                         class="inline-flex h-6 items-center text-sm underline-offset-4 hover:underline"
-                        >See all</Link
+                        >{{ $t('See all') }}</Link
                     >
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,19 +194,23 @@ function search() {
             v-else
             class="flex flex-col items-start gap-4 rounded-lg border p-8"
         >
-            <p class="text-muted-foreground">No cars are listed yet.</p>
+            <p class="text-muted-foreground">
+                {{ $t('No cars are listed yet.') }}
+            </p>
             <Button as-child>
-                <Link :href="AuctionController.create()">Sell a car</Link>
+                <Link :href="AuctionController.create()">{{
+                    $t('Sell a car')
+                }}</Link>
             </Button>
         </section>
 
         <section class="flex flex-col gap-6" aria-labelledby="how">
             <div class="flex flex-col gap-1">
                 <h2 id="how" class="text-2xl font-bold tracking-tight">
-                    How it works
+                    {{ $t('How it works') }}
                 </h2>
                 <p class="text-muted-foreground">
-                    From browsing to keys in hand, in three steps.
+                    {{ $t('From browsing to keys in hand, in three steps.') }}
                 </p>
             </div>
             <ol class="grid gap-4 md:grid-cols-3">
@@ -208,7 +228,7 @@ function search() {
                         </span>
                         <span
                             class="text-sm font-semibold text-muted-foreground tabular-nums"
-                            >Step {{ index + 1 }}</span
+                            >{{ $t('Step') }} {{ index + 1 }}</span
                         >
                     </div>
                     <div class="flex flex-col gap-1.5">

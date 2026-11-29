@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { SlidersHorizontal } from '@lucide/vue';
 import { computed, reactive } from 'vue';
@@ -63,16 +64,16 @@ function sortBy(event: Event) {
 }
 
 const sorts = [
-    { value: '', label: 'Ending soonest' },
-    { value: 'newest', label: 'Newly listed' },
-    { value: 'price_asc', label: 'Price: low to high' },
-    { value: 'price_desc', label: 'Price: high to low' },
-    { value: 'mileage_asc', label: 'Lowest mileage' },
+    { value: '', label: trans('Ending soonest') },
+    { value: 'newest', label: trans('Newly listed') },
+    { value: 'price_asc', label: trans('Price: low to high') },
+    { value: 'price_desc', label: trans('Price: high to low') },
+    { value: 'mileage_asc', label: trans('Lowest mileage') },
 ];
 </script>
 
 <template>
-    <Head title="Cars for auction" />
+    <Head :title="$t('Cars for auction')" />
 
     <div class="flex flex-col gap-8">
         <section
@@ -80,12 +81,17 @@ const sorts = [
         >
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">
-                    Cars for auction
+                    {{ $t('Cars for auction') }}
                 </h1>
                 <p class="text-sm opacity-80">
-                    {{ auctions.total }}
-                    {{ auctions.total === 1 ? 'car' : 'cars' }} live · bids
-                    update in real time
+                    {{
+                        $t(
+                            auctions.total === 1
+                                ? ':count car live · bids update in real time'
+                                : ':count cars live · bids update in real time',
+                            { count: String(auctions.total) },
+                        )
+                    }}
                 </p>
             </div>
             <FeaturedCar
@@ -100,9 +106,9 @@ const sorts = [
         <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">
             <aside
                 class="hidden flex-col gap-6 self-start rounded-md border bg-card p-5 lg:flex"
-                aria-label="Filters"
+                :aria-label="$t('Filters')"
             >
-                <h2 class="text-base font-bold">Refine by</h2>
+                <h2 class="text-base font-bold">{{ $t('Refine by') }}</h2>
                 <AuctionFilters
                     :filters="state"
                     :facets="facets"
@@ -115,7 +121,7 @@ const sorts = [
                     variant="ghost"
                     class="self-start"
                     @click="reset"
-                    >Clear filters</Button
+                    >{{ $t('Clear filters') }}</Button
                 >
             </aside>
 
@@ -124,15 +130,23 @@ const sorts = [
                     class="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-5 py-4"
                 >
                     <p class="text-lg font-bold tabular-nums">
-                        {{ auctions.total }}
-                        {{ auctions.total === 1 ? 'result' : 'results' }}
+                        {{
+                            $t(
+                                auctions.total === 1
+                                    ? ':count result'
+                                    : ':count results',
+                                {
+                                    count: String(auctions.total),
+                                },
+                            )
+                        }}
                     </p>
                     <div class="flex items-center gap-2">
                         <Sheet>
                             <SheetTrigger as-child>
                                 <Button variant="outline" class="lg:hidden">
                                     <SlidersHorizontal />
-                                    Filters
+                                    {{ $t('Filters') }}
                                     <span
                                         v-if="activeCount"
                                         class="tabular-nums"
@@ -145,7 +159,7 @@ const sorts = [
                                 class="overflow-y-auto p-6"
                             >
                                 <SheetHeader class="p-0">
-                                    <SheetTitle>Filters</SheetTitle>
+                                    <SheetTitle>{{ $t('Filters') }}</SheetTitle>
                                 </SheetHeader>
                                 <AuctionFilters
                                     :filters="state"
@@ -156,7 +170,9 @@ const sorts = [
                                 />
                             </SheetContent>
                         </Sheet>
-                        <label for="sort" class="sr-only">Sort by</label>
+                        <label for="sort" class="sr-only">{{
+                            $t('Sort by')
+                        }}</label>
                         <NativeSelect id="sort" class="w-auto" @change="sortBy">
                             <option
                                 v-for="sort in sorts"
@@ -185,20 +201,20 @@ const sorts = [
                 >
                     <template v-if="activeCount">
                         <p class="text-muted-foreground">
-                            No cars match these filters.
+                            {{ $t('No cars match these filters.') }}
                         </p>
-                        <Button variant="outline" @click="reset"
-                            >Clear filters</Button
-                        >
+                        <Button variant="outline" @click="reset">{{
+                            $t('Clear filters')
+                        }}</Button>
                     </template>
                     <template v-else>
                         <p class="text-muted-foreground">
-                            No cars are listed yet.
+                            {{ $t('No cars are listed yet.') }}
                         </p>
                         <Button as-child>
-                            <Link :href="AuctionController.create()"
-                                >Sell a car</Link
-                            >
+                            <Link :href="AuctionController.create()">{{
+                                $t('Sell a car')
+                            }}</Link>
                         </Button>
                     </template>
                 </div>
@@ -206,7 +222,7 @@ const sorts = [
                 <nav
                     v-if="auctions.last_page > 1"
                     class="flex items-center justify-between"
-                    aria-label="Pagination"
+                    :aria-label="$t('Pagination')"
                 >
                     <Button
                         variant="outline"
@@ -216,12 +232,13 @@ const sorts = [
                         <Link
                             v-if="auctions.prev_page_url"
                             :href="auctions.prev_page_url"
-                            >Previous</Link
+                            >{{ $t('Previous') }}</Link
                         >
-                        <span v-else>Previous</span>
+                        <span v-else>{{ $t('Previous') }}</span>
                     </Button>
                     <span class="text-sm text-muted-foreground tabular-nums">
-                        Page {{ auctions.current_page }} of
+                        {{ $t('Page') }} {{ auctions.current_page }}
+                        {{ $t('of') }}
                         {{ auctions.last_page }}
                     </span>
                     <Button
@@ -232,9 +249,9 @@ const sorts = [
                         <Link
                             v-if="auctions.next_page_url"
                             :href="auctions.next_page_url"
-                            >Next</Link
+                            >{{ $t('Next') }}</Link
                         >
-                        <span v-else>Next</span>
+                        <span v-else>{{ $t('Next') }}</span>
                     </Button>
                 </nav>
             </div>

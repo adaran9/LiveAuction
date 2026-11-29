@@ -9,8 +9,8 @@ class PaymentReceived extends AuctionNotification
         parent::__construct($auctionId, $title);
     }
 
-    protected function message(): string
+    protected function message(): array
     {
-        return __(':title has been paid (:amount).', ['title' => $this->title, 'amount' => self::dollars($this->amount)]);
+        return [':title has been paid (:amount).', ['title' => $this->title, 'amount' => self::dollars($this->amount)]];
     }
 }

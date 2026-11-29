@@ -22,7 +22,7 @@ defineProps<{ auctionId: number; price: number; title: string }>();
     <Dialog>
         <DialogTrigger as-child>
             <Button variant="outline" class="w-full sm:w-auto">
-                Buy now for {{ formatCents(price) }}
+                {{ $t('Buy now for') }} {{ formatCents(price) }}
             </Button>
         </DialogTrigger>
         <DialogContent>
@@ -33,19 +33,23 @@ defineProps<{ auctionId: number; price: number; title: string }>();
                 v-slot="{ errors, processing }"
             >
                 <DialogHeader>
-                    <DialogTitle>Buy {{ title }}?</DialogTitle>
+                    <DialogTitle>{{ $t('Buy') }} {{ title }}?</DialogTitle>
                     <DialogDescription>
-                        You pay {{ formatCents(price) }} and the auction ends
-                        now. This can't be undone.
+                        {{ $t('You pay') }} {{ formatCents(price) }}
+                        {{
+                            $t(
+                                "and the auction ends now. This can't be undone.",
+                            )
+                        }}
                     </DialogDescription>
                 </DialogHeader>
                 <InputError :message="errors.buy_now" />
                 <DialogFooter class="gap-2">
                     <DialogClose as-child>
-                        <Button variant="secondary">Cancel</Button>
+                        <Button variant="secondary">{{ $t('Cancel') }}</Button>
                     </DialogClose>
                     <Button type="submit" :disabled="processing"
-                        >Buy for {{ formatCents(price) }}</Button
+                        >{{ $t('Buy for') }} {{ formatCents(price) }}</Button
                     >
                 </DialogFooter>
             </Form>

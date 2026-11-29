@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
@@ -34,13 +35,13 @@ const textareaClass =
     'min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
 
 const selects = [
-    { name: 'fuel', label: 'Fuel', items: props.options.fuel },
+    { name: 'fuel', label: trans('Fuel'), items: props.options.fuel },
     {
         name: 'transmission',
-        label: 'Gearbox',
+        label: trans('Gearbox'),
         items: props.options.transmission,
     },
-    { name: 'body_type', label: 'Body', items: props.options.body_type },
+    { name: 'body_type', label: trans('Body'), items: props.options.body_type },
 ] as const;
 </script>
 
@@ -54,11 +55,13 @@ const selects = [
         <InputError :message="errors.auction" />
 
         <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">Car</legend>
+            <legend class="mb-4 text-lg font-semibold">
+                {{ $t('Car') }}
+            </legend>
 
             <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
-                    <Label for="make">Make</Label>
+                    <Label for="make">{{ $t('Make') }}</Label>
                     <Input
                         id="make"
                         name="make"
@@ -68,7 +71,7 @@ const selects = [
                     <InputError :message="errors.make" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="model">Model</Label>
+                    <Label for="model">{{ $t('Model') }}</Label>
                     <Input
                         id="model"
                         name="model"
@@ -78,7 +81,7 @@ const selects = [
                     <InputError :message="errors.model" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="variant">Version (optional)</Label>
+                    <Label for="variant">{{ $t('Version (optional)') }}</Label>
                     <Input
                         id="variant"
                         name="variant"
@@ -90,7 +93,9 @@ const selects = [
 
             <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
-                    <Label for="first_registration">First registration</Label>
+                    <Label for="first_registration">{{
+                        $t('First registration')
+                    }}</Label>
                     <Input
                         id="first_registration"
                         name="first_registration"
@@ -101,7 +106,7 @@ const selects = [
                     <InputError :message="errors.first_registration" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="mileage_km">Mileage (km)</Label>
+                    <Label for="mileage_km">{{ $t('Mileage (km)') }}</Label>
                     <Input
                         id="mileage_km"
                         name="mileage_km"
@@ -114,7 +119,7 @@ const selects = [
                     <InputError :message="errors.mileage_km" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="color">Color</Label>
+                    <Label for="color">{{ $t('Color') }}</Label>
                     <Input
                         id="color"
                         name="color"
@@ -137,7 +142,9 @@ const selects = [
                         :name="select.name"
                         required
                     >
-                        <option value="" disabled :selected="!a">Choose</option>
+                        <option value="" disabled :selected="!a">
+                            {{ $t('Choose') }}
+                        </option>
                         <option
                             v-for="item in select.items"
                             :key="item.value"
@@ -153,7 +160,7 @@ const selects = [
 
             <div class="grid gap-6 sm:grid-cols-4">
                 <div class="grid gap-2">
-                    <Label for="power_kw">Power (kW)</Label>
+                    <Label for="power_kw">{{ $t('Power (kW)') }}</Label>
                     <Input
                         id="power_kw"
                         name="power_kw"
@@ -166,7 +173,9 @@ const selects = [
                     <InputError :message="errors.power_kw" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="engine_cc">Engine (cc, optional)</Label>
+                    <Label for="engine_cc">{{
+                        $t('Engine (cc, optional)')
+                    }}</Label>
                     <Input
                         id="engine_cc"
                         name="engine_cc"
@@ -178,7 +187,7 @@ const selects = [
                     <InputError :message="errors.engine_cc" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="doors">Doors</Label>
+                    <Label for="doors">{{ $t('Doors') }}</Label>
                     <Input
                         id="doors"
                         name="doors"
@@ -191,7 +200,7 @@ const selects = [
                     <InputError :message="errors.doors" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="seats">Seats</Label>
+                    <Label for="seats">{{ $t('Seats') }}</Label>
                     <Input
                         id="seats"
                         name="seats"
@@ -207,9 +216,9 @@ const selects = [
 
             <div class="grid gap-6 sm:grid-cols-2">
                 <div class="grid gap-2">
-                    <Label for="vin"
-                        >VIN (optional, shown to logged-in users)</Label
-                    >
+                    <Label for="vin">{{
+                        $t('VIN (optional, shown to logged-in users)')
+                    }}</Label>
                     <Input
                         id="vin"
                         name="vin"
@@ -219,11 +228,11 @@ const selects = [
                     <InputError :message="errors.vin" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="location">Location</Label>
+                    <Label for="location">{{ $t('Location') }}</Label>
                     <Input
                         id="location"
                         name="location"
-                        placeholder="City, country"
+                        :placeholder="$t('City, country')"
                         :default-value="a?.location"
                         required
                     />
@@ -237,24 +246,26 @@ const selects = [
                     value="1"
                     :default-value="a?.damaged ?? false"
                 />
-                <span>The car has damage</span>
+                <span>{{ $t('The car has damage') }}</span>
             </Label>
         </fieldset>
 
         <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">Description</legend>
+            <legend class="mb-4 text-lg font-semibold">
+                {{ $t('Description') }}
+            </legend>
             <div class="grid gap-2">
-                <Label for="title">Title (optional)</Label>
+                <Label for="title">{{ $t('Title (optional)') }}</Label>
                 <Input
                     id="title"
                     name="title"
-                    placeholder="Make, model and version if left empty"
+                    :placeholder="$t('Make, model and version if left empty')"
                     :default-value="a?.title"
                 />
                 <InputError :message="errors.title" />
             </div>
             <div class="grid gap-2">
-                <Label for="description">Description</Label>
+                <Label for="description">{{ $t('Description') }}</Label>
                 <textarea
                     id="description"
                     name="description"
@@ -267,7 +278,9 @@ const selects = [
         </fieldset>
 
         <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">Photos</legend>
+            <legend class="mb-4 text-lg font-semibold">
+                {{ $t('Photos') }}
+            </legend>
 
             <div
                 v-if="a?.images.length"
@@ -288,13 +301,15 @@ const selects = [
                             name="remove_images[]"
                             :value="String(image.id)"
                         />
-                        Remove
+                        {{ $t('Remove') }}
                     </span>
                 </Label>
             </div>
 
             <div class="grid gap-2">
-                <Label for="images">{{ a ? 'Add photos' : 'Photos' }}</Label>
+                <Label for="images">{{
+                    a ? $t('Add photos') : $t('Photos')
+                }}</Label>
                 <Input
                     id="images"
                     name="images[]"
@@ -304,18 +319,25 @@ const selects = [
                     :required="!a"
                 />
                 <p class="text-sm text-muted-foreground">
-                    1 to 12 photos in total, JPG, PNG or WebP, up to 5 MB each.
-                    The first photo is the cover.
+                    {{
+                        $t(
+                            '1 to 12 photos in total, JPG, PNG or WebP, up to 5 MB each. The first photo is the cover.',
+                        )
+                    }}
                 </p>
                 <InputError :message="firstImageError(errors)" />
             </div>
         </fieldset>
 
         <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">Auction</legend>
+            <legend class="mb-4 text-lg font-semibold">
+                {{ $t('Auction') }}
+            </legend>
             <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
-                    <Label for="starting_price">Starting price ($)</Label>
+                    <Label for="starting_price">{{
+                        $t('Starting price ($)')
+                    }}</Label>
                     <Input
                         id="starting_price"
                         name="starting_price"
@@ -329,7 +351,9 @@ const selects = [
                     <InputError :message="errors.starting_price" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="min_increment">Minimum increment ($)</Label>
+                    <Label for="min_increment">{{
+                        $t('Minimum increment ($)')
+                    }}</Label>
                     <Input
                         id="min_increment"
                         name="min_increment"
@@ -343,7 +367,7 @@ const selects = [
                     <InputError :message="errors.min_increment" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="ends_at">Ends at (your time)</Label>
+                    <Label for="ends_at">{{ $t('Ends at (your time)') }}</Label>
                     <Input
                         id="ends_at"
                         name="ends_at"
@@ -356,9 +380,9 @@ const selects = [
             </div>
             <div class="grid gap-6 sm:grid-cols-2">
                 <div class="grid gap-2">
-                    <Label for="reserve_price"
-                        >Reserve price ($, optional)</Label
-                    >
+                    <Label for="reserve_price">{{
+                        $t('Reserve price ($, optional)')
+                    }}</Label>
                     <Input
                         id="reserve_price"
                         name="reserve_price"
@@ -369,15 +393,18 @@ const selects = [
                         :default-value="dollars(a?.reserve_price ?? undefined)"
                     />
                     <p class="text-sm text-muted-foreground">
-                        Never shown to buyers. Below it at the end, the car
-                        isn't sold.
+                        {{
+                            $t(
+                                "Never shown to buyers. Below it at the end, the car isn't sold.",
+                            )
+                        }}
                     </p>
                     <InputError :message="errors.reserve_price" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="buy_now_price"
-                        >Buy now price ($, optional)</Label
-                    >
+                    <Label for="buy_now_price">{{
+                        $t('Buy now price ($, optional)')
+                    }}</Label>
                     <Input
                         id="buy_now_price"
                         name="buy_now_price"
@@ -388,7 +415,11 @@ const selects = [
                         :default-value="dollars(a?.buy_now_price ?? undefined)"
                     />
                     <p class="text-sm text-muted-foreground">
-                        Shown to buyers. Buying at this price ends the auction.
+                        {{
+                            $t(
+                                'Shown to buyers. Buying at this price ends the auction.',
+                            )
+                        }}
                     </p>
                     <InputError :message="errors.buy_now_price" />
                 </div>

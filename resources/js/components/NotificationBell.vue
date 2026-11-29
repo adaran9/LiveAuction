@@ -51,8 +51,10 @@ function onOpen(open: boolean) {
                 class="relative"
                 :aria-label="
                     bell.unread
-                        ? `Notifications, ${bell.unread} unread`
-                        : 'Notifications'
+                        ? $t('Notifications, :count unread', {
+                              count: String(bell.unread),
+                          })
+                        : $t('Notifications')
                 "
             >
                 <Bell />
@@ -65,13 +67,13 @@ function onOpen(open: boolean) {
             </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="w-80">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            <DropdownMenuLabel>{{ $t('Notifications') }}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <p
                 v-if="!bell.latest.length"
                 class="px-2 py-4 text-sm text-muted-foreground"
             >
-                No notifications yet.
+                {{ $t('No notifications yet.') }}
             </p>
             <DropdownMenuItem
                 v-for="item in bell.latest"

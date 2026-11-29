@@ -8,17 +8,17 @@ defineProps<{ auction: Auction; options: CarOptions }>();
 </script>
 
 <template>
-    <Head :title="`Edit ${auction.title}`" />
+    <Head :title="$t('Edit :title', { title: auction.title })" />
 
     <div class="flex flex-col gap-8">
         <h1 class="text-2xl font-semibold tracking-tight">
-            Edit {{ auction.title }}
+            {{ $t('Edit') }} {{ auction.title }}
         </h1>
         <AuctionForm
             :form="AuctionController.update.form(auction.id)"
             :options="options"
             :auction="auction"
-            submit-label="Save changes"
+            :submit-label="$t('Save changes')"
         />
     </div>
 </template>

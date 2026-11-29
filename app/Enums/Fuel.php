@@ -14,12 +14,12 @@ enum Fuel: string
     public function label(): string
     {
         return match ($this) {
-            self::Petrol => 'Petrol',
-            self::Diesel => 'Diesel',
-            self::Electric => 'Electric',
-            self::Hybrid => 'Hybrid',
-            self::PluginHybrid => 'Plug-in hybrid',
-            self::Lpg => 'LPG',
+            self::Petrol => __('Petrol'),
+            self::Diesel => __('Diesel'),
+            self::Electric => __('Electric'),
+            self::Hybrid => __('Hybrid'),
+            self::PluginHybrid => __('Plug-in hybrid'),
+            self::Lpg => __('LPG'),
         };
     }
 }

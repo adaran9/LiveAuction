@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
+import i18n from 'laravel-vue-i18n/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -30,6 +31,8 @@ export default defineConfig({
         wayfinder({
             formVariants: true,
         }),
+        // Turns lang/*.php into JSON for the frontend (lang/php_*.json).
+        i18n(),
     ]),
     server: {
         watch: {

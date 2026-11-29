@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { trans } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogo from '@/components/AppLogo.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,11 +27,25 @@ const user = computed(() => page.props.auth.user as User | null);
 const { isCurrentUrl } = useCurrentUrl();
 
 const nav = computed(() => [
-    { title: 'Home', href: home(), exact: true },
-    { title: 'Browse cars', href: AuctionController.index(), exact: false },
-    { title: 'Sell a car', href: AuctionController.create(), exact: false },
+    { title: trans('Home'), href: home(), exact: true },
+    {
+        title: trans('Browse cars'),
+        href: AuctionController.index(),
+        exact: false,
+    },
+    {
+        title: trans('Sell a car'),
+        href: AuctionController.create(),
+        exact: false,
+    },
     ...(user.value
-        ? [{ title: 'My bids', href: AccountController.bids(), exact: false }]
+        ? [
+              {
+                  title: trans('My bids'),
+                  href: AccountController.bids(),
+                  exact: false,
+              },
+          ]
         : []),
 ]);
 
@@ -46,6 +63,8 @@ const active = (item: {
             </Link>
 
             <div class="ml-auto flex items-center gap-2">
+                <LocaleSwitcher />
+                <ThemeToggle />
                 <template v-if="user">
                     <NotificationBell />
                     <DropdownMenu>
@@ -54,7 +73,7 @@ const active = (item: {
                                 variant="ghost"
                                 size="icon"
                                 class="rounded-full"
-                                aria-label="Account menu"
+                                :aria-label="$t('Account menu')"
                             >
                                 <Avatar class="size-8">
                                     <AvatarFallback>{{
@@ -74,13 +93,13 @@ const active = (item: {
                         class="rounded-full border-brand px-5 text-brand hover:bg-brand/5 hover:text-brand"
                         as-child
                     >
-                        <Link :href="login()">Log in</Link>
+                        <Link :href="login()">{{ $t('Log in') }}</Link>
                     </Button>
                     <Button
                         class="rounded-full bg-brand px-5 text-brand-foreground hover:bg-brand/90"
                         as-child
                     >
-                        <Link :href="register()">Register</Link>
+                        <Link :href="register()">{{ $t('Register') }}</Link>
                     </Button>
                 </template>
             </div>
@@ -88,7 +107,7 @@ const active = (item: {
 
         <nav
             class="mx-auto flex max-w-6xl gap-6 px-4 text-sm font-medium"
-            aria-label="Main"
+            :aria-label="$t('Main')"
         >
             <Link
                 v-for="item in nav"

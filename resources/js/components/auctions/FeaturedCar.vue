@@ -40,7 +40,7 @@ const countdown = useCountdown(() => props.auction.ends_at, props.serverNow);
             :class="size === 'large' ? 'gap-1 p-4' : 'gap-0.5'"
         >
             <p class="text-xs font-semibold text-muted-foreground uppercase">
-                Ending next
+                {{ $t('Ending next') }}
             </p>
             <p
                 class="truncate font-semibold group-hover:underline"
@@ -64,8 +64,10 @@ const countdown = useCountdown(() => props.auction.ends_at, props.serverNow);
                     role="timer"
                     >{{
                         countdown.done.value
-                            ? 'Ending…'
-                            : `Ends in ${countdown.label.value}`
+                            ? $t('Ending…')
+                            : $t('Ends in :time', {
+                                  time: countdown.label.value,
+                              })
                     }}</span
                 >
             </p>
@@ -74,7 +76,7 @@ const countdown = useCountdown(() => props.auction.ends_at, props.serverNow);
                 class="text-sm text-muted-foreground tabular-nums"
             >
                 {{ auction.bids_count }}
-                {{ auction.bids_count === 1 ? 'bid' : 'bids' }}
+                {{ $t(auction.bids_count === 1 ? 'bid' : 'bids') }}
             </p>
         </div>
     </Link>

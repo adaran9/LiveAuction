@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\BodyType;
+use App\Enums\Fuel;
+use App\Enums\Transmission;
+use App\Http\Requests\Auctions\StoreAuctionRequest;
+use App\Http\Requests\Auctions\UpdateAuctionRequest;
+use App\Interfaces\AuctionServiceInterface;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AuctionController extends Controller implements HasMiddleware
+{
+    public function __construct(private readonly AuctionServiceInterface $auctions) {}
+
+    public static function middleware(): array
+    {
+        return [new Middleware('auth', except: ['index', 'show'])];
+    }
+
+    public function index(): Response
+    {
+        return Inertia::render('auctions/Index', [
+            'auctions' => $this->auctions->list(),
+            'options' => $this->options(),
+        ]);
+    }
+
+    public function show(Request $request, int $auction): Response
+    {
+        $model = $this->auctions->find($auction);
+        $userId = $request->user()?->id;
+
+        if ($userId === null) {
+            $model->makeHidden('vin');
+        }
+
+        return Inertia::render('auctions/Show', [
+            'auction' => $model,
+            'canEdit' => $this->auctions->canEdit($model, $userId),
+            'options' => $this->options(),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('auctions/Create', ['options' => $this->options()]);
+    }
+
+    public function store(StoreAuctionRequest $request): RedirectResponse
+    {
+        $auction = $this->auctions->create($this->userId($request), $request->auctionData(), $request->uploadedImages());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auction created.')]);
+
+        return to_route('auctions.show', $auction->id);
+    }
+
+    public function edit(Request $request, int $auction): Response
+    {
+        return Inertia::render('auctions/Edit', [
+            'auction' => $this->auctions->findForSeller($auction, $this->userId($request)),
+            'options' => $this->options(),
+        ]);
+    }
+
+    public function update(UpdateAuctionRequest $request, int $auction): RedirectResponse
+    {
+        $this->auctions->update($auction, $this->userId($request), $request->auctionData(), $request->uploadedImages(), $request->removeImageIds());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auction updated.')]);
+
+        return to_route('auctions.show', $auction);
+    }
+
+    public function destroy(Request $request, int $auction): RedirectResponse
+    {
+        $this->auctions->delete($auction, $this->userId($request));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auction deleted.')]);
+
+        return to_route('auctions.index');
+    }
+
+    private function userId(Request $request): int
+    {
+        return (int) $request->user()?->id;
+    }
+
+    /**
+     * @return array<string, list<array{value: string, label: string}>>
+     */
+    private function options(): array
+    {
+        $map = fn (array $cases) => array_values(array_map(fn (Fuel|Transmission|BodyType $case) => ['value' => $case->value, 'label' => $case->label()], $cases));
+
+        return [
+            'fuel' => $map(Fuel::cases()),
+            'transmission' => $map(Transmission::cases()),
+            'body_type' => $map(BodyType::cases()),
+        ];
+    }
+}

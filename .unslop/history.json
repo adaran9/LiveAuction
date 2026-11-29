@@ -1,0 +1,56 @@
+[
+    {
+        "date": "2026-11-29T15:47:35",
+        "commit": "6d5a32c",
+        "score": 98,
+        "files": 8,
+        "audit": false,
+        "allowed": [],
+        "penalties": [
+            {
+                "rule": "[#62] Dark theme without color-scheme",
+                "count": 1,
+                "points": 2
+            }
+        ]
+    },
+    {
+        "date": "2026-11-29T15:47:46",
+        "commit": "6d5a32c",
+        "score": 97,
+        "files": 9,
+        "audit": false,
+        "allowed": [],
+        "penalties": [
+            {
+                "rule": "[#6] Starter kit at its defaults",
+                "count": 1,
+                "points": 3
+            }
+        ]
+    },
+    {
+        "date": "2026-11-29T15:47:52",
+        "commit": "6d5a32c",
+        "score": 98,
+        "files": 8,
+        "audit": false,
+        "allowed": [],
+        "penalties": [
+            {
+                "rule": "[#62] Dark theme without color-scheme",
+                "count": 1,
+                "points": 2
+            }
+        ]
+    },
+    {
+        "date": "2026-11-29T15:48:00",
+        "commit": "6d5a32c",
+        "score": 100,
+        "files": 9,
+        "audit": false,
+        "allowed": ["stock-kit ×1"],
+        "penalties": []
+    }
+]

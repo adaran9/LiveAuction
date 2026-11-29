@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Prices are integer cents.
  *
  * @property int $id
- * @property int $seller_id
+ * @property int|null $seller_id
  * @property int|null $winner_id
  * @property string $title
  * @property string $description

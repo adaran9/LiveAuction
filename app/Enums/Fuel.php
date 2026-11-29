@@ -10,4 +10,16 @@ enum Fuel: string
     case Hybrid = 'hybrid';
     case PluginHybrid = 'plugin_hybrid';
     case Lpg = 'lpg';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Petrol => 'Petrol',
+            self::Diesel => 'Diesel',
+            self::Electric => 'Electric',
+            self::Hybrid => 'Hybrid',
+            self::PluginHybrid => 'Plug-in hybrid',
+            self::Lpg => 'LPG',
+        };
+    }
 }

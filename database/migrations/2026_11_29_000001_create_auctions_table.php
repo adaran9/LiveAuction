@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('auctions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('seller_id')->constrained('users');
+            $table->foreignId('seller_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('winner_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title');
             $table->text('description');

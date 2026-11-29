@@ -1,0 +1,369 @@
+<script setup lang="ts">
+import { Form } from '@inertiajs/vue3';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { fromLocalInput, toLocalInput } from '@/lib/auction';
+import type { Auction, CarOptions } from '@/types';
+
+const props = defineProps<{
+    form: { action: string; method: 'get' | 'post' };
+    options: CarOptions;
+    auction?: Auction;
+    submitLabel: string;
+}>();
+
+const a = props.auction;
+// Prices are cents on the server; the form works in whole dollars.
+const dollars = (cents?: number) =>
+    cents === undefined ? undefined : cents / 100;
+
+const transform = (data: Record<string, unknown>) => ({
+    ...data,
+    ends_at: fromLocalInput(String(data.ends_at ?? '')),
+});
+
+const firstImageError = (errors: Record<string, string>) =>
+    errors.images ??
+    Object.entries(errors).find(([key]) => key.startsWith('images.'))?.[1];
+
+const textareaClass =
+    'min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
+
+// Native select: submits with the form and opens the platform picker on phones.
+const selectClass =
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
+
+const selects = [
+    { name: 'fuel', label: 'Fuel', items: props.options.fuel },
+    {
+        name: 'transmission',
+        label: 'Gearbox',
+        items: props.options.transmission,
+    },
+    { name: 'body_type', label: 'Body', items: props.options.body_type },
+] as const;
+</script>
+
+<template>
+    <Form
+        v-bind="form"
+        :transform="transform"
+        class="flex max-w-3xl flex-col gap-10"
+        v-slot="{ errors, processing }"
+    >
+        <InputError :message="errors.auction" />
+
+        <fieldset class="flex flex-col gap-6">
+            <legend class="mb-4 text-lg font-semibold">Car</legend>
+
+            <div class="grid gap-6 sm:grid-cols-3">
+                <div class="grid gap-2">
+                    <Label for="make">Make</Label>
+                    <Input
+                        id="make"
+                        name="make"
+                        :default-value="a?.make"
+                        required
+                    />
+                    <InputError :message="errors.make" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="model">Model</Label>
+                    <Input
+                        id="model"
+                        name="model"
+                        :default-value="a?.model"
+                        required
+                    />
+                    <InputError :message="errors.model" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="variant">Version (optional)</Label>
+                    <Input
+                        id="variant"
+                        name="variant"
+                        :default-value="a?.variant ?? undefined"
+                    />
+                    <InputError :message="errors.variant" />
+                </div>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-3">
+                <div class="grid gap-2">
+                    <Label for="first_registration">First registration</Label>
+                    <Input
+                        id="first_registration"
+                        name="first_registration"
+                        type="date"
+                        :default-value="a?.first_registration.slice(0, 10)"
+                        required
+                    />
+                    <InputError :message="errors.first_registration" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="mileage_km">Mileage (km)</Label>
+                    <Input
+                        id="mileage_km"
+                        name="mileage_km"
+                        type="number"
+                        min="0"
+                        step="1"
+                        :default-value="a?.mileage_km"
+                        required
+                    />
+                    <InputError :message="errors.mileage_km" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="color">Color</Label>
+                    <Input
+                        id="color"
+                        name="color"
+                        :default-value="a?.color"
+                        required
+                    />
+                    <InputError :message="errors.color" />
+                </div>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-3">
+                <div
+                    v-for="select in selects"
+                    :key="select.name"
+                    class="grid gap-2"
+                >
+                    <Label :for="select.name">{{ select.label }}</Label>
+                    <select
+                        :id="select.name"
+                        :name="select.name"
+                        :class="selectClass"
+                        required
+                    >
+                        <option value="" disabled :selected="!a">Choose</option>
+                        <option
+                            v-for="item in select.items"
+                            :key="item.value"
+                            :value="item.value"
+                            :selected="a?.[select.name] === item.value"
+                        >
+                            {{ item.label }}
+                        </option>
+                    </select>
+                    <InputError :message="errors[select.name]" />
+                </div>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-4">
+                <div class="grid gap-2">
+                    <Label for="power_kw">Power (kW)</Label>
+                    <Input
+                        id="power_kw"
+                        name="power_kw"
+                        type="number"
+                        min="1"
+                        step="1"
+                        :default-value="a?.power_kw"
+                        required
+                    />
+                    <InputError :message="errors.power_kw" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="engine_cc">Engine (cc, optional)</Label>
+                    <Input
+                        id="engine_cc"
+                        name="engine_cc"
+                        type="number"
+                        min="50"
+                        step="1"
+                        :default-value="a?.engine_cc ?? undefined"
+                    />
+                    <InputError :message="errors.engine_cc" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="doors">Doors</Label>
+                    <Input
+                        id="doors"
+                        name="doors"
+                        type="number"
+                        min="1"
+                        max="6"
+                        :default-value="a?.doors ?? 5"
+                        required
+                    />
+                    <InputError :message="errors.doors" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="seats">Seats</Label>
+                    <Input
+                        id="seats"
+                        name="seats"
+                        type="number"
+                        min="1"
+                        max="9"
+                        :default-value="a?.seats ?? 5"
+                        required
+                    />
+                    <InputError :message="errors.seats" />
+                </div>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="vin"
+                        >VIN (optional, shown to logged-in users)</Label
+                    >
+                    <Input
+                        id="vin"
+                        name="vin"
+                        maxlength="17"
+                        :default-value="a?.vin ?? undefined"
+                    />
+                    <InputError :message="errors.vin" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="location">Location</Label>
+                    <Input
+                        id="location"
+                        name="location"
+                        placeholder="City, country"
+                        :default-value="a?.location"
+                        required
+                    />
+                    <InputError :message="errors.location" />
+                </div>
+            </div>
+
+            <Label class="flex items-center gap-3">
+                <Checkbox
+                    name="damaged"
+                    value="1"
+                    :default-value="a?.damaged ?? false"
+                />
+                <span>The car has damage</span>
+            </Label>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-6">
+            <legend class="mb-4 text-lg font-semibold">Description</legend>
+            <div class="grid gap-2">
+                <Label for="title">Title (optional)</Label>
+                <Input
+                    id="title"
+                    name="title"
+                    placeholder="Make, model and version if left empty"
+                    :default-value="a?.title"
+                />
+                <InputError :message="errors.title" />
+            </div>
+            <div class="grid gap-2">
+                <Label for="description">Description</Label>
+                <textarea
+                    id="description"
+                    name="description"
+                    :class="textareaClass"
+                    :value="a?.description"
+                    required
+                />
+                <InputError :message="errors.description" />
+            </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-6">
+            <legend class="mb-4 text-lg font-semibold">Photos</legend>
+
+            <div
+                v-if="a?.images.length"
+                class="grid grid-cols-3 gap-4 sm:grid-cols-4"
+            >
+                <Label
+                    v-for="image in a.images"
+                    :key="image.id"
+                    class="flex flex-col items-start gap-2"
+                >
+                    <img
+                        :src="image.url"
+                        alt=""
+                        class="aspect-[4/3] w-full rounded-md object-cover"
+                    />
+                    <span class="flex items-center gap-2 font-normal">
+                        <Checkbox
+                            name="remove_images[]"
+                            :value="String(image.id)"
+                        />
+                        Remove
+                    </span>
+                </Label>
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="images">{{ a ? 'Add photos' : 'Photos' }}</Label>
+                <Input
+                    id="images"
+                    name="images[]"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    :required="!a"
+                />
+                <p class="text-sm text-muted-foreground">
+                    1 to 12 photos in total, JPG, PNG or WebP, up to 5 MB each.
+                    The first photo is the cover.
+                </p>
+                <InputError :message="firstImageError(errors)" />
+            </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-6">
+            <legend class="mb-4 text-lg font-semibold">Auction</legend>
+            <div class="grid gap-6 sm:grid-cols-3">
+                <div class="grid gap-2">
+                    <Label for="starting_price">Starting price ($)</Label>
+                    <Input
+                        id="starting_price"
+                        name="starting_price"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        :default-value="dollars(a?.starting_price)"
+                        required
+                    />
+                    <InputError :message="errors.starting_price" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="min_increment">Minimum increment ($)</Label>
+                    <Input
+                        id="min_increment"
+                        name="min_increment"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        :default-value="dollars(a?.min_increment) ?? 100"
+                        required
+                    />
+                    <InputError :message="errors.min_increment" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="ends_at">Ends at (your time)</Label>
+                    <Input
+                        id="ends_at"
+                        name="ends_at"
+                        type="datetime-local"
+                        :default-value="a ? toLocalInput(a.ends_at) : undefined"
+                        required
+                    />
+                    <InputError :message="errors.ends_at" />
+                </div>
+            </div>
+        </fieldset>
+
+        <div>
+            <Button type="submit" :disabled="processing">{{
+                submitLabel
+            }}</Button>
+        </div>
+    </Form>
+</template>

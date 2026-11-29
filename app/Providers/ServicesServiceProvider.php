@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Interfaces\AccountServiceInterface;
+use App\Interfaces\AuctionServiceInterface;
+use App\Services\AccountService;
+use App\Services\AuctionService;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -12,5 +16,8 @@ class ServicesServiceProvider extends ServiceProvider
     /**
      * @var array<class-string, class-string>
      */
-    public array $bindings = [];
+    public array $bindings = [
+        AuctionServiceInterface::class => AuctionService::class,
+        AccountServiceInterface::class => AccountService::class,
+    ];
 }

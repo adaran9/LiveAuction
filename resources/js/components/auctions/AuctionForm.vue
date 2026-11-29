@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
@@ -35,13 +34,13 @@ const textareaClass =
     'min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
 
 const selects = [
-    { name: 'fuel', label: trans('Fuel'), items: props.options.fuel },
+    { name: 'fuel', label: 'Fuel', items: props.options.fuel },
     {
         name: 'transmission',
-        label: trans('Gearbox'),
+        label: 'Gearbox',
         items: props.options.transmission,
     },
-    { name: 'body_type', label: trans('Body'), items: props.options.body_type },
+    { name: 'body_type', label: 'Body', items: props.options.body_type },
 ] as const;
 </script>
 
@@ -136,7 +135,7 @@ const selects = [
                     :key="select.name"
                     class="grid gap-2"
                 >
-                    <Label :for="select.name">{{ select.label }}</Label>
+                    <Label :for="select.name">{{ $t(select.label) }}</Label>
                     <NativeSelect
                         :id="select.name"
                         :name="select.name"

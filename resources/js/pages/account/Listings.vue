@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
 import { Head, Link } from '@inertiajs/vue3';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AuctionRow from '@/components/account/AuctionRow.vue';
@@ -22,9 +21,9 @@ type Row = {
 defineProps<{ listings: Row[] }>();
 
 const statusLabel: Record<Row['status'], string> = {
-    active: trans('Live'),
-    sold: trans('Sold'),
-    unsold: trans('Not sold'),
+    active: 'Live',
+    sold: 'Sold',
+    unsold: 'Not sold',
 };
 </script>
 
@@ -50,7 +49,7 @@ const statusLabel: Record<Row['status'], string> = {
                 :key="row.id"
                 :title="row.title"
                 :cover="row.cover"
-                :status="statusLabel[row.status]"
+                :status="$t(statusLabel[row.status])"
                 :ends-at="row.ends_at"
                 :ended="row.status !== 'active'"
             >

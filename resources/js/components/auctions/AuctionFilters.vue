@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,27 +31,27 @@ function set(key: Key, event: Event) {
 const id = (key: string) => `${props.idPrefix}-${key}`;
 
 const enumSelects = [
-    { key: 'fuel', label: trans('Fuel'), items: props.options.fuel },
+    { key: 'fuel', label: 'Fuel', items: props.options.fuel },
     {
         key: 'transmission',
-        label: trans('Gearbox'),
+        label: 'Gearbox',
         items: props.options.transmission,
     },
-    { key: 'body_type', label: trans('Body'), items: props.options.body_type },
+    { key: 'body_type', label: 'Body', items: props.options.body_type },
 ] as const;
 
 const numbers = [
-    { key: 'year_from', label: trans('Year from'), placeholder: trans('Any') },
-    { key: 'year_to', label: trans('Year to'), placeholder: trans('Any') },
+    { key: 'year_from', label: 'Year from', placeholder: 'Any' },
+    { key: 'year_to', label: 'Year to', placeholder: 'Any' },
     {
         key: 'mileage_max',
-        label: trans('Max mileage (km)'),
-        placeholder: trans('Any'),
+        label: 'Max mileage (km)',
+        placeholder: 'Any',
     },
     {
         key: 'price_max',
-        label: trans('Max price ($)'),
-        placeholder: trans('Any'),
+        label: 'Max price ($)',
+        placeholder: 'Any',
     },
 ] as const;
 </script>
@@ -102,7 +101,7 @@ const numbers = [
         </div>
 
         <div v-for="select in enumSelects" :key="select.key" class="grid gap-2">
-            <Label :for="id(select.key)">{{ select.label }}</Label>
+            <Label :for="id(select.key)">{{ $t(select.label) }}</Label>
             <NativeSelect
                 :id="id(select.key)"
                 @change="set(select.key, $event)"
@@ -123,14 +122,14 @@ const numbers = [
 
         <div class="grid grid-cols-2 items-end gap-4">
             <div v-for="field in numbers" :key="field.key" class="grid gap-2">
-                <Label :for="id(field.key)">{{ field.label }}</Label>
+                <Label :for="id(field.key)">{{ $t(field.label) }}</Label>
                 <Input
                     :id="id(field.key)"
                     type="number"
                     min="0"
                     step="1"
                     inputmode="numeric"
-                    :placeholder="field.placeholder"
+                    :placeholder="$t(field.placeholder)"
                     :model-value="filters[field.key] ?? ''"
                     @change="set(field.key, $event)"
                 />

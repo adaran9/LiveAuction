@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
 import { Head, Link } from '@inertiajs/vue3';
 import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
 import { computed, ref } from 'vue';
@@ -21,24 +20,24 @@ type Row = {
 const props = defineProps<{ active: Row[]; won: Row[]; lost: Row[] }>();
 
 const tabs = [
-    { key: 'active', label: trans('Active') },
-    { key: 'won', label: trans('Won') },
-    { key: 'lost', label: trans('Lost') },
+    { key: 'active', label: 'Active' },
+    { key: 'won', label: 'Won' },
+    { key: 'lost', label: 'Lost' },
 ] as const;
 
 const tab = ref<(typeof tabs)[number]['key']>('active');
 const rows = computed(() => props[tab.value]);
 
 const statusLabel: Record<Row['status'], string> = {
-    leading: trans('Highest bidder'),
-    outbid: trans('Outbid'),
-    won: trans('Won'),
-    lost: trans('Lost'),
+    leading: 'Highest bidder',
+    outbid: 'Outbid',
+    won: 'Won',
+    lost: 'Lost',
 };
 const empty = {
-    active: trans('No active bids. Find a car and place your first bid.'),
+    active: 'No active bids. Find a car and place your first bid.',
     won: "You haven't won an auction yet.",
-    lost: trans('No lost auctions.'),
+    lost: 'No lost auctions.',
 };
 </script>
 
@@ -69,7 +68,7 @@ const empty = {
                 "
                 @click="tab = t.key"
             >
-                {{ t.label }}
+                {{ $t(t.label) }}
                 <span class="tabular-nums">({{ props[t.key].length }})</span>
             </button>
         </div>
@@ -81,7 +80,7 @@ const empty = {
                 :key="row.id"
                 :title="row.title"
                 :cover="row.cover"
-                :status="statusLabel[row.status]"
+                :status="$t(statusLabel[row.status])"
                 :ends-at="row.ends_at"
                 :ended="tab !== 'active'"
             >
@@ -111,7 +110,7 @@ const empty = {
             </AuctionRow>
         </ul>
         <p v-else class="text-sm text-muted-foreground" role="tabpanel">
-            {{ empty[tab] }}
+            {{ $t(empty[tab]) }}
         </p>
     </div>
 </template>

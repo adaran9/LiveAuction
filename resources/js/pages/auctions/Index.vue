@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { SlidersHorizontal } from '@lucide/vue';
 import { computed, reactive } from 'vue';
@@ -64,11 +63,11 @@ function sortBy(event: Event) {
 }
 
 const sorts = [
-    { value: '', label: trans('Ending soonest') },
-    { value: 'newest', label: trans('Newly listed') },
-    { value: 'price_asc', label: trans('Price: low to high') },
-    { value: 'price_desc', label: trans('Price: high to low') },
-    { value: 'mileage_asc', label: trans('Lowest mileage') },
+    { value: '', label: 'Ending soonest' },
+    { value: 'newest', label: 'Newly listed' },
+    { value: 'price_asc', label: 'Price: low to high' },
+    { value: 'price_desc', label: 'Price: high to low' },
+    { value: 'mileage_asc', label: 'Lowest mileage' },
 ];
 </script>
 
@@ -180,7 +179,7 @@ const sorts = [
                                 :value="sort.value"
                                 :selected="(state.sort ?? '') === sort.value"
                             >
-                                {{ sort.label }}
+                                {{ $t(sort.label) }}
                             </option>
                         </NativeSelect>
                     </div>

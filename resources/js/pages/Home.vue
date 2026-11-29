@@ -27,29 +27,29 @@ const make = ref('');
 const steps = [
     {
         icon: Search,
-        title: trans('Find your car'),
+        title: 'Find your car',
         body: trans(
             'Filter by make, fuel, year, mileage and price. Every listing has real photos, full specs and a live countdown.',
         ),
-        cta: trans('Browse cars'),
+        cta: 'Browse cars',
         href: AuctionController.index(),
     },
     {
         icon: Gavel,
-        title: trans('Bid live'),
+        title: 'Bid live',
         body: trans(
             'Create a free account and bid. Every new bid appears for everyone instantly, and a bid in the last minute adds one more minute.',
         ),
-        cta: trans('Create an account'),
+        cta: 'Create an account',
         href: register(),
     },
     {
         icon: KeyRound,
-        title: trans('Win and pay'),
+        title: 'Win and pay',
         body: trans(
             'The highest bid when the timer ends wins, if it meets the reserve. Pay from My bids and arrange the pick-up.',
         ),
-        cta: trans('See cars ending soon'),
+        cta: 'See cars ending soon',
         href: AuctionController.index(),
     },
 ];
@@ -232,15 +232,17 @@ function search() {
                         >
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <h3 class="text-lg font-semibold">{{ step.title }}</h3>
+                        <h3 class="text-lg font-semibold">
+                            {{ $t(step.title) }}
+                        </h3>
                         <p class="text-sm text-muted-foreground">
-                            {{ step.body }}
+                            {{ $t(step.body) }}
                         </p>
                     </div>
                     <Link
                         :href="step.href"
                         class="mt-auto inline-flex h-6 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
-                        >{{ step.cta }} →</Link
+                        >{{ $t(step.cta) }} →</Link
                     >
                 </li>
             </ol>

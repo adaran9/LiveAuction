@@ -121,7 +121,7 @@ const specs = computed(() => {
         [trans('Model'), a.model],
         [trans('Version'), a.variant ?? '—'],
         [
-            'First registration',
+            trans('First registration'),
             new Intl.DateTimeFormat(
                 getActiveLanguage() === 'ro' ? 'ro-RO' : 'en-US',
                 {

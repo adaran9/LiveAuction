@@ -32,7 +32,7 @@ void createInertiaApp({
                 name.startsWith('payments/'):
                 return SiteLayout;
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return [SiteLayout, SettingsLayout];
             default:
                 return AppLayout;
         }

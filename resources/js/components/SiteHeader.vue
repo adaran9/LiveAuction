@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogo from '@/components/AppLogo.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
@@ -12,6 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import UserMenuContent from '@/components/UserMenuContent.vue';
+import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { home, login, register } from '@/routes';
 import type { User } from '@/types';
@@ -19,57 +21,88 @@ import type { User } from '@/types';
 const page = usePage();
 // The kit types auth.user as always present; public pages also render for guests.
 const user = computed(() => page.props.auth.user as User | null);
+const { isCurrentUrl } = useCurrentUrl();
+
+const nav = computed(() => [
+    { title: 'Home', href: home(), exact: true },
+    { title: 'Browse cars', href: AuctionController.index(), exact: false },
+    { title: 'Sell a car', href: AuctionController.create(), exact: false },
+    ...(user.value
+        ? [{ title: 'My bids', href: AccountController.bids(), exact: false }]
+        : []),
+]);
+
+const active = (item: {
+    href: Parameters<typeof isCurrentUrl>[0];
+    exact: boolean;
+}) => isCurrentUrl(item.href, undefined, !item.exact);
 </script>
 
 <template>
-    <header class="border-b">
-        <div
-            class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6"
-        >
+    <header class="border-b bg-card">
+        <div class="mx-auto flex h-20 max-w-6xl items-center gap-4 px-4">
             <Link :href="home()" class="flex items-center gap-2">
                 <AppLogo />
             </Link>
 
-            <nav class="flex items-center gap-1 text-sm">
-                <!-- On phones the logo (home) and its search lead to the catalogue. -->
-                <Button variant="ghost" class="hidden sm:inline-flex" as-child>
-                    <Link :href="AuctionController.index()">Browse cars</Link>
-                </Button>
-                <Button variant="ghost" as-child>
-                    <Link :href="AuctionController.create()">Sell a car</Link>
-                </Button>
-            </nav>
-
-            <div class="ml-auto flex items-center gap-1 sm:gap-2">
-                <NotificationBell v-if="user" />
-                <DropdownMenu v-if="user">
-                    <DropdownMenuTrigger as-child>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            class="rounded-full"
-                            aria-label="Account menu"
-                        >
-                            <Avatar class="size-8">
-                                <AvatarFallback>{{
-                                    getInitials(user.name)
-                                }}</AvatarFallback>
-                            </Avatar>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" class="w-56">
-                        <UserMenuContent :user="user" />
-                    </DropdownMenuContent>
-                </DropdownMenu>
+            <div class="ml-auto flex items-center gap-2">
+                <template v-if="user">
+                    <NotificationBell />
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                class="rounded-full"
+                                aria-label="Account menu"
+                            >
+                                <Avatar class="size-8">
+                                    <AvatarFallback>{{
+                                        getInitials(user.name)
+                                    }}</AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" class="w-56">
+                            <UserMenuContent :user="user" />
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </template>
                 <template v-else>
-                    <Button variant="ghost" as-child>
+                    <Button
+                        variant="outline"
+                        class="rounded-full border-brand px-5 text-brand hover:bg-brand/5 hover:text-brand"
+                        as-child
+                    >
                         <Link :href="login()">Log in</Link>
                     </Button>
-                    <Button as-child>
+                    <Button
+                        class="rounded-full bg-brand px-5 text-brand-foreground hover:bg-brand/90"
+                        as-child
+                    >
                         <Link :href="register()">Register</Link>
                     </Button>
                 </template>
             </div>
         </div>
+
+        <nav
+            class="mx-auto flex max-w-6xl gap-6 px-4 text-sm font-medium"
+            aria-label="Main"
+        >
+            <Link
+                v-for="item in nav"
+                :key="item.title"
+                :href="item.href"
+                class="-mb-px border-b-[3px] py-3 whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                :class="
+                    active(item)
+                        ? 'border-brand text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                "
+                :aria-current="active(item) ? 'page' : undefined"
+                >{{ item.title }}</Link
+            >
+        </nav>
     </header>
 </template>

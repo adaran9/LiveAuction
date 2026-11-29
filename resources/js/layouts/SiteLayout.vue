@@ -6,7 +6,8 @@ import { Toaster } from '@/components/ui/sonner';
 <template>
     <div class="min-h-svh bg-background text-foreground">
         <SiteHeader />
-        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <!-- One centered container for header, banner and content (DESIGN.md). -->
+        <main class="mx-auto max-w-6xl px-4 py-8">
             <slot />
         </main>
         <Toaster />

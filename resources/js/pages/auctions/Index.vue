@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { SlidersHorizontal } from '@lucide/vue';
 import { computed, reactive } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
-import AuctionCard from '@/components/auctions/AuctionCard.vue';
+import AuctionListRow from '@/components/auctions/AuctionListRow.vue';
 import AuctionFilters from '@/components/auctions/AuctionFilters.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
@@ -72,58 +72,34 @@ const sorts = [
     <Head title="Cars for auction" />
 
     <div class="flex flex-col gap-8">
-        <header class="flex flex-wrap items-end justify-between gap-4">
+        <section
+            class="flex flex-col gap-4 rounded-md bg-navy px-6 py-6 text-navy-foreground sm:flex-row sm:items-center sm:justify-between"
+        >
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-bold tracking-tight">
                     Cars for auction
                 </h1>
-                <p class="text-sm text-muted-foreground">
+                <p class="text-sm opacity-80">
                     {{ auctions.total }}
-                    {{ auctions.total === 1 ? 'car' : 'cars' }}
+                    {{ auctions.total === 1 ? 'car' : 'cars' }} live · bids
+                    update in real time
                 </p>
             </div>
+            <Button
+                variant="outline"
+                class="self-start rounded-full border-white bg-transparent px-5 text-white hover:bg-white/10 hover:text-white sm:self-auto"
+                as-child
+            >
+                <Link :href="AuctionController.create()">Sell a car</Link>
+            </Button>
+        </section>
 
-            <div class="flex items-center gap-2">
-                <Sheet>
-                    <SheetTrigger as-child>
-                        <Button variant="outline" class="lg:hidden">
-                            <SlidersHorizontal />
-                            Filters
-                            <span v-if="activeCount" class="tabular-nums"
-                                >({{ activeCount }})</span
-                            >
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" class="overflow-y-auto p-6">
-                        <SheetHeader class="p-0">
-                            <SheetTitle>Filters</SheetTitle>
-                        </SheetHeader>
-                        <AuctionFilters
-                            :filters="state"
-                            :facets="facets"
-                            :options="options"
-                            id-prefix="sheet"
-                            @apply="apply"
-                        />
-                    </SheetContent>
-                </Sheet>
-
-                <label for="sort" class="sr-only">Sort by</label>
-                <NativeSelect id="sort" class="w-auto" @change="sortBy">
-                    <option
-                        v-for="sort in sorts"
-                        :key="sort.value"
-                        :value="sort.value"
-                        :selected="(state.sort ?? '') === sort.value"
-                    >
-                        {{ sort.label }}
-                    </option>
-                </NativeSelect>
-            </div>
-        </header>
-
-        <div class="grid gap-8 lg:grid-cols-[16rem_1fr]">
-            <aside class="hidden flex-col gap-6 lg:flex" aria-label="Filters">
+        <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">
+            <aside
+                class="hidden flex-col gap-6 self-start rounded-md border bg-card p-5 lg:flex"
+                aria-label="Filters"
+            >
+                <h2 class="text-base font-bold">Refine by</h2>
                 <AuctionFilters
                     :filters="state"
                     :facets="facets"
@@ -142,10 +118,57 @@ const sorts = [
 
             <div class="flex flex-col gap-8">
                 <div
-                    v-if="auctions.data.length"
-                    class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-5 py-4"
                 >
-                    <AuctionCard
+                    <p class="text-lg font-bold tabular-nums">
+                        {{ auctions.total }}
+                        {{ auctions.total === 1 ? 'result' : 'results' }}
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <Sheet>
+                            <SheetTrigger as-child>
+                                <Button variant="outline" class="lg:hidden">
+                                    <SlidersHorizontal />
+                                    Filters
+                                    <span
+                                        v-if="activeCount"
+                                        class="tabular-nums"
+                                        >({{ activeCount }})</span
+                                    >
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent
+                                side="left"
+                                class="overflow-y-auto p-6"
+                            >
+                                <SheetHeader class="p-0">
+                                    <SheetTitle>Filters</SheetTitle>
+                                </SheetHeader>
+                                <AuctionFilters
+                                    :filters="state"
+                                    :facets="facets"
+                                    :options="options"
+                                    id-prefix="sheet"
+                                    @apply="apply"
+                                />
+                            </SheetContent>
+                        </Sheet>
+                        <label for="sort" class="sr-only">Sort by</label>
+                        <NativeSelect id="sort" class="w-auto" @change="sortBy">
+                            <option
+                                v-for="sort in sorts"
+                                :key="sort.value"
+                                :value="sort.value"
+                                :selected="(state.sort ?? '') === sort.value"
+                            >
+                                {{ sort.label }}
+                            </option>
+                        </NativeSelect>
+                    </div>
+                </div>
+
+                <div v-if="auctions.data.length" class="flex flex-col gap-4">
+                    <AuctionListRow
                         v-for="auction in auctions.data"
                         :key="auction.id"
                         :auction="auction"
@@ -155,7 +178,7 @@ const sorts = [
 
                 <div
                     v-else
-                    class="flex flex-col items-start gap-4 rounded-lg border p-8"
+                    class="flex flex-col items-start gap-4 rounded-md border bg-card p-8"
                 >
                     <template v-if="activeCount">
                         <p class="text-muted-foreground">

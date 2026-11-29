@@ -9,17 +9,17 @@
 
 ## Design tokens
 
-| Role | Value | Evidence | LiveAuction token |
-|---|---|---|---|
-| Primary (actions, active nav, links in UI) | `#0061FF` | [x] buttonPrimary | `--brand` (bid, primary buttons) [p] |
-| Deep navy (banner, brand surfaces) | `#0A1B5F` | [x] secondary | `--navy` [p] |
-| Page background | `#F9F9F9` | [x] background | `--background` (light) [p] |
-| Panels | `#FFFFFF` with 1 px border | [v] | `--card` + `--border` |
-| Border | about `#E3E3E3` on panels, `#C3C3C3` on inputs | [v] panels, [x] input border | `--border`, `--input` |
-| Text | `#262626` | [x] textPrimary | `--foreground` |
-| Muted text | about `#737373` ("Buy now" label, specs) | [v] | `--muted-foreground` (kit value already AA) |
-| Discount / was-price | red text on pale red (`€25,700` struck) | [v] | not used (no discounts) |
-| Orange accent `#DC4405` | links in marketing copy | [x] link | **not adopted**: one accent only (unslop Keeps) [p] |
+| Role                                       | Value                                          | Evidence                     | LiveAuction token                                   |
+| ------------------------------------------ | ---------------------------------------------- | ---------------------------- | --------------------------------------------------- |
+| Primary (actions, active nav, links in UI) | `#0061FF`                                      | [x] buttonPrimary            | `--brand` (bid, primary buttons) [p]                |
+| Deep navy (banner, brand surfaces)         | `#0A1B5F`                                      | [x] secondary                | `--navy` [p]                                        |
+| Page background                            | `#F9F9F9`                                      | [x] background               | `--background` (light) [p]                          |
+| Panels                                     | `#FFFFFF` with 1 px border                     | [v]                          | `--card` + `--border`                               |
+| Border                                     | about `#E3E3E3` on panels, `#C3C3C3` on inputs | [v] panels, [x] input border | `--border`, `--input`                               |
+| Text                                       | `#262626`                                      | [x] textPrimary              | `--foreground`                                      |
+| Muted text                                 | about `#737373` ("Buy now" label, specs)       | [v]                          | `--muted-foreground` (kit value already AA)         |
+| Discount / was-price                       | red text on pale red (`€25,700` struck)        | [v]                          | not used (no discounts)                             |
+| Orange accent `#DC4405`                    | links in marketing copy                        | [x] link                     | **not adopted**: one accent only (unslop Keeps) [p] |
 
 Typography: Roboto everywhere [x]; body 14 px [x]; result title about 18 px, bold make and model, uppercase [v]; price about 20 px bold [v]; small tags 12 px [v]. [p] Keep Instrument Sans (already loaded) unless the user wants Roboto: the system lives in layout and color, not the face.
 
@@ -33,7 +33,7 @@ Spacing: 4 px base [x]. Panel padding about 20 to 24 px, gap between result rows
 
 - **Centered container** about 1110 px wide at 1920 px (sidebar left edge x≈405, results right edge x≈1515) [v]. Header, nav, banner and content share the same container. [p] `max-w-6xl` (1152 px) with `mx-auto px-4`.
 - **Header**: logo with tagline on the left, `Login` (outline pill) and `Register` (filled pill) on the right, language selector [v]. Nav row below: Home, Find cars, Auctions, Info Centre; active item has a 3 px primary underline [v].
-- **Banner**: full container width, navy, about 130 px tall, promo copy with a white outline pill CTA [v]. [p] Use a navy strip with *real* content only (for example "Live auctions · bid in real time · N cars ending today"); no invented promos.
+- **Banner**: full container width, navy, about 130 px tall, promo copy with a white outline pill CTA [v]. [p] Use a navy strip with _real_ content only (for example "Live auctions · bid in real time · N cars ending today"); no invented promos.
 - **Catalogue**: grey page; left column about 255 px "Refine by" panel; right column about 825 px: search panel, results count panel, sort select, then result rows [v].
 
 ## Components
@@ -41,6 +41,7 @@ Spacing: 4 px base [x]. Panel padding about 20 to 24 px, gap between result rows
 **Filter panel** [v]: white, bordered; header "Refine by"; collapsible groups (chevron + bold 14 px title, 1 px separators); checkboxes with counts right-aligned; selects full width, 40 px tall, 2 px radius.
 
 **Result row** (main pattern) [v]:
+
 1. Title line: make, model and version uppercase, bold first part, then ` - fuel - gearbox - hp - km`.
 2. Sale type label under the title ("Buy now"), muted.
 3. Body: photo 224×150 on the left with a photo count chip (camera icon + number) on its bottom-left; under the photo a grey strip "Ends: 1d 16h" bold.

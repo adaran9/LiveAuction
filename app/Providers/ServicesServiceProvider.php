@@ -11,6 +11,7 @@ use App\Interfaces\NotificationServiceInterface;
 use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\UserActivityServiceInterface;
+use App\Interfaces\VinServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use App\Services\AccountService;
 use App\Services\AuctionService;
@@ -21,6 +22,7 @@ use App\Services\NotificationService;
 use App\Services\OfferService;
 use App\Services\PaymentService;
 use App\Services\UserActivityService;
+use App\Services\VinService;
 use App\Services\WatchlistService;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +35,7 @@ class ServicesServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        VinServiceInterface::class => VinService::class,
         OfferServiceInterface::class => OfferService::class,
         BillingServiceInterface::class => BillingService::class,
         FeeServiceInterface::class => FeeService::class,

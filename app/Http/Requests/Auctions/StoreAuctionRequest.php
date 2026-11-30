@@ -3,6 +3,9 @@
 namespace App\Http\Requests\Auctions;
 
 use App\Enums\BodyType;
+use App\Enums\DamageSeverity;
+use App\Enums\DamageType;
+use App\Enums\DamageZone;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
 use App\Interfaces\FeeServiceInterface;
@@ -46,6 +49,11 @@ class StoreAuctionRequest extends FormRequest
             'seats' => ['required', 'integer', 'min:1', 'max:9'],
             'vin' => ['nullable', 'string', 'size:17', 'alpha_num'],
             'location' => ['required', 'string', 'max:100'],
+            'damages' => ['nullable', 'array', 'max:30'],
+            'damages.*.zone' => ['required', Rule::enum(DamageZone::class)],
+            'damages.*.type' => ['required', Rule::enum(DamageType::class)],
+            'damages.*.severity' => ['required', Rule::enum(DamageSeverity::class)],
+            'damages.*.note' => ['nullable', 'string', 'max:200'],
             'country' => ['required', Rule::in(app(FeeServiceInterface::class)->countryCodes())],
             'damaged' => ['sometimes', 'boolean'],
             'starting_price' => ['required', 'integer', 'min:1', 'max:10000000'],

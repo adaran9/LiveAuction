@@ -2,6 +2,7 @@
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import AppSelect from '@/components/AppSelect.vue';
+import DamageEditor from '@/components/auctions/DamageEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -258,6 +259,19 @@ const selects = [
                 />
                 <span>{{ $t('The car has damage') }}</span>
             </Label>
+        </section>
+
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">
+                {{ $t('Condition report') }}
+            </h2>
+            <DamageEditor
+                :options="options"
+                :initial="a?.damages ?? []"
+                :errors="errors"
+            />
         </section>
 
         <section

@@ -19,6 +19,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -105,7 +106,7 @@ class AuctionService implements AuctionServiceInterface
 
     public function find(int $id): Auction
     {
-        return Auction::query()->with(['images', 'seller:id,name'])->findOrFail($id);
+        return Auction::query()->with(['images', 'damages', 'seller:id,name'])->findOrFail($id);
     }
 
     public function forViewer(int $id, ?int $userId): Auction
@@ -154,7 +155,9 @@ class AuctionService implements AuctionServiceInterface
 
         try {
             return DB::transaction(function () use ($sellerId, $data, $images, &$paths) {
+                $damages = Arr::pull($data, 'damages') ?? [];
                 $auction = Auction::create([...$data, 'seller_id' => $sellerId, 'title' => $this->title($data)]);
+                $auction->damages()->createMany($damages);
                 $this->storeImages($auction, $images, 0, $paths);
 
                 return $auction->load('images');
@@ -180,6 +183,7 @@ class AuctionService implements AuctionServiceInterface
 
         try {
             DB::transaction(function () use ($auction, $data, $newImages, $removed, &$paths) {
+                $damages = Arr::pull($data, 'damages') ?? [];
                 // Conditional write: a bid placed after the check above still blocks the change.
                 $changed = $this->editable(Auction::query()->whereKey($auction->id))
                     ->update([...$data, 'title' => $this->title($data), 'updated_at' => now()]);
@@ -187,6 +191,9 @@ class AuctionService implements AuctionServiceInterface
                 if ($changed === 0) {
                     throw $this->locked();
                 }
+
+                $auction->damages()->delete();
+                $auction->damages()->createMany($damages);
 
                 $auction->images()->whereKey($removed->modelKeys())->delete();
                 $next = (int) $auction->images->max('position') + ($auction->images->isEmpty() ? 0 : 1);

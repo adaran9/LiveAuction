@@ -5,23 +5,8 @@ use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\Payment;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
-
-function listingInput(array $overrides = []): array
-{
-    Storage::fake('public');
-
-    return array_merge([
-        'description' => 'Fine.', 'make' => 'Audi', 'model' => 'A4', 'first_registration' => '2021-03-15',
-        'mileage_km' => '84000', 'fuel' => 'diesel', 'transmission' => 'automatic', 'power_kw' => '120',
-        'body_type' => 'estate', 'color' => 'Grey', 'doors' => '5', 'seats' => '5', 'location' => 'Cluj', 'country' => 'RO',
-        'starting_price' => '10000', 'min_increment' => '100', 'ends_at' => now()->addDays(3)->toIso8601String(),
-        'images' => [UploadedFile::fake()->image('a.jpg')],
-    ], $overrides);
-}
 
 // --- listing ---
 

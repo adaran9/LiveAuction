@@ -8,6 +8,8 @@ import BidHistory from '@/components/auctions/BidHistory.vue';
 import PaymentMethodController from '@/actions/App/Http/Controllers/Settings/PaymentMethodController';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import OfferPanel from '@/components/auctions/OfferPanel.vue';
+import DamageReport from '@/components/auctions/DamageReport.vue';
+import VinPanel from '@/components/auctions/VinPanel.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -46,6 +48,7 @@ const props = defineProps<{
     serverNow: string;
     options: CarOptions;
     pricing: Pricing;
+    vin: InstanceType<typeof VinPanel>['$props']['decoded'] | null;
     negotiation:
         | InstanceType<typeof OfferPanel>['$props']['negotiation']
         | null;
@@ -484,6 +487,16 @@ const specs = computed(() => {
             :my-bidder-no="myBidderNo"
             :ended="ended"
         />
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <DamageReport :damages="auction.damages ?? []" :options="options" />
+            <VinPanel
+                v-if="vin && auction.vin"
+                :auction-id="auction.id"
+                :vin="auction.vin"
+                :decoded="vin"
+            />
+        </div>
 
         <section class="flex flex-col gap-2 rounded-md border bg-card p-6">
             <h2 class="text-lg font-semibold">{{ $t('Description') }}</h2>

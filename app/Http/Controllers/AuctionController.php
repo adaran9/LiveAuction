@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BodyType;
+use App\Enums\DamageSeverity;
+use App\Enums\DamageType;
+use App\Enums\DamageZone;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
 use App\Http\Requests\Auctions\LowerReserveRequest;
@@ -15,6 +18,7 @@ use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
+use App\Interfaces\VinServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +36,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly FeeServiceInterface $fees,
         private readonly BillingServiceInterface $billing,
         private readonly OfferServiceInterface $offers,
+        private readonly VinServiceInterface $vins,
         private readonly PaymentServiceInterface $payments,
     ) {}
 
@@ -82,6 +87,8 @@ class AuctionController extends Controller implements HasMiddleware
             'pricing' => $this->fees->forFrontend(),
             'billing' => $this->billing->status($userId),
             'negotiation' => $this->offers->forViewer($model->id, $userId),
+            // VIN facts only for logged-in viewers, like the VIN itself.
+            'vin' => $userId === null || $model->vin === null ? null : $this->vins->decode($model->vin, $model->first_registration->year),
         ]);
     }
 
@@ -136,12 +143,15 @@ class AuctionController extends Controller implements HasMiddleware
      */
     public static function options(): array
     {
-        $map = fn (array $cases) => array_values(array_map(fn (Fuel|Transmission|BodyType $case) => ['value' => $case->value, 'label' => $case->label()], $cases));
+        $map = fn (array $cases) => array_values(array_map(fn (Fuel|Transmission|BodyType|DamageZone|DamageType|DamageSeverity $case) => ['value' => $case->value, 'label' => $case->label()], $cases));
 
         return [
             'fuel' => $map(Fuel::cases()),
             'transmission' => $map(Transmission::cases()),
             'body_type' => $map(BodyType::cases()),
+            'damage_zone' => $map(DamageZone::cases()),
+            'damage_type' => $map(DamageType::cases()),
+            'damage_severity' => $map(DamageSeverity::cases()),
         ];
     }
 

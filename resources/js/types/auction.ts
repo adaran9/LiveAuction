@@ -40,6 +40,7 @@ export type Auction = {
     country: string | null;
     damaged: boolean;
     images: AuctionImage[];
+    damages?: Damage[];
     seller?: { id: number; name: string } | null;
 };
 
@@ -49,6 +50,17 @@ export type CarOptions = {
     fuel: Option[];
     transmission: Option[];
     body_type: Option[];
+    damage_zone: Option[];
+    damage_type: Option[];
+    damage_severity: Option[];
+};
+
+export type Damage = {
+    id?: number;
+    zone: string;
+    type: string;
+    severity: 'minor' | 'major';
+    note: string | null;
 };
 
 export type Paginated<T> = {

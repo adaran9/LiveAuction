@@ -8,6 +8,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\VinController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,11 @@ Route::middleware(['auth', 'throttle:20,1'])->controller(OfferController::class)
     Route::post('offers/{offer}/accept', 'accept')->whereNumber('offer')->name('offers.accept');
     Route::post('offers/{offer}/decline', 'decline')->whereNumber('offer')->name('offers.decline');
 });
+
+Route::get('auctions/{auction}/vin', [VinController::class, 'show'])
+    ->whereNumber('auction')
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('auctions.vin');
 
 Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
     ->whereNumber('auction')

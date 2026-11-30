@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
+use App\Interfaces\VinServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\MaxBid;
@@ -21,6 +22,13 @@ use Illuminate\Support\Facades\Storage;
  */
 class DatabaseSeeder extends Seeder
 {
+    /** Real world manufacturer identifiers, so demo VINs decode to the right maker. */
+    private const WMI = [
+        'Audi' => 'WAU', 'BMW' => 'WBA', 'Dacia' => 'UU1', 'Ford' => 'WF0', 'Hyundai' => 'TMA', 'Kia' => 'U5Y', 'Mazda' => 'JMZ',
+        'Mercedes-Benz' => 'W1K', 'Peugeot' => 'VF3', 'Porsche' => 'WP0', 'Renault' => 'VF1', 'Skoda' => 'TMB', 'Tesla' => 'LRW',
+        'Toyota' => 'SB1', 'Volkswagen' => 'WVW', 'Volvo' => 'YV1',
+    ];
+
     /** Country names used in Demo/cars.php locations => ISO-2. */
     private const COUNTRY = [
         'Austria' => 'AT', 'Czech Republic' => 'CZ', 'France' => 'FR', 'Germany' => 'DE', 'Italy' => 'IT', 'Netherlands' => 'NL',
@@ -41,6 +49,16 @@ class DatabaseSeeder extends Seeder
             $owner = $sellers[$i % 2];
             $auction = $this->listing($car, $owner);
             $this->photos($auction, $car);
+
+            // A few honest condition reports.
+            match ($i % 5) {
+                1 => $auction->damages()->create(['zone' => 'front_bumper', 'type' => 'scratch', 'severity' => 'minor', 'note' => 'Small parking scuff, 4 cm']),
+                3 => $auction->damages()->createMany([
+                    ['zone' => 'rear_left_door', 'type' => 'dent', 'severity' => 'minor', 'note' => 'Door ding, paint intact'],
+                    ['zone' => 'wheels', 'type' => 'scratch', 'severity' => 'minor', 'note' => 'Kerbed front right rim'],
+                ]),
+                default => null,
+            };
             $this->bids($auction, $car, array_values(array_filter($bidders, fn (User $u) => $u->id !== $owner->id)));
 
             if (in_array($car['scenario'], ['sold', 'paid', 'unsold', 'nobids'], true)) {
@@ -98,7 +116,7 @@ class DatabaseSeeder extends Seeder
             'color' => $car['color'],
             'doors' => $car['doors'],
             'seats' => $car['seats'],
-            'vin' => strtoupper(fake()->bothify('???##############')),
+            'vin' => self::vin($car['make'], $car['year']),
             'location' => $car['location'],
             'country' => self::COUNTRY[trim((string) strrchr($car['location'], ','), ', ')],
             'damaged' => false,
@@ -183,6 +201,17 @@ class DatabaseSeeder extends Seeder
         foreach (Bid::query()->where('auction_id', $auction->id)->selectRaw('user_id, max(amount) as top')->groupBy('user_id')->get() as $row) {
             MaxBid::query()->create(['auction_id' => $auction->id, 'user_id' => $row->user_id, 'amount' => (int) $row->getAttribute('top'), 'set_at' => $at]);
         }
+    }
+
+    /** A plausible VIN: real WMI, the model-year code, a correct check digit. */
+    public static function vin(string $make, int $year): string
+    {
+        $codes = 'ABCDEFGHJKLMNPRSTVWXY123456789';
+        $vin = (self::WMI[$make] ?? 'WVW').'ZZZ'.strtoupper(fake()->bothify('??')).'0'
+            .$codes[($year - 1980) % 30].strtoupper(fake()->randomElement(['A', 'B', 'K', 'W', 'S'])).fake()->numerify('######');
+        $vin = strtr($vin, ['I' => 'J', 'O' => 'P', 'Q' => 'R']);
+
+        return substr_replace($vin, app(VinServiceInterface::class)->checkDigit($vin), 8, 1);
     }
 
     private function increment(int $start): int

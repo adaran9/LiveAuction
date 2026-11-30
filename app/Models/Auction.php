@@ -110,6 +110,14 @@ class Auction extends Model
     }
 
     /**
+     * @return HasMany<AuctionDamage, $this>
+     */
+    public function damages(): HasMany
+    {
+        return $this->hasMany(AuctionDamage::class)->orderBy('id');
+    }
+
+    /**
      * @return HasMany<AuctionImage, $this>
      */
     public function images(): HasMany

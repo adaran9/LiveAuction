@@ -14,7 +14,7 @@ class HomeController extends Controller
             ...$auctions->featured(),
             'makes' => $auctions->facets(null)['makes'],
             'stats' => $auctions->stats(),
-            'recentlySold' => $auctions->recentlySold(),
+            'recentlySold' => $auctions->recentlySold(12),
             'serverNow' => now()->toIso8601String(),
             'options' => AuctionController::options(),
         ]);

@@ -6,6 +6,7 @@ import PaymentController from '@/actions/App/Http/Controllers/PaymentController'
 import InputError from '@/components/InputError.vue';
 import CardFields from '@/components/payments/CardFields.vue';
 import PriceBreakdown from '@/components/payments/PriceBreakdown.vue';
+import DisputeBox from '@/components/payments/DisputeBox.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatExact as formatCents, formatDateTime } from '@/lib/auction';
@@ -25,7 +26,7 @@ const props = defineProps<{
     payment: {
         id: number;
         amount: number;
-        status: 'pending' | 'paid';
+        status: 'pending' | 'paid' | 'refunded';
         reference: string | null;
         paid_at: string | null;
         due_at: string | null;
@@ -34,6 +35,12 @@ const props = defineProps<{
         auction: { id: number; title: string; cover: string | null };
     };
     pricing: Pricing;
+    dispute: {
+        status: 'open' | 'refunded' | 'rejected' | null;
+        reason: string | null;
+        resolution_note: string | null;
+        canOpen: boolean;
+    };
 }>();
 
 const destination = ref(props.payment.country ?? 'RO');
@@ -80,7 +87,11 @@ const total = computed(
             <div class="flex items-center gap-2 text-sm text-muted-foreground">
                 {{ $t('Amount') }}
                 <Badge variant="secondary">{{
-                    payment.status === 'paid' ? $t('Paid') : $t('To pay')
+                    payment.status === 'paid'
+                        ? $t('Paid')
+                        : payment.status === 'refunded'
+                          ? $t('Refunded')
+                          : $t('To pay')
                 }}</Badge>
             </div>
             <p class="text-4xl font-semibold tabular-nums">
@@ -122,8 +133,15 @@ const total = computed(
                 </dd>
             </dl>
 
+            <p v-if="payment.status === 'refunded'" class="text-sm font-medium">
+                {{
+                    $t(
+                        'Refunded after a dispute. The money was returned to your card.',
+                    )
+                }}
+            </p>
             <p
-                v-if="payment.status === 'paid'"
+                v-if="payment.status !== 'pending'"
                 class="text-sm text-muted-foreground"
             >
                 {{ $t('Paid') }}
@@ -134,7 +152,7 @@ const total = computed(
                 }}</span>
             </p>
             <p
-                v-if="payment.status !== 'paid' && payment.due_at"
+                v-if="payment.status === 'pending' && payment.due_at"
                 class="text-sm"
                 :class="
                     new Date(payment.due_at) < new Date()
@@ -149,7 +167,7 @@ const total = computed(
                 }}
                 {{ formatDateTime(payment.due_at) }}
             </p>
-            <div v-if="payment.status !== 'paid'" class="pt-4">
+            <div v-if="payment.status === 'pending'" class="pt-4">
                 <Form
                     v-bind="PaymentController.pay.form(payment.id)"
                     :options="{ preserveScroll: true }"
@@ -174,5 +192,7 @@ const total = computed(
                 </Form>
             </div>
         </div>
+
+        <DisputeBox :payment-id="payment.id" :dispute="dispute" />
     </div>
 </template>

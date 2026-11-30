@@ -15,7 +15,7 @@ type Row = {
     ends_at: string;
     bids_count: number;
     status: 'active' | 'sold' | 'unsold';
-    payment_status: 'pending' | 'paid' | null;
+    payment_status: 'pending' | 'paid' | 'refunded' | null;
 };
 
 defineProps<{ listings: Row[] }>();
@@ -69,7 +69,9 @@ const statusLabel: Record<Row['status'], string> = {
                             {{
                                 row.payment_status === 'paid'
                                     ? $t('received')
-                                    : $t('pending')
+                                    : row.payment_status === 'refunded'
+                                      ? $t('refunded')
+                                      : $t('pending')
                             }}</template
                         >
                     </p>

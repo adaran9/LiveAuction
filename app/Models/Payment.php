@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Simulated payment for a won auction. Amount in cents; status pending | paid.
+ * Simulated payment for a won auction. Amount in cents; status pending | paid | refunded.
  *
  * @property int $id
  * @property int $auction_id
@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $reference
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $due_at
+ * @property CarbonImmutable|null $refunded_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -44,6 +45,7 @@ class Payment extends Model
             'total' => 'integer',
             'paid_at' => 'datetime',
             'due_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 

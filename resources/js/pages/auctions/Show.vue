@@ -63,7 +63,7 @@ const props = defineProps<{
     myMax: number | null;
     reserveMet: boolean | null;
     isWatching: boolean;
-    payment: { id: number; status: 'pending' | 'paid' } | null;
+    payment: { id: number; status: 'pending' | 'paid' | 'refunded' } | null;
 }>();
 
 const page = usePage();
@@ -295,7 +295,7 @@ const current = computed(() => props.auction.images[selected.value]);
                             v-if="payment"
                             as-child
                             :variant="
-                                payment.status === 'paid'
+                                payment.status !== 'pending'
                                     ? 'outline'
                                     : 'default'
                             "
@@ -303,7 +303,9 @@ const current = computed(() => props.auction.images[selected.value]);
                             <Link :href="PaymentController.show(payment.id)">{{
                                 payment.status === 'paid'
                                     ? $t('Paid · receipt')
-                                    : $t('Complete payment')
+                                    : payment.status === 'refunded'
+                                      ? $t('Refunded')
+                                      : $t('Complete payment')
                             }}</Link>
                         </Button>
                     </div>

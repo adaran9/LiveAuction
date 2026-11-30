@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Interfaces\AdminServiceInterface;
 use App\Models\Auction;
+use App\Models\Dispute;
 use App\Models\Payment;
 use App\Models\Report;
 use App\Models\User;
@@ -30,6 +31,7 @@ class AdminService implements AdminServiceInterface
             'blocked' => User::query()->whereNotNull('blocked_at')->count(),
             'openReports' => Report::query()->where('status', 'open')->count(),
             'pendingVerifications' => VerificationRequest::query()->where('status', 'pending')->count(),
+            'openDisputes' => Dispute::query()->where('status', 'open')->count(),
         ];
     }
 

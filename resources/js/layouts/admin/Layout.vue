@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BadgeCheck, Car, Flag, LayoutDashboard, Users } from '@lucide/vue';
+import {
+    BadgeCheck,
+    Car,
+    Flag,
+    LayoutDashboard,
+    Scale,
+    Users,
+} from '@lucide/vue';
+import AdminDisputeController from '@/actions/App/Http/Controllers/Admin/DisputeController';
 import VerificationController from '@/actions/App/Http/Controllers/Admin/VerificationController';
 import ModerationController from '@/actions/App/Http/Controllers/Admin/ModerationController';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
@@ -33,6 +41,12 @@ const items = [
         title: 'Seller verification',
         href: VerificationController.index(),
         icon: BadgeCheck,
+        exact: false,
+    },
+    {
+        title: 'Disputes',
+        href: AdminDisputeController.index(),
+        icon: Scale,
         exact: false,
     },
     { title: 'Users', href: UserController.index(), icon: Users, exact: false },

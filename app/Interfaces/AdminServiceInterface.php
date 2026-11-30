@@ -11,7 +11,7 @@ interface AdminServiceInterface
     /**
      * Totals for the dashboard (money in cents). `earned` = commissions + auction fees on paid cars.
      *
-     * @return array{sold: int, volume: int, earned: int, awaitingPayment: int, overdue: int, live: int, users: int, blocked: int, openReports: int, pendingVerifications: int}
+     * @return array{sold: int, volume: int, earned: int, awaitingPayment: int, overdue: int, live: int, users: int, blocked: int, openReports: int, pendingVerifications: int, openDisputes: int}
      */
     public function stats(): array;
 

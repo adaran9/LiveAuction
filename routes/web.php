@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
@@ -75,6 +76,7 @@ Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
 
 Route::middleware('auth')->controller(PaymentController::class)->group(function () {
     Route::get('payments/{payment}', 'show')->whereNumber('payment')->name('payments.show');
+    Route::post('payments/{payment}/disputes', [DisputeController::class, 'store'])->whereNumber('payment')->middleware('throttle:5,1')->name('payments.disputes.store');
     Route::post('payments/{payment}/pay', 'pay')->whereNumber('payment')->middleware('throttle:10,1')->name('payments.pay');
 });
 

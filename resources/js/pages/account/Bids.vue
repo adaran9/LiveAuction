@@ -14,7 +14,7 @@ type Row = {
     ends_at: string;
     my_bid: number;
     status: 'leading' | 'outbid' | 'won' | 'lost';
-    payment?: { id: number; status: 'pending' | 'paid' } | null;
+    payment?: { id: number; status: 'pending' | 'paid' | 'refunded' } | null;
 };
 
 const props = defineProps<{ active: Row[]; won: Row[]; lost: Row[] }>();
@@ -107,7 +107,9 @@ const empty = {
                         >{{
                             row.payment.status === 'paid'
                                 ? $t('Paid · receipt')
-                                : $t('Pay now')
+                                : row.payment.status === 'refunded'
+                                  ? $t('Refunded')
+                                  : $t('Pay now')
                         }}</Link
                     >
                 </template>

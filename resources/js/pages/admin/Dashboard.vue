@@ -15,6 +15,7 @@ const props = defineProps<{
         blocked: number;
         openReports: number;
         pendingVerifications: number;
+        openDisputes: number;
     };
 }>();
 
@@ -38,6 +39,7 @@ const tiles = computed(() => [
             ? `${props.stats.overdue} overdue`
             : undefined,
     },
+    { label: 'Open disputes', value: String(props.stats.openDisputes) },
     { label: 'Open reports', value: String(props.stats.openReports) },
     {
         label: 'Verification requests',

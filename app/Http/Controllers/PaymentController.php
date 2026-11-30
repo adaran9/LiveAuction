@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Payments\CardRequest;
+use App\Interfaces\DisputeServiceInterface;
 use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,7 @@ class PaymentController extends Controller
     public function __construct(
         private readonly PaymentServiceInterface $payments,
         private readonly FeeServiceInterface $fees,
+        private readonly DisputeServiceInterface $disputes,
     ) {}
 
     public function show(Request $request, int $payment): Response
@@ -22,6 +24,7 @@ class PaymentController extends Controller
         return Inertia::render('payments/Show', [
             'payment' => $this->payments->forBuyer($payment, (int) $request->user()?->id),
             'pricing' => $this->fees->forFrontend(),
+            'dispute' => $this->disputes->forPayment($payment),
         ]);
     }
 

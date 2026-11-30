@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DisputeController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VerificationController;
@@ -22,6 +23,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('verifications/{verification}/approve', 'approve')->whereNumber('verification')->name('verifications.approve');
         Route::post('verifications/{verification}/reject', 'reject')->whereNumber('verification')->name('verifications.reject');
     });
+
+    Route::get('disputes', [DisputeController::class, 'index'])->name('disputes');
+    Route::post('disputes/{dispute}/resolve', [DisputeController::class, 'resolve'])->whereNumber('dispute')->name('disputes.resolve');
 
     Route::get('users', [UserController::class, 'index'])->name('users');
     Route::post('users/{user}/block', [UserController::class, 'block'])->whereNumber('user')->name('users.block');

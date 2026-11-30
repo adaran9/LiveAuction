@@ -5,6 +5,7 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
+import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
 import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
@@ -303,14 +304,11 @@ const specs = computed(() => {
                         </Button>
                     </div>
 
-                    <p
-                        v-if="isSeller && auction.reserve_price"
-                        class="text-sm text-muted-foreground"
-                    >
-                        {{ $t('Your reserve:') }}
-                        {{ formatCents(auction.reserve_price) }}
-                        {{ $t('(hidden from buyers)') }}
-                    </p>
+                    <LowerReserve
+                        v-if="isSeller && auction.reserve_price && !ended"
+                        :auction-id="auction.id"
+                        :reserve="auction.reserve_price"
+                    />
 
                     <template v-if="!ended">
                         <div v-if="isGuest" class="pt-4">

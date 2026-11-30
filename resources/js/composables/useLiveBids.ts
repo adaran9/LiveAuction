@@ -85,6 +85,13 @@ export function useLiveBids(props: Source) {
             },
         );
 
+        // The seller lowered or removed the reserve.
+        useEchoPublic<{ reserve_met: boolean | null }>(
+            `auctions.${props.auction.id}`,
+            '.ReserveChanged',
+            (event) => (live.reserveMet = event.reserve_met),
+        );
+
         // Sold (buy now) or closed: the page fetches the final state.
         useEchoPublic(`auctions.${props.auction.id}`, '.AuctionEnded', resync);
 

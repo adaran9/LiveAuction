@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BodyType;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
+use App\Http\Requests\Auctions\LowerReserveRequest;
 use App\Http\Requests\Auctions\SearchAuctionsRequest;
 use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
@@ -132,5 +133,14 @@ class AuctionController extends Controller implements HasMiddleware
             'transmission' => $map(Transmission::cases()),
             'body_type' => $map(BodyType::cases()),
         ];
+    }
+
+    public function lowerReserve(LowerReserveRequest $request, int $auction): RedirectResponse
+    {
+        $this->auctions->lowerReserve($auction, (int) $request->user()?->id, $request->cents());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Reserve updated.')]);
+
+        return back();
     }
 }

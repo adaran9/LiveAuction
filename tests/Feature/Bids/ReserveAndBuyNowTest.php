@@ -10,18 +10,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
-/** Start $10,000, increment $100, reserve $12,000, buy now $15,000. */
-function withReserve(array $attributes = []): Auction
-{
-    return Auction::factory()->open()->create([
-        'starting_price' => 1_000_000,
-        'min_increment' => 10_000,
-        'reserve_price' => 1_200_000,
-        'buy_now_price' => 1_500_000,
-        ...$attributes,
-    ]);
-}
-
 function listingInput(array $overrides = []): array
 {
     Storage::fake('public');

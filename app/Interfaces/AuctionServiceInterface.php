@@ -74,6 +74,14 @@ interface AuctionServiceInterface
     public function delete(int $id, int $sellerId): void;
 
     /**
+     * Lower or remove (null) the reserve of a running auction; buyers hear the new met / not met state.
+     *
+     * @throws AuthorizationException when the user is not the seller
+     * @throws ValidationException on `reserve_price` when not lower, below the start, or ended
+     */
+    public function lowerReserve(int $id, int $sellerId, ?int $reserve): void;
+
+    /**
      * Close one auction if it has ended and is not closed yet: record the winner
      * (highest bid, only if the reserve is met) and broadcast AuctionEnded once.
      * Idempotent; returns true only for the call that closed it.

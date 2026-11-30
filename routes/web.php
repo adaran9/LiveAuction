@@ -30,6 +30,11 @@ Route::post('auctions/{auction}/bids', [BidController::class, 'store'])
     ->middleware(['auth', 'throttle:30,1'])
     ->name('auctions.bids.store');
 
+Route::patch('auctions/{auction}/reserve', [AuctionController::class, 'lowerReserve'])
+    ->whereNumber('auction')
+    ->middleware('auth')
+    ->name('auctions.reserve');
+
 Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
     ->whereNumber('auction')
     ->middleware('auth')

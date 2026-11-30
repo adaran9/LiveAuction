@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Events\AuctionEnded;
+use App\Events\ReserveChanged;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
@@ -200,6 +201,41 @@ class AuctionService implements AuctionServiceInterface
         Storage::disk(self::DISK)->delete($removed->pluck('path')->all());
 
         return $this->find($auction->id);
+    }
+
+    public function lowerReserve(int $id, int $sellerId, ?int $reserve): void
+    {
+        $auction = $this->find($id)->makeVisible('reserve_price');
+
+        if ($auction->seller_id !== $sellerId) {
+            throw new AuthorizationException;
+        }
+
+        $fail = fn (string $message) => ValidationException::withMessages(['reserve_price' => __($message)]);
+
+        if ($auction->closed_at !== null || ! $auction->ends_at->isFuture()) {
+            throw $fail('This auction has ended.');
+        }
+        if ($auction->reserve_price === null || ($reserve !== null && $reserve >= $auction->reserve_price)) {
+            throw $fail('The new reserve must be lower than the current one.');
+        }
+        if ($reserve !== null && $reserve < $auction->starting_price) {
+            throw $fail('The reserve cannot be lower than the starting price.');
+        }
+
+        DB::transaction(function () use ($id, $reserve, $fail): void {
+            // Guarded: still open and still higher, so a close or a second request can't race it.
+            $lowered = Auction::query()->whereKey($id)->whereNull('closed_at')->where('ends_at', '>', now())
+                ->whereNotNull('reserve_price')
+                ->when($reserve !== null, fn (Builder $q) => $q->where('reserve_price', '>', $reserve))
+                ->update(['reserve_price' => $reserve, 'updated_at' => now()]);
+
+            if ($lowered === 0) {
+                throw $fail('This auction has ended.');
+            }
+
+            ReserveChanged::dispatch($id, $this->bids->reserveMet(Auction::query()->findOrFail($id)));
+        });
     }
 
     public function delete(int $id, int $sellerId): void

@@ -19,12 +19,24 @@ interface BidServiceInterface
     public function placeBid(int $auctionId, int $userId, int $amount): Bid;
 
     /**
-     * Buy the car at its buy-now price: closes the auction with this user as winner.
+     * Pay by card and buy the car at its buy-now price. The card is authorized first; only a
+     * paid purchase closes the auction with this user as winner. Returns the payment id.
+     *
+     * @param  int  $expectedPrice  buy-now price (cents) the buyer saw at checkout
      *
      * @throws ModelNotFoundException when the auction does not exist
-     * @throws ValidationException on `buy_now` when not possible
+     * @throws ValidationException on `card_number` when declined, on `buy_now` when not possible
      */
-    public function buyNow(int $auctionId, int $userId): Bid;
+    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber): int;
+
+    /**
+     * Checkout page data: the car and its buy-now price, plus why buying is not possible (or null).
+     *
+     * @return array{auction: array{id: int, title: string, cover: string|null, buy_now_price: int|null}, unavailable: string|null}
+     *
+     * @throws ModelNotFoundException when the auction does not exist
+     */
+    public function checkout(int $auctionId, int $userId): array;
 
     /**
      * null when the auction has no reserve; otherwise whether the current bid reaches it.

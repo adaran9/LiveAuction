@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Payments\CardRequest;
 use App\Interfaces\PaymentServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +20,9 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function pay(Request $request, int $payment): RedirectResponse
+    public function pay(CardRequest $request, int $payment): RedirectResponse
     {
-        $this->payments->pay($payment, (int) $request->user()?->id);
+        $this->payments->pay($payment, (int) $request->user()?->id, $request->cardNumber());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Payment complete (simulated).')]);
 

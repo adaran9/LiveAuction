@@ -30,6 +30,11 @@ Route::post('auctions/{auction}/bids', [BidController::class, 'store'])
     ->middleware(['auth', 'throttle:30,1'])
     ->name('auctions.bids.store');
 
+Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
+    ->whereNumber('auction')
+    ->middleware('auth')
+    ->name('auctions.checkout');
+
 Route::post('auctions/{auction}/buy-now', [BidController::class, 'buyNow'])
     ->whereNumber('auction')
     ->middleware(['auth', 'throttle:10,1'])

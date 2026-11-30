@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Notifications\AuctionResult;
 use App\Notifications\AuctionWon;
 use App\Notifications\Outbid;
+use App\Notifications\PaymentReceived;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
@@ -72,14 +73,24 @@ class BidService implements BidServiceInterface
         return $bid ?? throw $this->rejection('amount', Auction::query()->findOrFail($auctionId), $userId, $amount);
     }
 
-    public function buyNow(int $auctionId, int $userId): Bid
+    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber): int
     {
-        Auction::query()->findOrFail($auctionId);
+        $auction = Auction::query()->findOrFail($auctionId);
 
-        $bid = DB::transaction(function () use ($auctionId, $userId): ?Bid {
-            // Bids always stay below the buy-now price, so the purchase can't collide with one.
+        // Refuse up front what can't succeed, so a card is not authorized for nothing.
+        if (($reason = $this->unavailable($auction, $userId, $expectedPrice)) !== null) {
+            throw ValidationException::withMessages(['buy_now' => __($reason)]);
+        }
+
+        // Simulated authorization, outside the transaction (a real gateway call must not hold the row lock).
+        // A decline throws here and nothing changes: the auction keeps running.
+        $reference = $this->payments->authorize($cardNumber);
+
+        $paymentId = DB::transaction(function () use ($auctionId, $userId, $expectedPrice, $reference): ?int {
+            // Bids always stay below the buy-now price (placeBid), so the purchase can't collide with one.
+            // First paid buyer wins; a second one gets 0 rows and its authorization is simply voided.
             $bought = $this->open(Auction::query()->whereKey($auctionId), $userId)
-                ->whereNotNull('buy_now_price')
+                ->where('buy_now_price', $expectedPrice)
                 ->update([
                     'current_price' => DB::raw('buy_now_price'),
                     'ends_at' => now(),
@@ -93,19 +104,57 @@ class BidService implements BidServiceInterface
             }
 
             $auction = Auction::query()->findOrFail($auctionId);
-            $bid = $this->record($auctionId, $userId, (int) $auction->buy_now_price);
-
-            AuctionEnded::dispatch($auctionId, $auction->current_price, true, $this->reserveMet($auction) ?? true);
-
             $price = (int) $auction->current_price;
-            $this->payments->openFor($auctionId, $userId, $price);
-            User::query()->find($userId)?->notify(new AuctionWon($auctionId, $auction->title, $price));
-            $auction->seller?->notify(new AuctionResult($auctionId, $auction->title, $price));
+            $this->record($auctionId, $userId, $price);
+            $paymentId = $this->payments->recordPaid($auctionId, $userId, $price, $reference);
 
-            return $bid;
+            AuctionEnded::dispatch($auctionId, $price, true, $this->reserveMet($auction) ?? true);
+
+            // Notifications after commit: a failing notification must not undo a paid purchase.
+            DB::afterCommit(function () use ($auction, $userId, $price): void {
+                User::query()->find($userId)?->notify(new AuctionWon($auction->id, $auction->title, $price));
+                $auction->seller?->notify(new AuctionResult($auction->id, $auction->title, $price));
+                $auction->seller?->notify(new PaymentReceived($auction->id, $auction->title, $price));
+            });
+
+            return $paymentId;
         });
 
-        return $bid ?? throw $this->rejection('buy_now', Auction::query()->findOrFail($auctionId), $userId, null);
+        if ($paymentId === null) {
+            $auction = Auction::query()->findOrFail($auctionId);
+            throw ValidationException::withMessages(['buy_now' => __($this->unavailable($auction, $userId, $expectedPrice) ?? 'Buy now is not available for this car.')]);
+        }
+
+        return $paymentId;
+    }
+
+    public function checkout(int $auctionId, int $userId): array
+    {
+        $auction = Auction::query()->with('cover')->findOrFail($auctionId);
+
+        return [
+            'auction' => [
+                'id' => $auction->id,
+                'title' => $auction->title,
+                'cover' => $auction->cover?->url,
+                'buy_now_price' => $auction->buy_now_price,
+            ],
+            'unavailable' => $this->unavailable($auction, $userId, $auction->buy_now_price),
+        ];
+    }
+
+    /**
+     * Why this user can't buy the car now at $expectedPrice (an untranslated message key), or null when they can.
+     */
+    private function unavailable(Auction $auction, int $userId, ?int $expectedPrice): ?string
+    {
+        return match (true) {
+            $auction->closed_at !== null || ! $auction->ends_at->isFuture() => 'This auction has ended.',
+            $auction->seller_id === $userId => "You can't bid on your own car.",
+            $auction->buy_now_price === null => 'Buy now is not available for this car.',
+            $auction->buy_now_price !== $expectedPrice => 'The buy-now price changed. Check the new price.',
+            default => null,
+        };
     }
 
     public function minNextBid(Auction $auction): int
@@ -195,7 +244,6 @@ class BidService implements BidServiceInterface
         $message = match (true) {
             $auction->closed_at !== null || ! $auction->ends_at->isFuture() => __('This auction has ended.'),
             $auction->seller_id === $userId => __("You can't bid on your own car."),
-            $field === 'buy_now' => __('Buy now is not available for this car.'),
             $leads => __('You are already the highest bidder.'),
             $amount !== null && $auction->buy_now_price !== null && $amount >= $auction->buy_now_price => __('Use Buy now to get it for :amount.', ['amount' => $dollars($auction->buy_now_price)]),
             default => __('Bid at least :amount.', ['amount' => $dollars($this->minNextBid($auction))]),

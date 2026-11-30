@@ -8,6 +8,7 @@ use App\Models\WatchlistItem;
 use App\Notifications\AuctionResult;
 use App\Notifications\AuctionWon;
 use App\Notifications\Outbid;
+use App\Notifications\PaymentReceived;
 use App\Notifications\WatchedEndingSoon;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -67,9 +68,10 @@ test('buy now notifies the buyer and the seller', function () {
     $auction = Auction::factory()->open()->create(['buy_now_price' => 2_000_000]);
     $buyer = User::factory()->create();
 
-    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id));
+    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction));
 
-    expect(typesOf($buyer))->toBe([AuctionWon::class])->and(typesOf($auction->seller))->toBe([AuctionResult::class]);
+    expect(typesOf($buyer))->toBe([AuctionWon::class])
+        ->and(typesOf($auction->seller))->toEqualCanonicalizing([AuctionResult::class, PaymentReceived::class]);
 });
 
 test('watchers hear once when a car has less than 15 minutes left', function () {

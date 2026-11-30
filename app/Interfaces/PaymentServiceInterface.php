@@ -26,9 +26,22 @@ interface PaymentServiceInterface
      * Mark the payment paid with a simulated reference and tell the seller.
      *
      * @throws AuthorizationException when the user is not the buyer
-     * @throws ValidationException on `payment` when already paid
+     * @throws ValidationException on `payment` when already paid, on `card_number` when declined
      */
-    public function pay(int $paymentId, int $userId): void;
+    public function pay(int $paymentId, int $userId, string $cardNumber): void;
+
+    /**
+     * Simulated card authorization: returns a SIM- reference, or refuses the test card
+     * 4000 0000 0000 0002. The number is not stored.
+     *
+     * @throws ValidationException on `card_number` when declined
+     */
+    public function authorize(string $cardNumber): string;
+
+    /**
+     * Record an already authorized buy-now purchase as paid. Returns the payment id.
+     */
+    public function recordPaid(int $auctionId, int $buyerId, int $amount, string $reference): int;
 
     /**
      * @param  list<int>  $auctionIds

@@ -24,7 +24,7 @@ test('two simultaneous buy-now clicks produce exactly one winner', function () {
     $at = microtime(true) + 3.0;
 
     $code = fn (int $userId) => 'time_sleep_until('.$at.'); try { app(App\Interfaces\BidServiceInterface::class)->buyNow('
-        .$auction->id.', '.$userId.'); echo "won"; } catch (Illuminate\Validation\ValidationException $e) { echo "rejected"; }';
+        .$auction->id.', '.$userId.', 1500000, "4242424242424242"); echo "won"; } catch (Illuminate\Validation\ValidationException $e) { echo "rejected"; }';
 
     try {
         $results = Process::pool(fn (Pool $pool) => [

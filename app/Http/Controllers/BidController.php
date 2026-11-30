@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Bids\BuyNowRequest;
 use App\Http\Requests\Bids\StoreBidRequest;
 use App\Interfaces\BidServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BidController extends Controller
 {
@@ -21,12 +23,17 @@ class BidController extends Controller
         return back();
     }
 
-    public function buyNow(Request $request, int $auction): RedirectResponse
+    public function checkout(Request $request, int $auction): Response
     {
-        $this->bids->buyNow($auction, (int) $request->user()?->id);
+        return Inertia::render('auctions/Checkout', $this->bids->checkout($auction, (int) $request->user()?->id));
+    }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('You bought this car.')]);
+    public function buyNow(BuyNowRequest $request, int $auction): RedirectResponse
+    {
+        $payment = $this->bids->buyNow($auction, (int) $request->user()?->id, $request->expectedCents(), $request->cardNumber());
 
-        return back();
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Payment approved. You bought this car.')]);
+
+        return to_route('payments.show', $payment);
     }
 }

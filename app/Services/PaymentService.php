@@ -35,19 +35,50 @@ class PaymentService implements PaymentServiceInterface
         ];
     }
 
-    public function pay(int $paymentId, int $userId): void
+    /** The simulated processor declines this test card; any other valid number is approved. */
+    private const DECLINED_CARD = '4000000000000002';
+
+    public function authorize(string $cardNumber): string
+    {
+        if ($cardNumber === self::DECLINED_CARD) {
+            throw ValidationException::withMessages(['card_number' => __('Your card was declined. No money was taken.')]);
+        }
+
+        return 'SIM-'.Str::upper(Str::random(10));
+    }
+
+    public function recordPaid(int $auctionId, int $buyerId, int $amount, string $reference): int
+    {
+        return Payment::query()->forceCreate([
+            'auction_id' => $auctionId,
+            'user_id' => $buyerId,
+            'amount' => $amount,
+            'status' => 'paid',
+            'reference' => $reference,
+            'paid_at' => now(),
+        ])->id;
+    }
+
+    public function pay(int $paymentId, int $userId, string $cardNumber): void
     {
         $payment = $this->owned($paymentId, $userId);
+        $complete = fn () => ValidationException::withMessages(['payment' => __('This payment is already complete.')]);
+
+        if ($payment->status !== 'pending') {
+            throw $complete();
+        }
+
+        $reference = $this->authorize($cardNumber);
 
         // Conditional write: a double click or two tabs can only pay once.
         $paid = Payment::query()->whereKey($payment->id)->where('status', 'pending')->update([
             'status' => 'paid',
-            'reference' => 'SIM-'.Str::upper(Str::random(10)),
+            'reference' => $reference,
             'paid_at' => now(),
         ]);
 
         if ($paid === 0) {
-            throw ValidationException::withMessages(['payment' => __('This payment is already complete.')]);
+            throw $complete();
         }
 
         $auction = Auction::query()->findOrFail($payment->auction_id);

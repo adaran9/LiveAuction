@@ -27,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Simulated card fields must never be flashed back into the session.
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'card_number', 'cvc']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

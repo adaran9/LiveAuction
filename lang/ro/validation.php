@@ -160,6 +160,9 @@ return [
     'uuid' => 'Câmpul :attribute trebuie să fie un cod UUID valid.',
     'attributes' => [
         // LiveAuction fields
+        'card_number' => 'număr card',
+        'expiry' => 'dată de expirare',
+        'cvc' => 'CVC',
         'make' => 'marcă',
         'model' => 'model',
         'variant' => 'versiune',

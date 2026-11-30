@@ -3,6 +3,7 @@
 use App\Events\AuctionEnded;
 use App\Models\Auction;
 use App\Models\Bid;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -111,7 +112,7 @@ test('buy now ends the auction at that price with the buyer as winner', function
     $auction = withReserve();
     $buyer = User::factory()->create();
 
-    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id))
+    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction))
         ->assertRedirect()->assertSessionHasNoErrors();
 
     $auction->refresh();
@@ -131,29 +132,94 @@ test('buy now is still available after bids below the buy-now price', function (
     $this->actingAs(User::factory()->create())->post(route('auctions.bids.store', $auction->id), ['amount' => '11000']);
     $buyer = User::factory()->create();
 
-    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id))->assertSessionHasNoErrors();
+    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction))->assertSessionHasNoErrors();
 
     expect($auction->fresh()->winner_id)->toBe($buyer->id);
 });
 
 test('buy now is refused for guests, the seller, ended, closed or no-buy-now auctions', function () {
     $auction = withReserve();
-    $this->post(route('auctions.buy-now', $auction->id))->assertRedirect(route('login'));
+    $this->post(route('auctions.buy-now', $auction->id), buyNowInput($auction))->assertRedirect(route('login'));
 
-    $this->actingAs($auction->seller)->post(route('auctions.buy-now', $auction->id))->assertSessionHasErrors('buy_now');
+    $this->actingAs($auction->seller)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction))->assertSessionHasErrors('buy_now');
 
     $user = User::factory()->create();
     $ended = withReserve(['ends_at' => now()->subSecond()]);
-    $this->actingAs($user)->post(route('auctions.buy-now', $ended->id))->assertSessionHasErrors(['buy_now' => 'This auction has ended.']);
+    $this->actingAs($user)->post(route('auctions.buy-now', $ended->id), buyNowInput($ended))->assertSessionHasErrors(['buy_now' => 'This auction has ended.']);
 
     $closed = withReserve();
     $closed->forceFill(['closed_at' => now()])->save();
-    $this->actingAs($user)->post(route('auctions.buy-now', $closed->id))->assertSessionHasErrors('buy_now');
+    $this->actingAs($user)->post(route('auctions.buy-now', $closed->id), buyNowInput($closed))->assertSessionHasErrors('buy_now');
 
     $none = withReserve(['buy_now_price' => null]);
-    $this->actingAs($user)->post(route('auctions.buy-now', $none->id))->assertSessionHasErrors(['buy_now' => 'Buy now is not available for this car.']);
+    $this->actingAs($user)->post(route('auctions.buy-now', $none->id), ['price' => 15000, ...card()])->assertSessionHasErrors(['buy_now' => 'Buy now is not available for this car.']);
 
     expect(Bid::count())->toBe(0);
+});
+
+test('buy now opens a checkout page and changes nothing until the card is paid', function () {
+    $auction = withReserve();
+    $buyer = User::factory()->create();
+
+    $this->actingAs($buyer)->get(route('auctions.checkout', $auction->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $p) => $p->component('auctions/Checkout')
+            ->where('auction.id', $auction->id)->where('auction.buy_now_price', 1_500_000)->where('unavailable', null));
+
+    expect($auction->fresh()->closed_at)->toBeNull()->and(Payment::count())->toBe(0);
+});
+
+test('checkout says why buy now is unavailable', function () {
+    $auction = withReserve();
+    $this->get(route('auctions.checkout', $auction->id))->assertRedirect(route('login'));
+    $this->actingAs($auction->seller)->get(route('auctions.checkout', $auction->id))
+        ->assertInertia(fn (Assert $p) => $p->where('unavailable', "You can't bid on your own car."));
+});
+
+test('a declined card buys nothing: auction keeps running, no bid, no payment, no notifications', function () {
+    $auction = withReserve();
+    $buyer = User::factory()->create();
+
+    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction, '4000 0000 0000 0002'))
+        ->assertSessionHasErrors(['card_number' => 'Your card was declined. No money was taken.']);
+
+    $auction->refresh();
+    expect($auction->closed_at)->toBeNull()->and($auction->winner_id)->toBeNull()
+        ->and(Bid::count())->toBe(0)->and(Payment::count())->toBe(0)
+        ->and($buyer->notifications()->count())->toBe(0);
+});
+
+test('a paid buy now records a paid payment and opens the receipt', function () {
+    $auction = withReserve();
+    $buyer = User::factory()->create();
+
+    $response = $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction));
+
+    $payment = Payment::sole();
+    $response->assertRedirect(route('payments.show', $payment->id));
+    expect($payment->only(['user_id', 'amount', 'status']))->toBe(['user_id' => $buyer->id, 'amount' => 1_500_000, 'status' => 'paid'])
+        ->and($payment->reference)->toStartWith('SIM-')
+        ->and($payment->paid_at)->not->toBeNull();
+});
+
+test('buy now is refused when the price changed since checkout', function () {
+    $auction = withReserve();
+
+    $this->actingAs(User::factory()->create())->post(route('auctions.buy-now', $auction->id), ['price' => 14000, ...card()])
+        ->assertSessionHasErrors(['buy_now' => 'The buy-now price changed. Check the new price.']);
+
+    expect($auction->fresh()->closed_at)->toBeNull()->and(Payment::count())->toBe(0);
+});
+
+test('card fields are validated and never kept in the session', function () {
+    $auction = withReserve();
+
+    $this->actingAs(User::factory()->create())->post(route('auctions.buy-now', $auction->id), ['price' => 15000, 'card_number' => '1234', 'expiry' => '01/20', 'cvc' => '1'])
+        ->assertSessionHasErrors(['card_number', 'expiry', 'cvc']);
+    expect(session()->getOldInput())->not->toHaveKeys(['card_number', 'cvc']);
+
+    $this->actingAs(User::factory()->create())->post(route('auctions.buy-now', $auction->id), buyNowInput($auction, '4000 0000 0000 0002'));
+    expect(session()->getOldInput())->not->toHaveKeys(['card_number', 'cvc']);
 });
 
 // --- account deletion ---

@@ -31,13 +31,25 @@ test('winning creates one pending payment for the final price; unsold creates no
         ->and(Payment::where('auction_id', $unsold->id)->exists())->toBeFalse();
 });
 
-test('buy now creates a pending payment at the buy-now price', function () {
+test('buy now creates a paid payment at the buy-now price', function () {
     $auction = Auction::factory()->open()->create(['buy_now_price' => 2_000_000]);
     $buyer = User::factory()->create();
 
-    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id));
+    $this->actingAs($buyer)->post(route('auctions.buy-now', $auction->id), buyNowInput($auction));
 
-    expect(Payment::sole()->only(['user_id', 'amount', 'status']))->toBe(['user_id' => $buyer->id, 'amount' => 2_000_000, 'status' => 'pending']);
+    expect(Payment::sole()->only(['user_id', 'amount', 'status']))->toBe(['user_id' => $buyer->id, 'amount' => 2_000_000, 'status' => 'paid']);
+});
+
+test('a declined card leaves the payment of a won auction pending', function () {
+    $winner = User::factory()->create();
+    wonBy($winner);
+    $payment = Payment::sole();
+
+    $this->actingAs($winner)->post(route('payments.pay', $payment->id), card('4000 0000 0000 0002'))
+        ->assertSessionHasErrors(['card_number' => 'Your card was declined. No money was taken.']);
+    $this->actingAs($winner)->post(route('payments.pay', $payment->id), [])->assertSessionHasErrors(['card_number', 'expiry', 'cvc']);
+
+    expect($payment->fresh()->only(['status', 'reference']))->toBe(['status' => 'pending', 'reference' => null]);
 });
 
 test('the buyer pays (simulated): paid, SIM reference, seller notified', function () {
@@ -49,7 +61,7 @@ test('the buyer pays (simulated): paid, SIM reference, seller notified', functio
         ->assertOk()
         ->assertInertia(fn (Assert $p) => $p->component('payments/Show')->where('payment.status', 'pending')->where('payment.amount', 1_200_000)->where('payment.auction.id', $auction->id));
 
-    $this->actingAs($winner)->post(route('payments.pay', $payment->id))->assertRedirect()->assertSessionHasNoErrors();
+    $this->actingAs($winner)->post(route('payments.pay', $payment->id), card())->assertRedirect()->assertSessionHasNoErrors();
 
     $payment->refresh();
     expect($payment->status)->toBe('paid')
@@ -57,7 +69,7 @@ test('the buyer pays (simulated): paid, SIM reference, seller notified', functio
         ->and($payment->paid_at)->not->toBeNull()
         ->and($auction->seller->fresh()->notifications->pluck('type')->all())->toContain(PaymentReceived::class);
 
-    $this->actingAs($winner)->post(route('payments.pay', $payment->id))->assertSessionHasErrors(['payment' => 'This payment is already complete.']);
+    $this->actingAs($winner)->post(route('payments.pay', $payment->id), card())->assertSessionHasErrors(['payment' => 'This payment is already complete.']);
 });
 
 test('only the buyer can see or pay a payment', function () {
@@ -67,7 +79,7 @@ test('only the buyer can see or pay a payment', function () {
 
     $this->get(route('payments.show', $payment->id))->assertRedirect(route('login'));
     $this->actingAs($other)->get(route('payments.show', $payment->id))->assertForbidden();
-    $this->actingAs($other)->post(route('payments.pay', $payment->id))->assertForbidden();
+    $this->actingAs($other)->post(route('payments.pay', $payment->id), card())->assertForbidden();
     expect($payment->fresh()->status)->toBe('pending');
 });
 
@@ -93,7 +105,7 @@ test('a buyer with a pending payment cannot delete the account; after paying the
     $this->actingAs($winner)->delete(route('profile.destroy'), ['password' => 'password'])
         ->assertSessionHasErrors(['account' => 'You have a payment to complete.']);
 
-    $this->actingAs($winner)->post(route('payments.pay', Payment::sole()->id));
+    $this->actingAs($winner)->post(route('payments.pay', Payment::sole()->id), card());
     $this->actingAs($winner)->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
 
     expect(User::find($winner->id))->toBeNull();

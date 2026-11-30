@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
             if ($car['scenario'] === 'paid') {
                 $payment = Payment::query()->where('auction_id', $auction->id)->first();
                 if ($payment !== null && $payment->user_id !== null) {
-                    $payments->pay($payment->id, $payment->user_id);
+                    $payments->pay($payment->id, $payment->user_id, '4242424242424242');
                 }
             }
         }

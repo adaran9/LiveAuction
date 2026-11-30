@@ -36,11 +36,11 @@ Open http://127.0.0.1:8000.
 
 ### Demo accounts (password `password`)
 
-| Email | Role |
-|---|---|
-| `admin@example.com` | Admin |
+| Email                                      | Role    |
+| ------------------------------------------ | ------- |
+| `admin@example.com`                        | Admin   |
 | `seller@example.com`, `dealer@example.com` | Sellers |
-| `buyer@example.com`, `third@example.com` | Buyers |
+| `buyer@example.com`, `third@example.com`   | Buyers  |
 
 Test cards for the simulated payments: `4242 4242 4242 4242` is approved, `4000 0000 0000 0002` is declined.
 

@@ -200,7 +200,7 @@ const current = computed(() => props.auction.images[selected.value]);
                 />
             </section>
 
-            <section class="flex flex-col gap-6 self-start lg:sticky lg:top-6">
+            <section class="flex flex-col gap-6">
                 <div class="flex flex-col gap-1">
                     <div class="flex items-start justify-between gap-4">
                         <h1 class="text-2xl font-semibold tracking-tight">

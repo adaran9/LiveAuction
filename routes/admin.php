@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -14,6 +15,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('auctions/{auction}/restore', 'restore')->whereNumber('auction')->name('auctions.restore');
         Route::get('reports', 'reports')->name('reports');
         Route::post('reports/{report}/dismiss', 'dismiss')->whereNumber('report')->name('reports.dismiss');
+    });
+
+    Route::controller(VerificationController::class)->group(function () {
+        Route::get('verifications', 'index')->name('verifications');
+        Route::post('verifications/{verification}/approve', 'approve')->whereNumber('verification')->name('verifications.approve');
+        Route::post('verifications/{verification}/reject', 'reject')->whereNumber('verification')->name('verifications.reject');
     });
 
     Route::get('users', [UserController::class, 'index'])->name('users');

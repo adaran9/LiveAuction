@@ -12,6 +12,7 @@ import OfferPanel from '@/components/auctions/OfferPanel.vue';
 import CarTabs from '@/components/auctions/CarTabs.vue';
 import QuestionsSection from '@/components/auctions/QuestionsSection.vue';
 import ReportListing from '@/components/auctions/ReportListing.vue';
+import VerifiedBadge from '@/components/auctions/VerifiedBadge.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -44,6 +45,7 @@ const props = defineProps<{
     serverNow: string;
     options: InstanceType<typeof CarTabs>['$props']['options'];
     pricing: Pricing;
+    sellerVerified: boolean;
     questions: InstanceType<typeof QuestionsSection>['$props']['questions'];
     vin: InstanceType<typeof CarTabs>['$props']['vin'];
     negotiation:
@@ -234,6 +236,7 @@ const current = computed(() => props.auction.images[selected.value]);
                         }}
                         · {{ auction.location }}
                     </p>
+                    <VerifiedBadge v-if="sellerVerified" class="mt-1" />
                 </div>
 
                 <div class="flex flex-col gap-1 rounded-md border bg-card p-6">

@@ -7,6 +7,7 @@ use App\Models\Auction;
 use App\Models\Payment;
 use App\Models\Report;
 use App\Models\User;
+use App\Models\VerificationRequest;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +29,7 @@ class AdminService implements AdminServiceInterface
             'users' => User::query()->count(),
             'blocked' => User::query()->whereNotNull('blocked_at')->count(),
             'openReports' => Report::query()->where('status', 'open')->count(),
+            'pendingVerifications' => VerificationRequest::query()->where('status', 'pending')->count(),
         ];
     }
 
@@ -46,6 +48,7 @@ class AdminService implements AdminServiceInterface
                 'is_admin' => $u->is_admin,
                 'blocked_at' => $u->blocked_at?->toIso8601String(),
                 'blocked_reason' => $u->blocked_reason,
+                'verified' => $u->verified_at !== null,
                 'created_at' => $u->created_at?->toIso8601String(),
             ]);
     }

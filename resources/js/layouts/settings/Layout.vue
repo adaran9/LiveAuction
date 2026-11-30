@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import SettingsVerificationController from '@/actions/App/Http/Controllers/Settings/VerificationController';
 import PaymentMethodController from '@/actions/App/Http/Controllers/Settings/PaymentMethodController';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Security',
         href: editSecurity(),
+    },
+    {
+        title: 'Seller verification',
+        href: SettingsVerificationController.edit(),
     },
     {
         title: 'Payment method',

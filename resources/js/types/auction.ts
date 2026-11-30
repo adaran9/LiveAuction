@@ -79,6 +79,7 @@ export type Paginated<T> = {
 export type AuctionListItem = Omit<Auction, 'images'> & {
     cover: AuctionImage | null;
     bids_count: number;
+    seller_verified?: boolean;
 };
 
 /** Catalogue filters as they appear in the query string (price in dollars). */

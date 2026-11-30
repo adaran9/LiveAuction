@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Car, Flag, LayoutDashboard, Users } from '@lucide/vue';
+import { BadgeCheck, Car, Flag, LayoutDashboard, Users } from '@lucide/vue';
+import VerificationController from '@/actions/App/Http/Controllers/Admin/VerificationController';
 import ModerationController from '@/actions/App/Http/Controllers/Admin/ModerationController';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
@@ -26,6 +27,12 @@ const items = [
         title: 'Reports',
         href: ModerationController.reports(),
         icon: Flag,
+        exact: false,
+    },
+    {
+        title: 'Seller verification',
+        href: VerificationController.index(),
+        icon: BadgeCheck,
         exact: false,
     },
     { title: 'Users', href: UserController.index(), icon: Users, exact: false },

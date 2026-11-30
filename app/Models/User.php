@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_admin
  * @property Carbon|null $blocked_at
  * @property string|null $blocked_reason
+ * @property Carbon|null $verified_at
  * @property int|null $guarantee_amount
  * @property string|null $guarantee_reference
  * @property Carbon|null $created_at
@@ -53,6 +54,7 @@ class User extends Authenticatable
             'guarantee_amount' => 'integer',
             'is_admin' => 'boolean',
             'blocked_at' => 'datetime',
+            'verified_at' => 'datetime',
         ];
     }
 }

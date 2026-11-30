@@ -3,6 +3,7 @@ import { Form, Head, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import InputError from '@/components/InputError.vue';
+import VerifiedBadge from '@/components/auctions/VerifiedBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ type Row = {
     is_admin: boolean;
     blocked_at: string | null;
     blocked_reason: string | null;
+    verified: boolean;
     created_at: string | null;
 };
 
@@ -68,6 +70,7 @@ function find() {
                         <Badge v-if="u.blocked_at" variant="destructive">{{
                             $t('Blocked')
                         }}</Badge>
+                        <VerifiedBadge v-if="u.verified" />
                     </p>
                     <p class="truncate text-sm text-muted-foreground">
                         {{ u.email }}

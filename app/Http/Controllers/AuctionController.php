@@ -92,6 +92,7 @@ class AuctionController extends Controller implements HasMiddleware
             'billing' => $this->billing->status($userId),
             'negotiation' => $this->offers->forViewer($model->id, $userId),
             'questions' => $this->questions->forAuction($model->id),
+            'sellerVerified' => $model->seller?->verified_at !== null,
             // VIN facts only for logged-in viewers, like the VIN itself.
             'vin' => $userId === null || $model->vin === null ? null : $this->vins->decode($model->vin, $model->first_registration->year),
         ]);

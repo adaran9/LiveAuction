@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VerifiedBadge from '@/components/auctions/VerifiedBadge.vue';
 import { trans } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
@@ -59,8 +60,11 @@ const tags = computed(() =>
                         {{ formatKm(a.mileage_km) }}</span
                     >
                 </h2>
-                <p class="text-sm text-muted-foreground">
+                <p
+                    class="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
+                >
                     {{ $t('Live auction') }}
+                    <VerifiedBadge v-if="a.seller_verified" />
                 </p>
             </div>
 

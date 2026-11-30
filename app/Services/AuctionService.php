@@ -60,6 +60,7 @@ class AuctionService implements AuctionServiceInterface
             ->selectRaw('COALESCE(current_price, starting_price) AS display_price')
             ->with('cover')
             ->withCount('bids')
+            ->withExists(['seller as seller_verified' => fn (Builder $q) => $q->whereNotNull('verified_at')])
             ->orderBy($column, $direction)
             ->orderBy('id')
             ->paginate($perPage)
@@ -172,12 +173,14 @@ class AuctionService implements AuctionServiceInterface
      */
     private function openRows(string $column, string $direction, int $limit): Collection
     {
-        return Auction::query()->open()->with('cover')->withCount('bids')->orderBy($column, $direction)->orderBy('id')->limit($limit)->get();
+        return Auction::query()->open()->with('cover')->withCount('bids')
+            ->withExists(['seller as seller_verified' => fn (Builder $q) => $q->whereNotNull('verified_at')])
+            ->orderBy($column, $direction)->orderBy('id')->limit($limit)->get();
     }
 
     public function find(int $id): Auction
     {
-        return Auction::query()->with(['images', 'damages', 'seller:id,name,blocked_at'])->findOrFail($id);
+        return Auction::query()->with(['images', 'damages', 'seller:id,name,blocked_at,verified_at'])->findOrFail($id);
     }
 
     public function forViewer(int $id, ?int $userId): Auction

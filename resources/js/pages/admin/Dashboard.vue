@@ -14,6 +14,7 @@ const props = defineProps<{
         users: number;
         blocked: number;
         openReports: number;
+        pendingVerifications: number;
     };
 }>();
 
@@ -38,6 +39,10 @@ const tiles = computed(() => [
             : undefined,
     },
     { label: 'Open reports', value: String(props.stats.openReports) },
+    {
+        label: 'Verification requests',
+        value: String(props.stats.pendingVerifications),
+    },
     { label: 'Live auctions', value: String(props.stats.live) },
     {
         label: 'Users',

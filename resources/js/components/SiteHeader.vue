@@ -70,12 +70,19 @@ const active = (item: {
 
 <template>
     <header class="border-b bg-card">
-        <div class="mx-auto flex h-20 max-w-6xl items-center gap-4 px-4">
-            <Link :href="home()" class="flex items-center gap-2">
+        <div
+            class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-20 sm:gap-4"
+        >
+            <!-- On phones the wordmark yields first; the controls never shrink. -->
+            <Link
+                :href="home()"
+                class="flex min-w-0 items-center gap-2 [&>div:last-child]:hidden min-[420px]:[&>div:last-child]:grid"
+                :aria-label="$t('Home')"
+            >
                 <AppLogo />
             </Link>
 
-            <div class="ml-auto flex items-center gap-2">
+            <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <LocaleSwitcher />
                 <ThemeToggle />
                 <template v-if="user">
@@ -103,13 +110,14 @@ const active = (item: {
                 <template v-else>
                     <Button
                         variant="outline"
-                        class="rounded-full border-brand px-5 text-brand hover:bg-brand/5 hover:text-brand"
+                        class="rounded-full border-brand px-4 text-brand hover:bg-brand/5 hover:text-brand sm:px-5"
                         as-child
                     >
                         <Link :href="login()">{{ $t('Log in') }}</Link>
                     </Button>
+                    <!-- Register is also on the login page and in the footer; on phones it makes room. -->
                     <Button
-                        class="rounded-full bg-brand px-5 text-brand-foreground hover:bg-brand/90"
+                        class="hidden rounded-full bg-brand px-5 text-brand-foreground hover:bg-brand/90 sm:inline-flex"
                         as-child
                     >
                         <Link :href="register()">{{ $t('Register') }}</Link>
@@ -119,14 +127,14 @@ const active = (item: {
         </div>
 
         <nav
-            class="mx-auto flex max-w-6xl gap-6 px-4 text-sm font-medium"
+            class="mx-auto flex max-w-6xl [scrollbar-width:none] gap-5 overflow-x-auto px-4 text-sm font-medium sm:gap-6"
             :aria-label="$t('Main')"
         >
             <Link
                 v-for="item in nav"
                 :key="item.title"
                 :href="item.href"
-                class="-mb-px border-b-[3px] py-3 whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                class="shrink-0 border-b-[3px] py-3 whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                 :class="
                     active(item)
                         ? 'border-brand text-foreground'

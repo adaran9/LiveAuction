@@ -17,7 +17,7 @@ defineProps<{ items: SoldItem[] }>();
             {{ $t('Just sold') }}
         </h2>
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <li v-for="item in items" :key="item.id">
+            <li v-for="item in items" :key="item.id" class="min-w-0">
                 <Link
                     :href="AuctionController.show(item.id)"
                     class="flex items-center gap-3 rounded-md border bg-card p-2 pr-4 hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"

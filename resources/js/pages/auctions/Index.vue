@@ -102,7 +102,7 @@ const sorts = [
             />
         </section>
 
-        <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">
+        <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <aside
                 class="hidden flex-col gap-6 self-start rounded-md border bg-card p-5 lg:flex"
                 :aria-label="$t('Filters')"
@@ -124,7 +124,7 @@ const sorts = [
                 >
             </aside>
 
-            <div class="flex flex-col gap-8">
+            <div class="flex min-w-0 flex-col gap-8">
                 <div
                     class="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-5 py-4"
                 >
@@ -140,7 +140,7 @@ const sorts = [
                             )
                         }}
                     </p>
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
                         <Sheet>
                             <SheetTrigger as-child>
                                 <Button variant="outline" class="lg:hidden">
@@ -174,7 +174,7 @@ const sorts = [
                         }}</label>
                         <AppSelect
                             id="sort"
-                            class="w-56"
+                            class="w-44 sm:w-56"
                             :options="
                                 sorts
                                     .filter((o) => o.value)

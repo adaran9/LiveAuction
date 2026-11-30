@@ -43,6 +43,9 @@
 
     /* Urgent text (last minute of an auction); --destructive is a fill. */
     --color-danger: var(--danger);
+    --color-damage-scratch: var(--damage-scratch);
+    --color-damage-other: var(--damage-other);
+    --color-damage-severe: var(--damage-severe);
 
     /* The one accent: the bid action only. */
     --color-brand: var(--brand);
@@ -93,6 +96,9 @@
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --danger: oklch(0.577 0.245 27.325);
+    --damage-scratch: #f8e7a0;
+    --damage-other: #f7c28f;
+    --damage-severe: #f19a9a;
     --brand: #0061ff;
     --brand-foreground: oklch(1 0 0);
     --navy: #0a1b5f;
@@ -135,6 +141,9 @@
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --danger: oklch(0.704 0.191 22.216);
+    --damage-scratch: #8a7322;
+    --damage-other: #8f5524;
+    --damage-severe: #8f3434;
     --brand: oklch(0.546 0.245 262.881);
     --brand-foreground: oklch(1 0 0);
     --navy: #0a1b5f;

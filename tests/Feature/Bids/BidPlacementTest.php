@@ -72,13 +72,15 @@ test('the seller cannot bid on their own car', function () {
     bid($auction, $auction->seller, '10000')->assertSessionHasErrors(['amount' => "You can't bid on your own car."]);
 });
 
-test('the highest bidder cannot outbid themself', function () {
+test('the highest bidder can raise their maximum without raising the price', function () {
     $auction = biddable();
     $user = User::factory()->create();
     bid($auction, $user, '10000');
 
-    bid($auction, $user, '11000')->assertSessionHasErrors(['amount' => 'You are already the highest bidder.']);
-    expect($auction->fresh()->current_price)->toBe(1_000_000);
+    bid($auction, $user, '11000')->assertSessionHasNoErrors();
+    bid($auction, $user, '10500')->assertSessionHasErrors(['amount' => 'Your maximum is already $11,000.']);
+
+    expect($auction->fresh()->current_price)->toBe(1_000_000)->and(Bid::count())->toBe(1);
 });
 
 test('decimal and absurd amounts are rejected by validation', function (string $amount) {

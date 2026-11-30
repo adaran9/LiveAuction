@@ -20,9 +20,11 @@ class BidController extends Controller
 
     public function store(StoreBidRequest $request, int $auction): RedirectResponse
     {
-        $this->bids->placeBid($auction, (int) $request->user()?->id, $request->cents());
+        $result = $this->bids->placeBid($auction, (int) $request->user()?->id, $request->cents());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Bid placed.')]);
+        Inertia::flash('toast', $result['leading']
+            ? ['type' => 'success', 'message' => __('You are the highest bidder. We bid for you up to your maximum.')]
+            : ['type' => 'warning', 'message' => __('Another bidder\'s maximum is higher. Current bid :amount.', ['amount' => '$'.number_format(intdiv($result['price'], 100))])]);
 
         return back();
     }

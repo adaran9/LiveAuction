@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $starting_price
  * @property int $min_increment
  * @property int|null $current_price
+ * @property int|null $leader_id
  * @property int|null $reserve_price
  * @property int|null $buy_now_price
  * @property CarbonImmutable $ends_at
@@ -74,6 +75,7 @@ class Auction extends Model
             'starting_price' => 'integer',
             'min_increment' => 'integer',
             'current_price' => 'integer',
+            'leader_id' => 'integer',
             'reserve_price' => 'integer',
             'buy_now_price' => 'integer',
             'ends_at' => 'datetime',

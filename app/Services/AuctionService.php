@@ -270,7 +270,7 @@ class AuctionService implements AuctionServiceInterface
             $sold = $auction->current_price !== null && $reserveMet !== false;
 
             if ($sold) {
-                $winnerId = Bid::query()->where('auction_id', $id)->where('amount', $auction->current_price)->value('user_id');
+                $winnerId = $auction->leader_id ?? Bid::query()->where('auction_id', $id)->where('amount', $auction->current_price)->value('user_id');
                 Auction::query()->whereKey($id)->update(['winner_id' => $winnerId]);
                 if ($winnerId !== null) {
                     $this->payments->openFor($id, (int) $winnerId, (int) $auction->current_price);

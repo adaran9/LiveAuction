@@ -6,6 +6,7 @@ use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
+use App\Models\MaxBid;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WatchlistItem;
@@ -157,6 +158,7 @@ class DatabaseSeeder extends Seeder
         $at = $auction->ends_at->subHours(36);
         $amount = $car['start'];
         $last = $amount;
+        $leaderId = null;
 
         for ($n = 0; $n < $count && $amount <= $cap; $n++) {
             $bidder = $bidders[$n % count($bidders)];
@@ -171,10 +173,16 @@ class DatabaseSeeder extends Seeder
             ])->forceFill(['created_at' => $at->min(now()->subMinute())])->save();
 
             $last = $amount;
+            $leaderId = $bidder->id;
             $amount += $step;
         }
 
-        $auction->forceFill(['current_price' => $last * 100])->save();
+        $auction->forceFill(['current_price' => $last * 100, 'leader_id' => $leaderId])->save();
+
+        // Each bidder's highest bid doubles as their maximum (proxy bidding).
+        foreach (Bid::query()->where('auction_id', $auction->id)->selectRaw('user_id, max(amount) as top')->groupBy('user_id')->get() as $row) {
+            MaxBid::query()->create(['auction_id' => $auction->id, 'user_id' => $row->user_id, 'amount' => (int) $row->getAttribute('top'), 'set_at' => $at]);
+        }
     }
 
     private function increment(int $start): int

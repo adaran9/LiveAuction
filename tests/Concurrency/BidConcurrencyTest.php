@@ -48,3 +48,34 @@ test('two simultaneous bids at the same amount cannot both win', function () {
         @unlink($file.'-shm');
     }
 })->group('concurrency');
+
+test('two simultaneous maximums settle the same way in either order', function () {
+    $file = storage_path('framework/testing-concurrency-proxy.sqlite');
+    @unlink($file);
+    touch($file);
+    config(['database.connections.sqlite.database' => $file]);
+    DB::purge('sqlite');
+    Artisan::call('migrate', ['--force' => true]);
+
+    $auction = Auction::factory()->open()->create(['starting_price' => 1_000_000, 'min_increment' => 10_000, 'reserve_price' => null, 'buy_now_price' => null]);
+    [$a, $b] = User::factory()->count(2)->create();
+    $at = microtime(true) + 3.0;
+
+    $code = fn (int $userId, int $max) => 'time_sleep_until('.$at.'); app(App\Interfaces\BidServiceInterface::class)->placeBid('
+        .$auction->id.', '.$userId.', '.$max.'); echo "ok";';
+
+    try {
+        $results = Process::pool(fn (Pool $pool) => [
+            $pool->path(base_path())->env(['DB_DATABASE' => $file, 'BROADCAST_CONNECTION' => 'null'])->command(['php', 'artisan', 'tinker', '--execute', $code($a->id, 1_200_000)]),
+            $pool->path(base_path())->env(['DB_DATABASE' => $file, 'BROADCAST_CONNECTION' => 'null'])->command(['php', 'artisan', 'tinker', '--execute', $code($b->id, 1_100_000)]),
+        ])->start()->wait();
+
+        expect(collect($results)->map(fn ($r) => trim($r->output()))->all())->toBe(['ok', 'ok'])
+            ->and($auction->fresh()->only(['current_price', 'leader_id']))->toBe(['current_price' => 1_110_000, 'leader_id' => $a->id]);
+    } finally {
+        DB::purge('sqlite');
+        foreach (['', '-wal', '-shm'] as $suffix) {
+            @unlink($file.$suffix);
+        }
+    }
+})->group('concurrency');

@@ -74,14 +74,11 @@ export function useLiveBids(props: Source) {
                 live.bidCount = event.bid_count;
                 live.endsAt = event.ends_at;
                 live.reserveMet = event.reserve_met;
-                live.bids = [
-                    {
-                        amount: event.amount,
-                        bidder_no: event.bidder_no,
-                        created_at: event.created_at,
-                    },
-                    ...live.bids,
-                ].slice(0, 20);
+                // Automatic (proxy) bids can add more than one row; newest first.
+                live.bids = [...[...event.rows].reverse(), ...live.bids].slice(
+                    0,
+                    20,
+                );
             },
         );
 

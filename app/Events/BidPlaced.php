@@ -25,6 +25,8 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
         public readonly string $endsAt,
         public readonly string $createdAt,
         public readonly ?bool $reserveMet = null,
+        /** @var list<array{amount: int, bidder_no: int, created_at: string|null}> new visible bids, oldest first */
+        public readonly array $rows = [],
     ) {}
 
     /**
@@ -41,7 +43,7 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
     }
 
     /**
-     * @return array{amount: int, min_next_bid: int, bidder_no: int, bid_count: int, ends_at: string, created_at: string, reserve_met: bool|null}
+     * @return array{amount: int, min_next_bid: int, bidder_no: int, bid_count: int, ends_at: string, created_at: string, reserve_met: bool|null, rows: list<array{amount: int, bidder_no: int, created_at: string|null}>}
      */
     public function broadcastWith(): array
     {
@@ -53,6 +55,7 @@ class BidPlaced implements ShouldBroadcastNow, ShouldDispatchAfterCommit, Should
             'ends_at' => $this->endsAt,
             'created_at' => $this->createdAt,
             'reserve_met' => $this->reserveMet,
+            'rows' => $this->rows,
         ];
     }
 }

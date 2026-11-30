@@ -14,12 +14,10 @@ test('the interface resolves to the service', function () {
     expect($this->bids)->toBeInstanceOf(BidService::class);
 });
 
-test('placeBid works in cents and returns the bid', function () {
+test('placeBid works in cents and returns the price and the lead', function () {
     $auction = Auction::factory()->open()->create(['starting_price' => 500_000, 'min_increment' => 5_000]);
 
-    $bid = $this->bids->placeBid($auction->id, User::factory()->create()->id, 500_000);
-
-    expect($bid->amount)->toBe(500_000)->and($bid->bidder_no)->toBe(1);
+    expect($this->bids->placeBid($auction->id, User::factory()->create()->id, 500_000))->toBe(['price' => 500_000, 'leading' => true]);
 });
 
 test('placeBid rejects a too-low amount with a ValidationException on amount', function () {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BidController from '@/actions/App/Http/Controllers/BidController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -16,23 +16,29 @@ const props = defineProps<{
     buyNowPrice: number | null;
     pricing: Pricing;
     country: string | null;
+    leading: boolean;
+    myMax: number | null;
 }>();
+
+// The leader may only raise their maximum; everyone else starts at the minimum next bid.
+const minDollars = computed(() =>
+    props.leading && props.myMax !== null
+        ? props.myMax / 100 + 1
+        : props.minNextBid / 100,
+);
 
 // Only for the estimate under the box; the destination is chosen again when paying.
 const destination = ref(props.country ?? 'RO');
 
 // The form works in whole dollars; the server converts to cents.
-const amount = ref(props.minNextBid / 100);
+const amount = ref(minDollars.value);
 
 // A higher bid from someone else raises the minimum; never leave a stale amount in the box.
-watch(
-    () => props.minNextBid,
-    (min) => {
-        if (amount.value < min / 100) {
-            amount.value = min / 100;
-        }
-    },
-);
+watch(minDollars, (min) => {
+    if (amount.value < min) {
+        amount.value = min;
+    }
+});
 </script>
 
 <template>
@@ -42,14 +48,16 @@ watch(
         class="flex flex-col gap-2"
         v-slot="{ errors, processing }"
     >
-        <Label for="amount">{{ $t('Your bid ($)') }}</Label>
+        <Label for="amount">{{
+            leading ? $t('Raise your maximum ($)') : $t('Your maximum bid ($)')
+        }}</Label>
         <div class="flex gap-2">
             <Input
                 id="amount"
                 v-model="amount"
                 name="amount"
                 type="number"
-                :min="minNextBid / 100"
+                :min="minDollars"
                 :max="buyNowPrice ? buyNowPrice / 100 - 1 : undefined"
                 step="1"
                 inputmode="numeric"
@@ -61,11 +69,25 @@ watch(
                 size="lg"
                 class="rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
                 :disabled="processing"
-                >{{ $t('Place bid') }}</Button
+                >{{ leading ? $t('Raise maximum') : $t('Place bid') }}</Button
             >
         </div>
         <p class="text-sm text-muted-foreground">
-            {{ $t('Minimum') }} {{ formatCents(minNextBid) }}
+            <template v-if="myMax !== null"
+                >{{ $t('Your maximum:') }}
+                <span class="font-medium text-foreground">{{
+                    formatCents(myMax)
+                }}</span>
+                ·
+            </template>
+            {{ $t('Minimum') }} {{ formatCents(minDollars * 100) }}
+        </p>
+        <p class="text-sm text-muted-foreground">
+            {{
+                $t(
+                    'We bid for you, one step at a time, up to your maximum. Other bidders never see it.',
+                )
+            }}
         </p>
         <InputError :message="errors.amount" />
         <div class="mt-2 rounded-md border bg-muted/40 p-4">

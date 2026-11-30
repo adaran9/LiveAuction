@@ -95,6 +95,8 @@ export type BidPlacedEvent = PublicBid & {
     bid_count: number;
     ends_at: string;
     reserve_met: boolean | null;
+    /** New visible bids, oldest first (a proxy bid can add two). */
+    rows: PublicBid[];
 };
 
 export type HomeStats = {

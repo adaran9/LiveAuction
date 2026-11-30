@@ -47,6 +47,7 @@ const props = defineProps<{
     bidCount: number;
     minNextBid: number;
     myBidderNo: number | null;
+    myMax: number | null;
     reserveMet: boolean | null;
     isWatching: boolean;
     payment: { id: number; status: 'pending' | 'paid' } | null;
@@ -329,15 +330,15 @@ const specs = computed(() => {
                         >
                             {{ $t('This is your listing.') }}
                         </p>
-                        <p
-                            v-else-if="iLead"
-                            class="pt-4 font-medium"
-                            role="status"
-                        >
-                            {{ $t('You are the highest bidder.') }}
-                        </p>
                         <div v-else class="flex flex-col gap-2 pt-4">
-                            <p v-if="outbid" class="font-medium" role="status">
+                            <p v-if="iLead" class="font-medium" role="status">
+                                {{ $t('You are the highest bidder.') }}
+                            </p>
+                            <p
+                                v-else-if="outbid"
+                                class="font-medium"
+                                role="status"
+                            >
                                 {{ $t("You've been outbid.") }}
                             </p>
                             <BidForm
@@ -346,6 +347,8 @@ const specs = computed(() => {
                                 :buy-now-price="auction.buy_now_price"
                                 :pricing="pricing"
                                 :country="auction.country"
+                                :leading="iLead"
+                                :my-max="myMax"
                             />
                         </div>
                     </template>

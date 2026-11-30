@@ -29,7 +29,8 @@ void createInertiaApp({
             case name === 'Home' ||
                 name.startsWith('auctions/') ||
                 name.startsWith('account/') ||
-                name.startsWith('payments/'):
+                name.startsWith('payments/') ||
+                name.startsWith('results/'):
                 return SiteLayout;
             case name.startsWith('settings/'):
                 return [SiteLayout, SettingsLayout];

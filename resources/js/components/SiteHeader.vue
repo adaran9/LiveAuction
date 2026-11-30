@@ -3,6 +3,7 @@ import { trans } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
+import ResultsController from '@/actions/App/Http/Controllers/ResultsController';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogo from '@/components/AppLogo.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
@@ -32,6 +33,11 @@ const nav = computed(() => [
     {
         title: trans('Browse cars'),
         href: AuctionController.index(),
+        exact: false,
+    },
+    {
+        title: trans('Results'),
+        href: ResultsController.index(),
         exact: false,
     },
     {

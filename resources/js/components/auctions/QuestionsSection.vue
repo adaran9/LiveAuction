@@ -42,7 +42,7 @@ defineProps<{
                 <p class="font-medium whitespace-pre-line">{{ q.body }}</p>
                 <div
                     v-if="q.answer"
-                    class="rounded-md border-l-2 border-brand bg-muted/40 px-3 py-2"
+                    class="rounded-md bg-muted/50 px-3 py-2"
                 >
                     <p class="text-xs font-medium text-muted-foreground">
                         {{ $t('Seller') }} ·

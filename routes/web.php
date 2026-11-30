@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\VinController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,8 @@ Route::middleware(['auth', 'throttle:10,1'])->controller(QuestionController::cla
     Route::post('auctions/{auction}/questions', 'store')->whereNumber('auction')->name('auctions.questions.store');
     Route::post('questions/{question}/answer', 'answer')->whereNumber('question')->name('questions.answer');
 });
+
+Route::get('results', [ResultsController::class, 'index'])->name('results.index');
 
 Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
     ->whereNumber('auction')

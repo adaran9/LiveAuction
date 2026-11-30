@@ -3,6 +3,7 @@ import { trans } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
+import ResultsController from '@/actions/App/Http/Controllers/ResultsController';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home, login, register } from '@/routes';
@@ -17,6 +18,10 @@ const columns = computed(() => [
         title: trans('Buy'),
         links: [
             { label: trans('Browse cars'), href: AuctionController.index() },
+            {
+                label: trans('Auction results'),
+                href: ResultsController.index(),
+            },
             {
                 label: trans('Ending soon'),
                 href: AuctionController.index({ query: { sort: 'ending' } }),

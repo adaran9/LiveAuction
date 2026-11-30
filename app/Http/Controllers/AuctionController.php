@@ -13,6 +13,7 @@ use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
+use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly WatchlistServiceInterface $watchlist,
         private readonly FeeServiceInterface $fees,
         private readonly BillingServiceInterface $billing,
+        private readonly OfferServiceInterface $offers,
         private readonly PaymentServiceInterface $payments,
     ) {}
 
@@ -79,6 +81,7 @@ class AuctionController extends Controller implements HasMiddleware
             'options' => self::options(),
             'pricing' => $this->fees->forFrontend(),
             'billing' => $this->billing->status($userId),
+            'negotiation' => $this->offers->forViewer($model->id, $userId),
         ]);
     }
 

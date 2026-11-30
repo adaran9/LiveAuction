@@ -6,6 +6,7 @@ use App\Http\Controllers\BidController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,12 @@ Route::patch('auctions/{auction}/reserve', [AuctionController::class, 'lowerRese
     ->whereNumber('auction')
     ->middleware('auth')
     ->name('auctions.reserve');
+
+Route::middleware(['auth', 'throttle:20,1'])->controller(OfferController::class)->group(function () {
+    Route::post('auctions/{auction}/offers', 'store')->whereNumber('auction')->name('auctions.offers.store');
+    Route::post('offers/{offer}/accept', 'accept')->whereNumber('offer')->name('offers.accept');
+    Route::post('offers/{offer}/decline', 'decline')->whereNumber('offer')->name('offers.decline');
+});
 
 Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
     ->whereNumber('auction')

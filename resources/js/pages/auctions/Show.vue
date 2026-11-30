@@ -7,6 +7,7 @@ import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
 import PaymentMethodController from '@/actions/App/Http/Controllers/Settings/PaymentMethodController';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
+import OfferPanel from '@/components/auctions/OfferPanel.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -45,6 +46,9 @@ const props = defineProps<{
     serverNow: string;
     options: CarOptions;
     pricing: Pricing;
+    negotiation:
+        | InstanceType<typeof OfferPanel>['$props']['negotiation']
+        | null;
     billing: {
         card: { brand: string; last4: string } | null;
         overdue: number;
@@ -467,6 +471,12 @@ const specs = computed(() => {
                 </dl>
             </section>
         </div>
+
+        <OfferPanel
+            v-if="negotiation"
+            :auction-id="auction.id"
+            :negotiation="negotiation"
+        />
 
         <BidHistory
             :bids="live.bids"

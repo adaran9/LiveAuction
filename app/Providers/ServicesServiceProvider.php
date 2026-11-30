@@ -8,6 +8,7 @@ use App\Interfaces\BidServiceInterface;
 use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\NotificationServiceInterface;
+use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\UserActivityServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
@@ -17,6 +18,7 @@ use App\Services\BidService;
 use App\Services\BillingService;
 use App\Services\FeeService;
 use App\Services\NotificationService;
+use App\Services\OfferService;
 use App\Services\PaymentService;
 use App\Services\UserActivityService;
 use App\Services\WatchlistService;
@@ -31,6 +33,7 @@ class ServicesServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        OfferServiceInterface::class => OfferService::class,
         BillingServiceInterface::class => BillingService::class,
         FeeServiceInterface::class => FeeService::class,
         AuctionServiceInterface::class => AuctionService::class,

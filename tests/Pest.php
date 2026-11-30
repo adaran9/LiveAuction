@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
-pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Unit/Services');
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Unit/Services', 'Browser');
+
+// Browser tests fail fast (10 s) instead of waiting forever for a missing element.
+pest()->browser()->timeout(10_000);
 
 /** Simulated card fields plus a delivery country; 4242… is approved, 4000 0000 0000 0002 is declined. */
 function card(string $number = '4242 4242 4242 4242'): array

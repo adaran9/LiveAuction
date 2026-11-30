@@ -6,6 +6,7 @@ import AccountController from '@/actions/App/Http/Controllers/AccountController'
 import ResultsController from '@/actions/App/Http/Controllers/ResultsController';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import Wordmark from '@/components/Wordmark.vue';
 import { home, login, register } from '@/routes';
 import { edit } from '@/routes/profile';
 
@@ -66,14 +67,15 @@ const columns = computed(() => [
             <div class="flex flex-col gap-3">
                 <Link
                     :href="home()"
-                    class="flex items-center gap-2 font-semibold"
+                    class="flex items-center gap-2"
+                    :aria-label="$t('Home')"
                 >
                     <span
                         class="flex size-8 items-center justify-center rounded-md bg-brand text-white"
                     >
                         <AppLogoIcon class="size-6 fill-current" />
                     </span>
-                    {{ $t('LiveAuction') }}
+                    <Wordmark on-dark class="text-lg" />
                 </Link>
                 <p class="max-w-xs text-sm opacity-80">
                     {{

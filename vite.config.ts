@@ -16,6 +16,10 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                // Wordmark only (the logo); body text stays Instrument Sans.
+                bunny('Sora', {
+                    weights: [700],
+                }),
             ],
         }),
         inertia(),

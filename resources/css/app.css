@@ -8,6 +8,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --font-display:
+        'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -43,6 +45,8 @@
 
     /* Urgent text (last minute of an auction); --destructive is a fill. */
     --color-danger: var(--danger);
+    --color-wordmark: var(--wordmark);
+    --color-brand-on-navy: var(--brand-on-navy);
     --color-damage-scratch: var(--damage-scratch);
     --color-damage-other: var(--damage-other);
     --color-damage-severe: var(--damage-severe);
@@ -97,6 +101,9 @@
     --destructive: oklch(0.577 0.245 27.325);
     /* Red text role: AA on white (6.4:1) and on its own 10% tint (5.3:1). */
     --danger: #c10007;
+    /* Logo "Live": brand blue on light, lighter blue on dark and on the navy footer (7.2:1). */
+    --wordmark: #0061ff;
+    --brand-on-navy: #7fb0ff;
     --damage-scratch: #f8e7a0;
     --damage-other: #f7c28f;
     --damage-severe: #f19a9a;
@@ -142,6 +149,8 @@
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --danger: oklch(0.704 0.191 22.216);
+    --wordmark: #7fb0ff;
+    --brand-on-navy: #7fb0ff;
     --damage-scratch: #8a7322;
     --damage-other: #8f5524;
     --damage-severe: #8f3434;

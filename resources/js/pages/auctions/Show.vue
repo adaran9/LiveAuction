@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { trans } from 'laravel-vue-i18n';
+import { TriangleAlert } from '@lucide/vue';
 import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
@@ -321,9 +322,13 @@ const current = computed(() => props.auction.images[selected.value]);
                             </p>
                             <p
                                 v-else-if="outbid"
-                                class="font-medium"
+                                class="flex items-center gap-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 font-semibold text-danger"
                                 role="status"
                             >
+                                <TriangleAlert
+                                    class="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 {{ $t("You've been outbid.") }}
                             </p>
                             <p

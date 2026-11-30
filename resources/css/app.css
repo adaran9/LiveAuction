@@ -95,7 +95,8 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --danger: oklch(0.577 0.245 27.325);
+    /* Red text role: AA on white (6.4:1) and on its own 10% tint (5.3:1). */
+    --danger: #c10007;
     --damage-scratch: #f8e7a0;
     --damage-other: #f7c28f;
     --damage-severe: #f19a9a;

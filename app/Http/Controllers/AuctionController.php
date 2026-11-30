@@ -18,6 +18,7 @@ use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
+use App\Interfaces\QuestionServiceInterface;
 use App\Interfaces\VinServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly BillingServiceInterface $billing,
         private readonly OfferServiceInterface $offers,
         private readonly VinServiceInterface $vins,
+        private readonly QuestionServiceInterface $questions,
         private readonly PaymentServiceInterface $payments,
     ) {}
 
@@ -87,6 +89,7 @@ class AuctionController extends Controller implements HasMiddleware
             'pricing' => $this->fees->forFrontend(),
             'billing' => $this->billing->status($userId),
             'negotiation' => $this->offers->forViewer($model->id, $userId),
+            'questions' => $this->questions->forAuction($model->id),
             // VIN facts only for logged-in viewers, like the VIN itself.
             'vin' => $userId === null || $model->vin === null ? null : $this->vins->decode($model->vin, $model->first_registration->year),
         ]);

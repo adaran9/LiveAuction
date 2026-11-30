@@ -10,6 +10,7 @@ import AccountController from '@/actions/App/Http/Controllers/AccountController'
 import OfferPanel from '@/components/auctions/OfferPanel.vue';
 import DamageReport from '@/components/auctions/DamageReport.vue';
 import VinPanel from '@/components/auctions/VinPanel.vue';
+import QuestionsSection from '@/components/auctions/QuestionsSection.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -48,6 +49,7 @@ const props = defineProps<{
     serverNow: string;
     options: CarOptions;
     pricing: Pricing;
+    questions: InstanceType<typeof QuestionsSection>['$props']['questions'];
     vin: InstanceType<typeof VinPanel>['$props']['decoded'] | null;
     negotiation:
         | InstanceType<typeof OfferPanel>['$props']['negotiation']
@@ -486,6 +488,13 @@ const specs = computed(() => {
             :bid-count="live.bidCount"
             :my-bidder-no="myBidderNo"
             :ended="ended"
+        />
+
+        <QuestionsSection
+            :auction-id="auction.id"
+            :questions="questions"
+            :can-ask="!isGuest && !isSeller && !ended"
+            :is-seller="isSeller"
         />
 
         <div class="grid gap-6 lg:grid-cols-2">

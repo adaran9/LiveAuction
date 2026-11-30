@@ -6,7 +6,7 @@ import AuctionController from '@/actions/App/Http/Controllers/AuctionController'
 import AuctionListRow from '@/components/auctions/AuctionListRow.vue';
 import FeaturedCar from '@/components/auctions/FeaturedCar.vue';
 import AuctionFilters from '@/components/auctions/AuctionFilters.vue';
-import NativeSelect from '@/components/NativeSelect.vue';
+import AppSelect from '@/components/AppSelect.vue';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -57,8 +57,8 @@ function reset() {
     apply();
 }
 
-function sortBy(event: Event) {
-    state.sort = (event.target as HTMLSelectElement).value || undefined;
+function sortBy(value: string) {
+    state.sort = value || undefined;
     apply();
 }
 
@@ -172,16 +172,21 @@ const sorts = [
                         <label for="sort" class="sr-only">{{
                             $t('Sort by')
                         }}</label>
-                        <NativeSelect id="sort" class="w-auto" @change="sortBy">
-                            <option
-                                v-for="sort in sorts"
-                                :key="sort.value"
-                                :value="sort.value"
-                                :selected="(state.sort ?? '') === sort.value"
-                            >
-                                {{ $t(sort.label) }}
-                            </option>
-                        </NativeSelect>
+                        <AppSelect
+                            id="sort"
+                            class="w-56"
+                            :options="
+                                sorts
+                                    .filter((o) => o.value)
+                                    .map((o) => ({
+                                        value: o.value,
+                                        label: $t(o.label),
+                                    }))
+                            "
+                            :empty-label="$t('Ending soonest')"
+                            :model-value="state.sort ?? ''"
+                            @update:model-value="sortBy"
+                        />
                     </div>
                 </div>
 

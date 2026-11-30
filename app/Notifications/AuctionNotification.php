@@ -2,13 +2,17 @@
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * In-app (database) notification about one auction. The payload names no other user.
+ * In-app notification about one auction (database + live broadcast). The payload names no other user.
  */
 abstract class AuctionNotification extends Notification
 {
+    use Queueable;
+
     public function __construct(
         public readonly int $auctionId,
         public readonly string $title,
@@ -26,7 +30,17 @@ abstract class AuctionNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'broadcast'];
+    }
+
+    /**
+     * Live ping on the reader's private channel; the bell then reloads the text from the
+     * server in the reader's language. Broadcast through the queue, so a Reverb outage
+     * never fails the bid that caused it.
+     */
+    public function toBroadcast(object $notifiable): BroadcastMessage
+    {
+        return new BroadcastMessage(['auction_id' => $this->auctionId]);
     }
 
     /**

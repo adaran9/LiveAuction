@@ -11,7 +11,10 @@ defineProps<{
 </script>
 
 <template>
-    <section class="flex flex-col gap-4" aria-labelledby="bids">
+    <section
+        class="flex flex-col gap-4 rounded-md border bg-card p-6"
+        aria-labelledby="bids"
+    >
         <h2 id="bids" class="text-lg font-semibold">
             {{ $t('Bids') }}
             <span

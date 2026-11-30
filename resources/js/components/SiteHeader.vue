@@ -18,6 +18,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
+import { toUrl } from '@/lib/utils';
 import { home, login, register } from '@/routes';
 import type { User } from '@/types';
 
@@ -49,10 +50,16 @@ const nav = computed(() => [
         : []),
 ]);
 
+const sellHref = AuctionController.create();
+
+// "Browse cars" covers /auctions and car pages, but not the sell form under /auctions/create.
 const active = (item: {
     href: Parameters<typeof isCurrentUrl>[0];
     exact: boolean;
-}) => isCurrentUrl(item.href, undefined, !item.exact);
+}) =>
+    isCurrentUrl(item.href, undefined, !item.exact) &&
+    (toUrl(item.href) === toUrl(sellHref) ||
+        !isCurrentUrl(sellHref, undefined, true));
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
-import NativeSelect from '@/components/NativeSelect.vue';
+import AppSelect from '@/components/AppSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -48,15 +48,17 @@ const selects = [
     <Form
         v-bind="form"
         :transform="transform"
-        class="flex max-w-3xl flex-col gap-10"
+        class="flex flex-col gap-8 rounded-md border bg-card p-6 sm:p-8"
         v-slot="{ errors, processing }"
     >
         <InputError :message="errors.auction" />
 
-        <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">
                 {{ $t('Car') }}
-            </legend>
+            </h2>
 
             <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
@@ -136,23 +138,14 @@ const selects = [
                     class="grid gap-2"
                 >
                     <Label :for="select.name">{{ $t(select.label) }}</Label>
-                    <NativeSelect
+                    <AppSelect
                         :id="select.name"
                         :name="select.name"
                         required
-                    >
-                        <option value="" disabled :selected="!a">
-                            {{ $t('Choose') }}
-                        </option>
-                        <option
-                            v-for="item in select.items"
-                            :key="item.value"
-                            :value="item.value"
-                            :selected="a?.[select.name] === item.value"
-                        >
-                            {{ item.label }}
-                        </option>
-                    </NativeSelect>
+                        :options="[...select.items]"
+                        :placeholder="$t('Choose')"
+                        :default-value="a ? String(a[select.name]) : ''"
+                    />
                     <InputError :message="errors[select.name]" />
                 </div>
             </div>
@@ -247,12 +240,14 @@ const selects = [
                 />
                 <span>{{ $t('The car has damage') }}</span>
             </Label>
-        </fieldset>
+        </section>
 
-        <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">
                 {{ $t('Description') }}
-            </legend>
+            </h2>
             <div class="grid gap-2">
                 <Label for="title">{{ $t('Title (optional)') }}</Label>
                 <Input
@@ -274,12 +269,14 @@ const selects = [
                 />
                 <InputError :message="errors.description" />
             </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">
                 {{ $t('Photos') }}
-            </legend>
+            </h2>
 
             <div
                 v-if="a?.images.length"
@@ -326,12 +323,14 @@ const selects = [
                 </p>
                 <InputError :message="firstImageError(errors)" />
             </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="flex flex-col gap-6">
-            <legend class="mb-4 text-lg font-semibold">
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">
                 {{ $t('Auction') }}
-            </legend>
+            </h2>
             <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
                     <Label for="starting_price">{{
@@ -423,7 +422,7 @@ const selects = [
                     <InputError :message="errors.buy_now_price" />
                 </div>
             </div>
-        </fieldset>
+        </section>
 
         <div>
             <Button type="submit" :disabled="processing">{{

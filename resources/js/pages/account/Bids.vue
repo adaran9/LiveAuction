@@ -73,7 +73,11 @@ const empty = {
             </button>
         </div>
 
-        <ul v-if="rows.length" class="divide-y" role="tabpanel">
+        <ul
+            v-if="rows.length"
+            class="divide-y rounded-md border bg-card px-5"
+            role="tabpanel"
+        >
             <AuctionRow
                 v-for="row in rows"
                 :id="row.id"

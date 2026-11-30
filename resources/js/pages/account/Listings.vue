@@ -42,7 +42,10 @@ const statusLabel: Record<Row['status'], string> = {
             </Button>
         </div>
 
-        <ul v-if="listings.length" class="divide-y">
+        <ul
+            v-if="listings.length"
+            class="divide-y rounded-md border bg-card px-5"
+        >
             <AuctionRow
                 v-for="row in listings"
                 :id="row.id"

@@ -10,7 +10,7 @@ defineProps<{ options: CarOptions }>();
 <template>
     <Head :title="$t('Sell a car')" />
 
-    <div class="flex flex-col gap-8">
+    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <h1 class="text-2xl font-semibold tracking-tight">
             {{ $t('Sell a car') }}
         </h1>

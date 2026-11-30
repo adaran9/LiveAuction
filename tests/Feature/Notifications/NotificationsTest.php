@@ -116,3 +116,11 @@ test('guests get no notifications prop and cannot mark anything read', function 
     $this->get(route('home'))->assertInertia(fn (Assert $p) => $p->where('notifications', null));
     $this->post(route('notifications.read'))->assertRedirect(route('login'));
 });
+
+test('notifications are also broadcast to the reader private channel, without identities', function () {
+    $notification = new Outbid(7, 'BMW X3', 1_010_000);
+    $user = User::factory()->create();
+
+    expect($notification->via($user))->toBe(['database', 'broadcast'])
+        ->and($notification->toBroadcast($user)->data)->toBe(['auction_id' => 7]);
+});

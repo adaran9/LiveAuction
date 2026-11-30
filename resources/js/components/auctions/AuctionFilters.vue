@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import NativeSelect from '@/components/NativeSelect.vue';
+import { computed } from 'vue';
+import AppSelect from '@/components/AppSelect.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { AuctionFacets, AuctionFilters, CarOptions } from '@/types';
 
 // `filters` is the page's reactive state; every change is applied right away.
-// Options use :selected, not <select :value>, so values from the URL show on first render.
 const props = defineProps<{
     filters: AuctionFilters;
     facets: AuctionFacets;
@@ -17,8 +17,7 @@ const emit = defineEmits<{ apply: [] }>();
 
 type Key = keyof AuctionFilters;
 
-function set(key: Key, event: Event) {
-    const value = (event.target as HTMLInputElement | HTMLSelectElement).value;
+function set(key: Key, value: string) {
     props.filters[key] = value || undefined;
 
     if (key === 'make') {
@@ -29,6 +28,11 @@ function set(key: Key, event: Event) {
 }
 
 const id = (key: string) => `${props.idPrefix}-${key}`;
+const asOptions = (values: string[]) =>
+    values.map((v) => ({ value: v, label: v }));
+
+const makes = computed(() => asOptions(props.facets.makes));
+const models = computed(() => asOptions(props.facets.models));
 
 const enumSelects = [
     { key: 'fuel', label: 'Fuel', items: props.options.fuel },
@@ -43,16 +47,8 @@ const enumSelects = [
 const numbers = [
     { key: 'year_from', label: 'Year from', placeholder: 'Any' },
     { key: 'year_to', label: 'Year to', placeholder: 'Any' },
-    {
-        key: 'mileage_max',
-        label: 'Max mileage (km)',
-        placeholder: 'Any',
-    },
-    {
-        key: 'price_max',
-        label: 'Max price ($)',
-        placeholder: 'Any',
-    },
+    { key: 'mileage_max', label: 'Max mileage (km)', placeholder: 'Any' },
+    { key: 'price_max', label: 'Max price ($)', placeholder: 'Any' },
 ] as const;
 </script>
 
@@ -60,64 +56,38 @@ const numbers = [
     <div class="flex flex-col gap-6">
         <div class="grid gap-2">
             <Label :for="id('make')">{{ $t('Make') }}</Label>
-            <NativeSelect :id="id('make')" @change="set('make', $event)">
-                <option value="" :selected="!filters.make">
-                    {{ $t('Any make') }}
-                </option>
-                <option
-                    v-for="make in facets.makes"
-                    :key="make"
-                    :value="make"
-                    :selected="filters.make === make"
-                >
-                    {{ make }}
-                </option>
-            </NativeSelect>
+            <AppSelect
+                :id="id('make')"
+                :options="makes"
+                :empty-label="$t('Any make')"
+                :model-value="filters.make ?? ''"
+                @update:model-value="set('make', $event)"
+            />
         </div>
 
         <div class="grid gap-2">
             <Label :for="id('model')">{{ $t('Model') }}</Label>
-            <NativeSelect
+            <AppSelect
                 :id="id('model')"
+                :options="models"
                 :disabled="!filters.make"
-                @change="set('model', $event)"
-            >
-                <option value="" :selected="!filters.model">
-                    {{
-                        filters.make
-                            ? $t('Any model')
-                            : $t('Choose a make first')
-                    }}
-                </option>
-                <option
-                    v-for="model in facets.models"
-                    :key="model"
-                    :value="model"
-                    :selected="filters.model === model"
-                >
-                    {{ model }}
-                </option>
-            </NativeSelect>
+                :empty-label="
+                    filters.make ? $t('Any model') : $t('Choose a make first')
+                "
+                :model-value="filters.model ?? ''"
+                @update:model-value="set('model', $event)"
+            />
         </div>
 
         <div v-for="select in enumSelects" :key="select.key" class="grid gap-2">
             <Label :for="id(select.key)">{{ $t(select.label) }}</Label>
-            <NativeSelect
+            <AppSelect
                 :id="id(select.key)"
-                @change="set(select.key, $event)"
-            >
-                <option value="" :selected="!filters[select.key]">
-                    {{ $t('Any') }}
-                </option>
-                <option
-                    v-for="item in select.items"
-                    :key="item.value"
-                    :value="item.value"
-                    :selected="filters[select.key] === item.value"
-                >
-                    {{ item.label }}
-                </option>
-            </NativeSelect>
+                :options="[...select.items]"
+                :empty-label="$t('Any')"
+                :model-value="(filters[select.key] as string | undefined) ?? ''"
+                @update:model-value="set(select.key, $event)"
+            />
         </div>
 
         <div class="grid grid-cols-2 items-end gap-4">
@@ -129,9 +99,15 @@ const numbers = [
                     min="0"
                     step="1"
                     inputmode="numeric"
+                    class="bg-card"
                     :placeholder="$t(field.placeholder)"
                     :model-value="filters[field.key] ?? ''"
-                    @change="set(field.key, $event)"
+                    @change="
+                        set(
+                            field.key,
+                            ($event.target as HTMLInputElement).value,
+                        )
+                    "
                 />
             </div>
         </div>

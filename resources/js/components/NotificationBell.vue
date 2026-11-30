@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
+import { useEchoNotification } from '@laravel/echo-vue';
 import { Bell } from '@lucide/vue';
 import { computed } from 'vue';
 import NotificationController from '@/actions/App/Http/Controllers/NotificationController';
@@ -25,6 +26,15 @@ type Bell = { unread: number; latest: BellItem[] };
 
 const page = usePage();
 const bell = computed(() => page.props.notifications as Bell | null);
+const userId = (page.props.auth.user as { id: number } | null)?.id;
+
+// Live: a notification on this user's private channel refreshes the bell (text comes from the
+// server, in the reader's language). Browser only; there is no socket during server rendering.
+if (typeof window !== 'undefined' && userId !== undefined) {
+    useEchoNotification(`App.Models.User.${userId}`, () =>
+        router.reload({ only: ['notifications'] }),
+    );
+}
 
 // Opening the menu marks everything read (the items stay visible until the next visit).
 function onOpen(open: boolean) {

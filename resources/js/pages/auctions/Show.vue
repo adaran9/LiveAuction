@@ -234,7 +234,7 @@ const specs = computed(() => {
                     </p>
                 </div>
 
-                <div class="flex flex-col gap-1 rounded-lg border p-6">
+                <div class="flex flex-col gap-1 rounded-md border bg-card p-6">
                     <div class="text-sm text-muted-foreground">
                         {{ priceLabel }}
                         <Badge
@@ -417,7 +417,9 @@ const specs = computed(() => {
                     </Dialog>
                 </div>
 
-                <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <dl
+                    class="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border bg-card p-6 text-sm"
+                >
                     <template v-for="[term, value] in specs" :key="term">
                         <dt class="text-muted-foreground">{{ term }}</dt>
                         <dd class="font-medium">{{ value }}</dd>
@@ -433,7 +435,7 @@ const specs = computed(() => {
             :ended="ended"
         />
 
-        <section class="flex max-w-prose flex-col gap-2">
+        <section class="flex flex-col gap-2 rounded-md border bg-card p-6">
             <h2 class="text-lg font-semibold">{{ $t('Description') }}</h2>
             <p class="text-sm whitespace-pre-line">{{ auction.description }}</p>
         </section>

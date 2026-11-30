@@ -7,7 +7,7 @@ import AuctionController from '@/actions/App/Http/Controllers/AuctionController'
 import AuctionCard from '@/components/auctions/AuctionCard.vue';
 import FeaturedCar from '@/components/auctions/FeaturedCar.vue';
 import JustSold from '@/components/auctions/JustSold.vue';
-import NativeSelect from '@/components/NativeSelect.vue';
+import AppSelect from '@/components/AppSelect.vue';
 import { Button } from '@/components/ui/button';
 import { register } from '@/routes';
 import type { AuctionListItem, CarOptions, HomeStats, SoldItem } from '@/types';
@@ -111,19 +111,13 @@ function search() {
                     <label for="home-make" class="sr-only">{{
                         $t('Make')
                     }}</label>
-                    <NativeSelect
+                    <AppSelect
                         id="home-make"
-                        class="h-11 bg-card text-card-foreground sm:w-64 dark:bg-card"
-                        :value="make"
-                        @change="
-                            make = ($event.target as HTMLSelectElement).value
-                        "
-                    >
-                        <option value="">{{ $t('All makes') }}</option>
-                        <option v-for="m in makes" :key="m" :value="m">
-                            {{ m }}
-                        </option>
-                    </NativeSelect>
+                        v-model="make"
+                        class="h-11 text-card-foreground sm:w-64"
+                        :options="makes.map((m) => ({ value: m, label: m }))"
+                        :empty-label="$t('All makes')"
+                    />
                     <Button
                         type="submit"
                         size="lg"

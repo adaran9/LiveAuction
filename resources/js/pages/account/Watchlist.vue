@@ -25,7 +25,10 @@ defineProps<{ auctions: Row[] }>();
             {{ $t('Watchlist') }}
         </h1>
 
-        <ul v-if="auctions.length" class="divide-y">
+        <ul
+            v-if="auctions.length"
+            class="divide-y rounded-md border bg-card px-5"
+        >
             <AuctionRow
                 v-for="row in auctions"
                 :id="row.id"

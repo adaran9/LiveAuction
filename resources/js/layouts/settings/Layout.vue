@@ -61,7 +61,9 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
+            <div
+                class="flex-1 rounded-md border bg-card p-6 sm:p-8 md:max-w-2xl"
+            >
                 <section class="max-w-xl space-y-12">
                     <slot />
                 </section>

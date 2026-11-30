@@ -42,6 +42,7 @@ export type Auction = {
     images: AuctionImage[];
     damages?: Damage[];
     equipment?: string[];
+    hidden_reason?: string | null;
     seller?: { id: number; name: string } | null;
 };
 

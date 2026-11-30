@@ -57,7 +57,7 @@ class ResultsService implements ResultsServiceInterface
      */
     private function ended(array $filters): Builder
     {
-        return Auction::query()->whereNotNull('closed_at')
+        return Auction::query()->listed()->whereNotNull('closed_at')
             ->when($filters['make'] ?? null, fn (Builder $q, string $make) => $q->where('make', $make))
             ->when($filters['model'] ?? null, fn (Builder $q, string $model) => $q->where('model', $model));
     }

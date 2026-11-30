@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Interfaces\AdminServiceInterface;
 use App\Models\Auction;
 use App\Models\Payment;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,6 +27,7 @@ class AdminService implements AdminServiceInterface
             'live' => Auction::query()->open()->whereNull('closed_at')->count(),
             'users' => User::query()->count(),
             'blocked' => User::query()->whereNotNull('blocked_at')->count(),
+            'openReports' => Report::query()->where('status', 'open')->count(),
         ];
     }
 

@@ -8,6 +8,7 @@ use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
+use App\Interfaces\ModerationServiceInterface;
 use App\Interfaces\NotificationServiceInterface;
 use App\Interfaces\OfferServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
@@ -22,6 +23,7 @@ use App\Services\AuctionService;
 use App\Services\BidService;
 use App\Services\BillingService;
 use App\Services\FeeService;
+use App\Services\ModerationService;
 use App\Services\NotificationService;
 use App\Services\OfferService;
 use App\Services\PaymentService;
@@ -41,6 +43,7 @@ class ServicesServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        ModerationServiceInterface::class => ModerationService::class,
         AdminServiceInterface::class => AdminService::class,
         ResultsServiceInterface::class => ResultsService::class,
         QuestionServiceInterface::class => QuestionService::class,

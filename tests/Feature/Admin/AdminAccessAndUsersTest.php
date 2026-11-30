@@ -5,11 +5,6 @@ use App\Models\Payment;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function admin(): User
-{
-    return User::factory()->create(['is_admin' => true]);
-}
-
 test('only admins reach the admin area', function () {
     $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))->assertForbidden();

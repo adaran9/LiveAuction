@@ -11,6 +11,7 @@ import AccountController from '@/actions/App/Http/Controllers/AccountController'
 import OfferPanel from '@/components/auctions/OfferPanel.vue';
 import CarTabs from '@/components/auctions/CarTabs.vue';
 import QuestionsSection from '@/components/auctions/QuestionsSection.vue';
+import ReportListing from '@/components/auctions/ReportListing.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -131,6 +132,13 @@ const current = computed(() => props.auction.images[selected.value]);
     <Head :title="auction.title" />
 
     <div class="flex flex-col gap-8">
+        <Alert v-if="auction.hidden_reason" variant="destructive">
+            <AlertDescription
+                >{{ $t('Hidden by our team:') }}
+                {{ auction.hidden_reason }}</AlertDescription
+            >
+        </Alert>
+
         <Alert v-if="lockedError" variant="destructive">
             <AlertDescription>{{ lockedError }}</AlertDescription>
         </Alert>
@@ -191,6 +199,11 @@ const current = computed(() => props.auction.images[selected.value]);
                         />
                     </button>
                 </div>
+
+                <ReportListing
+                    v-if="!isGuest && !isSeller"
+                    :auction-id="auction.id"
+                />
 
                 <CarTabs
                     class="mt-2"

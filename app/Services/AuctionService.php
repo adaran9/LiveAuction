@@ -18,6 +18,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -176,12 +177,18 @@ class AuctionService implements AuctionServiceInterface
 
     public function find(int $id): Auction
     {
-        return Auction::query()->with(['images', 'damages', 'seller:id,name'])->findOrFail($id);
+        return Auction::query()->with(['images', 'damages', 'seller:id,name,blocked_at'])->findOrFail($id);
     }
 
     public function forViewer(int $id, ?int $userId): Auction
     {
         $auction = $this->find($id);
+
+        // Hidden by an admin or from a blocked seller: only the seller and admins can open it.
+        $unlisted = $auction->hidden_at !== null || $auction->seller?->blocked_at !== null;
+        if ($unlisted && $auction->seller_id !== $userId && ! User::query()->whereKey($userId)->where('is_admin', true)->exists()) {
+            throw (new ModelNotFoundException)->setModel(Auction::class, [$id]);
+        }
 
         if ($userId === null) {
             $auction->makeHidden('vin');

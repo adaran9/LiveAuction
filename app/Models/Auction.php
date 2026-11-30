@@ -49,6 +49,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $vin
  * @property string $location
  * @property string|null $country ISO-2
+ * @property CarbonImmutable|null $hidden_at
+ * @property string|null $hidden_reason
  * @property list<string> $equipment App\Enums\Equipment values
  * @property bool $damaged
  * @property-read int|null $bids_count
@@ -82,6 +84,7 @@ class Auction extends Model
             'buy_now_price' => 'integer',
             'ends_at' => 'datetime',
             'closed_at' => 'datetime',
+            'hidden_at' => 'datetime',
             'first_registration' => 'date',
             'mileage_km' => 'integer',
             'fuel' => Fuel::class,
@@ -146,7 +149,27 @@ class Auction extends Model
     }
 
     /**
-     * Auctions still taking bids.
+     * Visible to the public: not hidden by an admin, seller not blocked.
+     *
+     * @param  Builder<Auction>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->whereNull('hidden_at')
+            ->whereDoesntHave('seller', fn (Builder $q) => $q->whereNotNull('blocked_at'));
+    }
+
+    /**
+     * @return HasMany<Report, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
+    /**
+     * Auctions still taking bids (and listed).
      *
      * @param  Builder<Auction>  $query
      */
@@ -154,7 +177,6 @@ class Auction extends Model
     protected function open(Builder $query): void
     {
         // Listings of blocked sellers leave the catalogue.
-        $query->where('ends_at', '>', now())
-            ->whereDoesntHave('seller', fn (Builder $q) => $q->whereNotNull('blocked_at'));
+        $query->where('ends_at', '>', now())->listed();
     }
 }

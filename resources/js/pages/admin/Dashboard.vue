@@ -13,6 +13,7 @@ const props = defineProps<{
         live: number;
         users: number;
         blocked: number;
+        openReports: number;
     };
 }>();
 
@@ -36,6 +37,7 @@ const tiles = computed(() => [
             ? `${props.stats.overdue} overdue`
             : undefined,
     },
+    { label: 'Open reports', value: String(props.stats.openReports) },
     { label: 'Live auctions', value: String(props.stats.live) },
     {
         label: 'Users',

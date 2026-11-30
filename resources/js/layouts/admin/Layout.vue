@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LayoutDashboard, Users } from '@lucide/vue';
+import { Car, Flag, LayoutDashboard, Users } from '@lucide/vue';
+import ModerationController from '@/actions/App/Http/Controllers/Admin/ModerationController';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,18 @@ const items = [
         href: DashboardController(),
         icon: LayoutDashboard,
         exact: true,
+    },
+    {
+        title: 'Listings',
+        href: ModerationController.listings(),
+        icon: Car,
+        exact: false,
+    },
+    {
+        title: 'Reports',
+        href: ModerationController.reports(),
+        icon: Flag,
+        exact: false,
     },
     { title: 'Users', href: UserController.index(), icon: Users, exact: false },
 ];

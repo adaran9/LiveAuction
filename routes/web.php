@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\VinController;
 use App\Http\Controllers\WatchController;
@@ -56,6 +57,11 @@ Route::middleware(['auth', 'throttle:10,1'])->controller(QuestionController::cla
 });
 
 Route::get('results', [ResultsController::class, 'index'])->name('results.index');
+
+Route::post('auctions/{auction}/reports', [ReportController::class, 'store'])
+    ->whereNumber('auction')
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('auctions.reports.store');
 
 Route::get('auctions/{auction}/checkout', [BidController::class, 'checkout'])
     ->whereNumber('auction')

@@ -34,7 +34,7 @@ class BidService implements BidServiceInterface
         $auction = Auction::query()->findOrFail($auctionId);
 
         // Cheap refusals first, so the guarantee is never held for a bid that can't happen.
-        if ($auction->closed_at !== null || ! $auction->ends_at->isFuture() || $auction->seller_id === $userId) {
+        if ($auction->closed_at !== null || ! $auction->ends_at->isFuture() || $auction->seller_id === $userId || $auction->hidden_at !== null) {
             throw $this->rejection('amount', $auction, $userId, $amount);
         }
 
@@ -307,7 +307,7 @@ class BidService implements BidServiceInterface
      */
     private function open(Builder $query, int $userId): Builder
     {
-        return $query->whereNull('closed_at')->where('ends_at', '>', now())->where('seller_id', '<>', $userId);
+        return $query->listed()->whereNull('closed_at')->where('ends_at', '>', now())->where('seller_id', '<>', $userId);
     }
 
     /**
@@ -331,6 +331,7 @@ class BidService implements BidServiceInterface
         $message = match (true) {
             $auction->closed_at !== null || ! $auction->ends_at->isFuture() => __('This auction has ended.'),
             $auction->seller_id === $userId => __("You can't bid on your own car."),
+            $auction->hidden_at !== null => __('This listing is not available.'),
             default => __('Bid at least :amount.', ['amount' => $this->dollars($this->minNextBid($auction))]),
         };
 

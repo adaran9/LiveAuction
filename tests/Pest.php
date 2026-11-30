@@ -78,3 +78,8 @@ function catalogue(array $query = []): array
 
     return $titles;
 }
+
+function admin(): User
+{
+    return User::factory()->create(['is_admin' => true]);
+}

@@ -4,24 +4,6 @@ use App\Models\Auction;
 use App\Models\AuctionImage;
 use Inertia\Testing\AssertableInertia as Assert;
 
-/**
- * Titles of the auctions on the catalogue page for the given query.
- *
- * @return list<string>
- */
-function catalogue(array $query = []): array
-{
-    $titles = [];
-
-    test()->get(route('auctions.index', $query))
-        ->assertOk()
-        ->assertInertia(function (Assert $page) use (&$titles) {
-            $titles = collect($page->toArray()['props']['auctions']['data'])->pluck('title')->all();
-        });
-
-    return $titles;
-}
-
 test('catalogue lists only open auctions', function () {
     Auction::factory()->open()->create(['title' => 'Open']);
     Auction::factory()->ended()->create(['title' => 'Ended']);
@@ -63,7 +45,7 @@ test('sorts the catalogue', function (?string $sort, array $expected) {
 ]);
 
 test('invalid filter values are rejected', function () {
-    $this->get(route('auctions.index', ['fuel' => 'steam']))->assertSessionHasErrors('fuel');
+    $this->get(route('auctions.index', ['fuel' => 'steam']))->assertSessionHasErrors('fuel.0');
 });
 
 test('pagination links keep the filters', function () {

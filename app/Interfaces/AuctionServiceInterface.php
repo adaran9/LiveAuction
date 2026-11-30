@@ -17,17 +17,19 @@ interface AuctionServiceInterface
     /**
      * Open auctions matching the filters, with only the cover photo.
      *
-     * @param  array{make?: string, model?: string, fuel?: string, transmission?: string, body_type?: string, year_from?: int, year_to?: int, mileage_max?: int, price_max?: int, sort?: string}  $filters  price_max in cents
+     * @param  array<string, mixed>  $filters  from SearchAuctionsRequest::filters() (prices in cents, power in kW)
      * @return LengthAwarePaginator<int, Auction>
      */
     public function search(array $filters, int $perPage = 24): LengthAwarePaginator;
 
     /**
-     * Filter choices: makes of open auctions, and models of the chosen make.
+     * Filter choices: makes, models of the chosen make, and per-option counts (each group's
+     * counts ignore that group's own selection).
      *
-     * @return array{makes: list<string>, models: list<string>}
+     * @param  array<string, mixed>  $filters
+     * @return array{makes: list<string>, models: list<string>, counts: array{fuel: array<string, int>, transmission: array<string, int>, body_type: array<string, int>, country: array<string, int>, focus: array<string, int>}}
      */
-    public function facets(?string $make): array;
+    public function facets(array $filters): array;
 
     /**
      * Home page rows of open auctions.

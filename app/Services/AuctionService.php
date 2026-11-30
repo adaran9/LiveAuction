@@ -54,36 +54,106 @@ class AuctionService implements AuctionServiceInterface
     {
         [$column, $direction] = self::SORTS[$filters['sort'] ?? 'ending'] ?? self::SORTS['ending'];
 
-        return Auction::query()
-            ->open()
+        return $this->filtered($filters)
             ->select('*')
             ->selectRaw('COALESCE(current_price, starting_price) AS display_price')
             ->with('cover')
             ->withCount('bids')
-            ->when($filters['make'] ?? null, fn (Builder $q, string $v) => $q->where('make', $v))
-            ->when($filters['model'] ?? null, fn (Builder $q, string $v) => $q->where('model', $v))
-            ->when($filters['fuel'] ?? null, fn (Builder $q, string $v) => $q->where('fuel', $v))
-            ->when($filters['transmission'] ?? null, fn (Builder $q, string $v) => $q->where('transmission', $v))
-            ->when($filters['body_type'] ?? null, fn (Builder $q, string $v) => $q->where('body_type', $v))
-            ->when($filters['year_from'] ?? null, fn (Builder $q, int $v) => $q->where('first_registration', '>=', "{$v}-01-01"))
-            ->when($filters['year_to'] ?? null, fn (Builder $q, int $v) => $q->where('first_registration', '<', ($v + 1).'-01-01'))
-            ->when($filters['mileage_max'] ?? null, fn (Builder $q, int $v) => $q->where('mileage_km', '<=', $v))
-            ->when($filters['price_max'] ?? null, fn (Builder $q, int $v) => $q->whereRaw('COALESCE(current_price, starting_price) <= ?', [$v]))
             ->orderBy($column, $direction)
             ->orderBy('id')
             ->paginate($perPage)
             ->withQueryString();
     }
 
-    public function facets(?string $make): array
+    /**
+     * Open auctions matching the filters. $except leaves one group out, so that group's
+     * option counts show what ticking another option would add (OPENLANE-style facets).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Auction>
+     */
+    private function filtered(array $filters, ?string $except = null): Builder
     {
+        $use = fn (string $key) => $key !== $except && isset($filters[$key]) ? $filters[$key] : null;
+
+        return Auction::query()
+            ->open()
+            ->when($use('q'), fn (Builder $q, string $v) => $q->where(function (Builder $q) use ($v) {
+                $like = '%'.addcslashes($v, '%_\\').'%';
+                $q->where('title', 'like', $like)->orWhere('make', 'like', $like)
+                    ->orWhere('model', 'like', $like)->orWhere('variant', 'like', $like);
+            }))
+            ->when($use('make'), fn (Builder $q, string $v) => $q->where('make', $v))
+            ->when($use('model'), fn (Builder $q, string $v) => $q->where('model', $v))
+            ->when($use('fuel'), fn (Builder $q, array $v) => $q->whereIn('fuel', $v))
+            ->when($use('transmission'), fn (Builder $q, array $v) => $q->whereIn('transmission', $v))
+            ->when($use('body_type'), fn (Builder $q, array $v) => $q->whereIn('body_type', $v))
+            ->when($use('country'), fn (Builder $q, array $v) => $q->whereIn('country', $v))
+            ->when($use('equipment'), function (Builder $q, array $v) {
+                foreach ($v as $item) {
+                    $q->whereJsonContains('equipment', $item);
+                }
+            })
+            ->when($use('damage'), fn (Builder $q, string $v) => $q->where('damaged', $v === 'any'))
+            ->when($use('year_from'), fn (Builder $q, int $v) => $q->where('first_registration', '>=', "{$v}-01-01"))
+            ->when($use('year_to'), fn (Builder $q, int $v) => $q->where('first_registration', '<', ($v + 1).'-01-01'))
+            ->when($use('mileage_max'), fn (Builder $q, int $v) => $q->where('mileage_km', '<=', $v))
+            ->when($use('price_min'), fn (Builder $q, int $v) => $q->whereRaw('COALESCE(current_price, starting_price) >= ?', [$v]))
+            ->when($use('price_max'), fn (Builder $q, int $v) => $q->whereRaw('COALESCE(current_price, starting_price) <= ?', [$v]))
+            ->when($use('power_min'), fn (Builder $q, int $v) => $q->where('power_kw', '>=', $v))
+            ->when($use('power_max'), fn (Builder $q, int $v) => $q->where('power_kw', '<=', $v))
+            ->when($use('seats_min'), fn (Builder $q, int $v) => $q->where('seats', '>=', $v))
+            ->when($use('focus'), function (Builder $q, array $focus) {
+                foreach ($focus as $item) {
+                    $this->focus($q, $item);
+                }
+            });
+    }
+
+    /**
+     * @param  Builder<Auction>  $q
+     */
+    private function focus(Builder $q, string $item): void
+    {
+        match ($item) {
+            // Buy now is offered only while bids stay below it.
+            'buy_now' => $q->whereNotNull('buy_now_price')->whereRaw('COALESCE(current_price, 0) < buy_now_price'),
+            'ending_today' => $q->where('ends_at', '<=', now()->addDay()),
+            'no_bids' => $q->whereNull('current_price'),
+            'no_reserve' => $q->whereNull('reserve_price'),
+            default => null,
+        };
+    }
+
+    public function facets(array $filters): array
+    {
+        $make = $filters['make'] ?? null;
         $values = fn (string $column, ?string $make = null) => Auction::query()->open()
             ->when($make, fn (Builder $q, string $v) => $q->where('make', $v))
             ->distinct()->orderBy($column)->pluck($column)->map(fn ($v) => (string) $v)->all();
 
+        $count = fn (string $column) => $this->filtered($filters, $column)
+            ->whereNotNull($column)->groupBy($column)->orderBy($column)
+            ->select("{$column} as value")->selectRaw('count(*) as total')->pluck('total', 'value')
+            ->map(fn ($n) => (int) $n)->all();
+
+        $focus = [];
+        foreach (['buy_now', 'ending_today', 'no_bids', 'no_reserve'] as $item) {
+            $query = $this->filtered($filters, 'focus');
+            $this->focus($query, $item);
+            $focus[$item] = $query->count();
+        }
+
         return [
             'makes' => array_values($values('make')),
-            'models' => $make ? array_values($values('model', $make)) : [],
+            'models' => is_string($make) ? array_values($values('model', $make)) : [],
+            'counts' => [
+                'fuel' => $count('fuel'),
+                'transmission' => $count('transmission'),
+                'body_type' => $count('body_type'),
+                'country' => $count('country'),
+                'focus' => $focus,
+            ],
         ];
     }
 

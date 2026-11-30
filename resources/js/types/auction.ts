@@ -82,19 +82,35 @@ export type AuctionListItem = Omit<Auction, 'images'> & {
 
 /** Catalogue filters as they appear in the query string (price in dollars). */
 export type AuctionFilters = {
+    q?: string;
     make?: string;
     model?: string;
-    fuel?: string;
-    transmission?: string;
-    body_type?: string;
+    fuel?: string[];
+    transmission?: string[];
+    body_type?: string[];
+    country?: string[];
+    equipment?: string[];
+    focus?: string[];
+    damage?: string;
     year_from?: number | string;
     year_to?: number | string;
     mileage_max?: number | string;
+    price_min?: number | string;
     price_max?: number | string;
+    power_min?: number | string;
+    power_max?: number | string;
+    seats_min?: number | string;
     sort?: string;
 };
 
-export type AuctionFacets = { makes: string[]; models: string[] };
+export type AuctionFacets = {
+    makes: string[];
+    models: string[];
+    counts: Record<
+        'fuel' | 'transmission' | 'body_type' | 'country' | 'focus',
+        Record<string, number>
+    >;
+};
 
 /** One bid as the public sees it: no identity, only the stable "Bidder N" label. */
 export type PublicBid = {

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Unit/Services');
@@ -58,4 +59,22 @@ function listingInput(array $overrides = []): array
         'starting_price' => '10000', 'min_increment' => '100', 'ends_at' => now()->addDays(3)->toIso8601String(),
         'images' => [UploadedFile::fake()->image('a.jpg')],
     ], $overrides);
+}
+
+/**
+ * Titles of the auctions on the catalogue page for the given query.
+ *
+ * @return list<string>
+ */
+function catalogue(array $query = []): array
+{
+    $titles = [];
+
+    test()->get(route('auctions.index', $query))
+        ->assertOk()
+        ->assertInertia(function (AssertableInertia $page) use (&$titles) {
+            $titles = collect($page->toArray()['props']['auctions']['data'])->pluck('title')->all();
+        });
+
+    return $titles;
 }

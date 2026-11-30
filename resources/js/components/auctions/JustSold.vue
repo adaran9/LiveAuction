@@ -83,34 +83,36 @@ onMounted(update);
             <li
                 v-for="item in items"
                 :key="item.id"
-                class="w-4/5 shrink-0 snap-start sm:w-1/2 lg:w-1/3"
+                class="w-full shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
             >
                 <Link
                     :href="AuctionController.show(item.id)"
-                    class="flex h-full items-center gap-3 rounded-md border bg-card p-2 pr-4 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    class="group flex h-full flex-col overflow-hidden rounded-lg border bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                    <div
-                        class="size-16 shrink-0 overflow-hidden rounded-sm bg-muted"
-                    >
+                    <div class="relative aspect-[3/2] bg-muted">
                         <img
                             v-if="item.cover"
                             :src="item.cover"
-                            alt=""
+                            :alt="item.title"
                             class="size-full object-cover"
                             loading="lazy"
                         />
+                        <span
+                            class="absolute top-3 left-3 rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-navy-foreground"
+                            >{{ $t('Sold') }}</span
+                        >
                     </div>
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-medium">
+                    <div class="flex flex-1 flex-col gap-1 p-4">
+                        <p
+                            class="line-clamp-1 font-medium group-hover:underline"
+                        >
                             {{ item.title }}
                         </p>
-                        <p class="text-sm tabular-nums">
-                            {{ $t('Sold for') }}
-                            <span class="font-semibold">{{
-                                formatCents(item.price)
-                            }}</span>
+                        <p class="text-xl font-bold tabular-nums">
+                            {{ formatCents(item.price) }}
                         </p>
                         <p class="text-xs text-muted-foreground">
+                            {{ $t('Sold') }}
                             {{ formatDateTime(item.closed_at) }}
                         </p>
                     </div>

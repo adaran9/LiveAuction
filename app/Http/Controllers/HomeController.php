@@ -12,7 +12,7 @@ class HomeController extends Controller
     {
         return Inertia::render('Home', [
             ...$auctions->featured(),
-            'makes' => $auctions->facets(null)['makes'],
+            'makes' => $auctions->facets([])['makes'],
             'stats' => $auctions->stats(),
             'recentlySold' => $auctions->recentlySold(12),
             'serverNow' => now()->toIso8601String(),

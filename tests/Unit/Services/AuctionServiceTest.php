@@ -103,7 +103,10 @@ test('search takes the price filter in cents', function () {
 test('facets return no models until a make is chosen', function () {
     Auction::factory()->open()->create(['make' => 'BMW', 'model' => 'X3']);
 
-    expect($this->service->facets(null))->toBe(['makes' => ['BMW'], 'models' => []]);
+    $facets = $this->service->facets([]);
+
+    expect($facets['makes'])->toBe(['BMW'])->and($facets['models'])->toBe([])
+        ->and($this->service->facets(['make' => 'BMW'])['models'])->toBe(['X3']);
 });
 
 test('viewer state for guest, seller and winner', function () {

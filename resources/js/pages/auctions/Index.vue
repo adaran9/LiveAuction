@@ -29,6 +29,7 @@ const props = defineProps<{
     facets: AuctionFacets;
     options: CarOptions;
     endingNext: AuctionListItem | null;
+    countries: Record<string, string>;
     serverNow: string;
 }>();
 
@@ -36,13 +37,17 @@ const state = reactive<Filters>({ ...props.filters });
 
 const activeCount = computed(
     () =>
-        Object.entries(state).filter(([key, value]) => key !== 'sort' && value)
-            .length,
+        Object.entries(state).filter(
+            ([key, value]) =>
+                key !== 'sort' && (Array.isArray(value) ? value.length : value),
+        ).length,
 );
 
 function apply() {
     const query = Object.fromEntries(
-        Object.entries(state).filter(([, value]) => value),
+        Object.entries(state).filter(([, value]) =>
+            Array.isArray(value) ? value.length : value,
+        ),
     );
 
     router.get(AuctionController.index.url(), query, {
@@ -112,6 +117,7 @@ const sorts = [
                     :filters="state"
                     :facets="facets"
                     :options="options"
+                    :countries="countries"
                     id-prefix="side"
                     @apply="apply"
                 />
@@ -164,6 +170,7 @@ const sorts = [
                                     :filters="state"
                                     :facets="facets"
                                     :options="options"
+                                    :countries="countries"
                                     id-prefix="sheet"
                                     @apply="apply"
                                 />

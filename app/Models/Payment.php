@@ -23,10 +23,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $status
  * @property string|null $reference
  * @property CarbonImmutable|null $paid_at
+ * @property CarbonImmutable|null $due_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['auction_id', 'user_id', 'amount', 'status'])]
+#[Fillable(['auction_id', 'user_id', 'amount', 'status', 'due_at'])]
 class Payment extends Model
 {
     /**
@@ -42,6 +43,7 @@ class Payment extends Model
             'transport' => 'integer',
             'total' => 'integer',
             'paid_at' => 'datetime',
+            'due_at' => 'datetime',
         ];
     }
 

@@ -14,6 +14,9 @@ interface FeeServiceInterface
      */
     public function breakdown(int $price, ?string $from, string $to): array;
 
+    /** Buyer commission on a price (cents), with its minimum and maximum. */
+    public function commission(int $price): int;
+
     /**
      * Rates and countries for the live estimate in the browser.
      *

@@ -11,7 +11,7 @@ class FeeService implements FeeServiceInterface
         /** @var array{commission_bp: int, commission_min: int, commission_max: int, auction_fee: int, vat_bp: int, transport: array<string, int>, eu: list<string>} $fees */
         $fees = config('liveauction.fees');
 
-        $commission = min($fees['commission_max'], max($fees['commission_min'], $this->percent($price, $fees['commission_bp'])));
+        $commission = $this->commission($price);
         $vat = in_array($to, $fees['eu'], true) ? $this->percent($commission + $fees['auction_fee'], $fees['vat_bp']) : 0;
         $transport = $fees['transport'][$this->zone($from, $to)];
 
@@ -23,6 +23,14 @@ class FeeService implements FeeServiceInterface
             'transport' => $transport,
             'total' => $price + $commission + $fees['auction_fee'] + $vat + $transport,
         ];
+    }
+
+    public function commission(int $price): int
+    {
+        /** @var array{commission_bp: int, commission_min: int, commission_max: int} $fees */
+        $fees = config('liveauction.fees');
+
+        return min($fees['commission_max'], max($fees['commission_min'], $this->percent($price, $fees['commission_bp'])));
     }
 
     public function forFrontend(): array

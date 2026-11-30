@@ -20,11 +20,18 @@ use Illuminate\Support\Carbon;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property string|null $card_brand
+ * @property string|null $card_last4
+ * @property string|null $card_token
+ * @property string $guarantee_status none | held | forfeited
+ * @property int|null $guarantee_amount
+ * @property string|null $guarantee_reference
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+// Billing fields never go to the browser with auth.user; BillingService sends what a page needs.
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'card_brand', 'card_last4', 'card_token', 'guarantee_status', 'guarantee_amount', 'guarantee_reference'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -40,6 +47,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'guarantee_amount' => 'integer',
         ];
     }
 }

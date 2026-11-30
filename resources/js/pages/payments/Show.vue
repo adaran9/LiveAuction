@@ -28,6 +28,7 @@ const props = defineProps<{
         status: 'pending' | 'paid';
         reference: string | null;
         paid_at: string | null;
+        due_at: string | null;
         country: string | null;
         breakdown: Charged | null;
         auction: { id: number; title: string; cover: string | null };
@@ -132,7 +133,23 @@ const total = computed(
                     payment.reference
                 }}</span>
             </p>
-            <div v-else class="pt-4">
+            <p
+                v-if="payment.status !== 'paid' && payment.due_at"
+                class="text-sm"
+                :class="
+                    new Date(payment.due_at) < new Date()
+                        ? 'font-medium text-danger'
+                        : 'text-muted-foreground'
+                "
+            >
+                {{
+                    new Date(payment.due_at) < new Date()
+                        ? $t('Overdue since')
+                        : $t('Pay by')
+                }}
+                {{ formatDateTime(payment.due_at) }}
+            </p>
+            <div v-if="payment.status !== 'paid'" class="pt-4">
                 <Form
                     v-bind="PaymentController.pay.form(payment.id)"
                     :options="{ preserveScroll: true }"

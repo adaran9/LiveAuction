@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\PaymentMethodController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -10,6 +11,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('settings/payment-method', [PaymentMethodController::class, 'edit'])->name('payment-method.edit');
+    Route::put('settings/payment-method', [PaymentMethodController::class, 'update'])->middleware('throttle:10,1')->name('payment-method.update');
+    Route::delete('settings/payment-method', [PaymentMethodController::class, 'destroy'])->name('payment-method.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

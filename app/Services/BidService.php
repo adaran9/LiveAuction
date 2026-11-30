@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\AuctionEnded;
 use App\Events\BidPlaced;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\Bid;
@@ -23,11 +24,23 @@ class BidService implements BidServiceInterface
     /** A bid in the last minute pushes the end to one minute after it. */
     private const SNIPING_WINDOW_SECONDS = 60;
 
-    public function __construct(private readonly PaymentServiceInterface $payments) {}
+    public function __construct(
+        private readonly PaymentServiceInterface $payments,
+        private readonly BillingServiceInterface $billing,
+    ) {}
 
     public function placeBid(int $auctionId, int $userId, int $amount): array
     {
-        Auction::query()->findOrFail($auctionId);
+        $auction = Auction::query()->findOrFail($auctionId);
+
+        // Cheap refusals first, so the guarantee is never held for a bid that can't happen.
+        if ($auction->closed_at !== null || ! $auction->ends_at->isFuture() || $auction->seller_id === $userId) {
+            throw $this->rejection('amount', $auction, $userId, $amount);
+        }
+
+        // Card on file, not blocked by overdue payments; holds the account guarantee on the first bid.
+        // Outside the transaction: a gateway call must not hold the auction lock.
+        $this->billing->ensureCanBid($userId, $amount, 'amount');
 
         $result = DB::transaction(function () use ($auctionId, $userId, $amount): ?array {
             // First statement: a guarded write that always changes the row. It decides "open and not
@@ -170,6 +183,8 @@ class BidService implements BidServiceInterface
         if (($reason = $this->unavailable($auction, $userId, $expectedPrice)) !== null) {
             throw ValidationException::withMessages(['buy_now' => __($reason)]);
         }
+
+        $this->billing->ensureCanBuy($userId, 'buy_now');
 
         // Simulated authorization, outside the transaction (a real gateway call must not hold the row lock).
         // A decline throws here and nothing changes: the auction keeps running.

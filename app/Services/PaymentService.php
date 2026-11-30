@@ -13,13 +13,16 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentService implements PaymentServiceInterface
 {
+    /** A won car must be paid within this many hours; after that the payment is overdue. */
+    public const DUE_HOURS = 48;
+
     public function __construct(private readonly FeeServiceInterface $fees) {}
 
     public function openFor(int $auctionId, int $buyerId, int $amount): void
     {
         Payment::query()->firstOrCreate(
             ['auction_id' => $auctionId],
-            ['user_id' => $buyerId, 'amount' => $amount, 'status' => 'pending'],
+            ['user_id' => $buyerId, 'amount' => $amount, 'status' => 'pending', 'due_at' => now()->addHours(self::DUE_HOURS)],
         );
     }
 
@@ -34,6 +37,7 @@ class PaymentService implements PaymentServiceInterface
             'status' => $payment->status,
             'reference' => $payment->reference,
             'paid_at' => $payment->paid_at?->toIso8601String(),
+            'due_at' => $payment->due_at?->toIso8601String(),
             // Where the car is (for the live estimate) and, once paid, what was charged.
             'country' => $auction->country,
             'breakdown' => $payment->total === null ? null : $payment->only(['commission', 'auction_fee', 'vat', 'transport', 'destination_country', 'total']),
@@ -50,6 +54,12 @@ class PaymentService implements PaymentServiceInterface
             throw ValidationException::withMessages(['card_number' => __('Your card was declined. No money was taken.')]);
         }
 
+        return 'SIM-'.Str::upper(Str::random(10));
+    }
+
+    public function hold(string $cardToken, int $amount): string
+    {
+        // Simulated: a stored card was approved when it was saved, so the hold always succeeds.
         return 'SIM-'.Str::upper(Str::random(10));
     }
 

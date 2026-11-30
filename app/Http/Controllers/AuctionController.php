@@ -11,6 +11,7 @@ use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\BillingServiceInterface;
 use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
@@ -28,6 +29,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly BidServiceInterface $bids,
         private readonly WatchlistServiceInterface $watchlist,
         private readonly FeeServiceInterface $fees,
+        private readonly BillingServiceInterface $billing,
         private readonly PaymentServiceInterface $payments,
     ) {}
 
@@ -76,6 +78,7 @@ class AuctionController extends Controller implements HasMiddleware
             'serverNow' => now()->toIso8601String(),
             'options' => self::options(),
             'pricing' => $this->fees->forFrontend(),
+            'billing' => $this->billing->status($userId),
         ]);
     }
 

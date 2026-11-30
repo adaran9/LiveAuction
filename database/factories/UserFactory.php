@@ -30,7 +30,16 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // A simulated card on file, so a new user can bid (see withoutCard()).
+            'card_brand' => 'Visa',
+            'card_last4' => '4242',
+            'card_token' => 'SIM-'.Str::upper(Str::random(10)),
         ];
+    }
+
+    public function withoutCard(): static
+    {
+        return $this->state(fn () => ['card_brand' => null, 'card_last4' => null, 'card_token' => null]);
     }
 
     /**

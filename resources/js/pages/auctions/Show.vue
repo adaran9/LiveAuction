@@ -5,6 +5,8 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import BidForm from '@/components/auctions/BidForm.vue';
 import BidHistory from '@/components/auctions/BidHistory.vue';
+import PaymentMethodController from '@/actions/App/Http/Controllers/Settings/PaymentMethodController';
+import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
 import WatchButton from '@/components/auctions/WatchButton.vue';
@@ -43,6 +45,11 @@ const props = defineProps<{
     serverNow: string;
     options: CarOptions;
     pricing: Pricing;
+    billing: {
+        card: { brand: string; last4: string } | null;
+        overdue: number;
+        blocked: boolean;
+    } | null;
     bids: PublicBid[];
     bidCount: number;
     minNextBid: number;
@@ -341,7 +348,36 @@ const specs = computed(() => {
                             >
                                 {{ $t("You've been outbid.") }}
                             </p>
+                            <p
+                                v-if="billing?.blocked"
+                                class="text-sm text-danger"
+                                role="alert"
+                            >
+                                {{
+                                    $t(
+                                        'Bidding is blocked: you have :count unpaid cars past their deadline. Pay them to bid again.',
+                                        { count: String(billing.overdue) },
+                                    )
+                                }}
+                                <Link
+                                    :href="AccountController.bids()"
+                                    class="font-medium underline"
+                                    >{{ $t('My bids') }}</Link
+                                >
+                            </p>
+                            <p
+                                v-else-if="billing && !billing.card"
+                                class="text-sm"
+                            >
+                                {{ $t('Add a payment card to bid.') }}
+                                <Link
+                                    :href="PaymentMethodController.edit()"
+                                    class="font-medium text-brand underline"
+                                    >{{ $t('Add a card') }}</Link
+                                >
+                            </p>
                             <BidForm
+                                v-else
                                 :auction-id="auction.id"
                                 :min-next-bid="live.minNextBid"
                                 :buy-now-price="auction.buy_now_price"

@@ -39,6 +39,11 @@ interface PaymentServiceInterface
     public function authorize(string $cardNumber): string;
 
     /**
+     * Simulated hold of $amount (cents) on a stored card token. Returns its SIM- reference.
+     */
+    public function hold(string $cardToken, int $amount): string;
+
+    /**
      * Record an already authorized buy-now purchase as paid, with the buyer's costs for $destination. Returns the payment id.
      */
     public function recordPaid(int $auctionId, int $buyerId, int $amount, string $reference, string $destination): int;

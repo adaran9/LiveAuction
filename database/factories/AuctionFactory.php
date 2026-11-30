@@ -59,6 +59,7 @@ class AuctionFactory extends Factory
             'vin' => strtoupper(fake()->bothify('WVW?????????######')),
             'location' => fake()->city(),
             'country' => 'RO',
+            'equipment' => [],
             'damaged' => fake()->boolean(10),
         ];
     }

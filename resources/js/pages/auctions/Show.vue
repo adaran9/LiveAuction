@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getActiveLanguage, trans } from 'laravel-vue-i18n';
+import { trans } from 'laravel-vue-i18n';
 import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
@@ -8,8 +8,7 @@ import BidHistory from '@/components/auctions/BidHistory.vue';
 import PaymentMethodController from '@/actions/App/Http/Controllers/Settings/PaymentMethodController';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import OfferPanel from '@/components/auctions/OfferPanel.vue';
-import DamageReport from '@/components/auctions/DamageReport.vue';
-import VinPanel from '@/components/auctions/VinPanel.vue';
+import CarTabs from '@/components/auctions/CarTabs.vue';
 import QuestionsSection from '@/components/auctions/QuestionsSection.vue';
 import LowerReserve from '@/components/auctions/LowerReserve.vue';
 import BuyNow from '@/components/auctions/BuyNow.vue';
@@ -28,17 +27,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import {
-    formatCents,
-    formatDateTime,
-    formatKm,
-    horsepower,
-    labelOf,
-} from '@/lib/auction';
+import { formatCents, formatDateTime, formatKm, labelOf } from '@/lib/auction';
 import { login } from '@/routes';
 import { useCountdown } from '@/composables/useCountdown';
 import { useLiveBids } from '@/composables/useLiveBids';
-import type { Auction, CarOptions, PublicBid, Pricing } from '@/types';
+import type { Auction, PublicBid, Pricing } from '@/types';
 
 const props = defineProps<{
     auction: Auction;
@@ -47,10 +40,10 @@ const props = defineProps<{
     isWinner: boolean;
     ended: boolean;
     serverNow: string;
-    options: CarOptions;
+    options: InstanceType<typeof CarTabs>['$props']['options'];
     pricing: Pricing;
     questions: InstanceType<typeof QuestionsSection>['$props']['questions'];
-    vin: InstanceType<typeof VinPanel>['$props']['decoded'] | null;
+    vin: InstanceType<typeof CarTabs>['$props']['vin'];
     negotiation:
         | InstanceType<typeof OfferPanel>['$props']['negotiation']
         | null;
@@ -131,37 +124,6 @@ const lockedError = computed(
 
 const selected = ref(0);
 const current = computed(() => props.auction.images[selected.value]);
-
-const specs = computed(() => {
-    const a = props.auction;
-
-    return [
-        [trans('Make'), a.make],
-        [trans('Model'), a.model],
-        [trans('Version'), a.variant ?? '—'],
-        [
-            trans('First registration'),
-            new Intl.DateTimeFormat(
-                getActiveLanguage() === 'ro' ? 'ro-RO' : 'en-US',
-                {
-                    month: 'short',
-                    year: 'numeric',
-                },
-            ).format(new Date(a.first_registration)),
-        ],
-        [trans('Mileage'), formatKm(a.mileage_km)],
-        [trans('Fuel'), labelOf(props.options.fuel, a.fuel)],
-        [trans('Gearbox'), labelOf(props.options.transmission, a.transmission)],
-        [trans('Power'), `${a.power_kw} kW (${horsepower(a.power_kw)} hp)`],
-        [trans('Engine'), a.engine_cc ? `${a.engine_cc} cc` : '—'],
-        [trans('Body'), labelOf(props.options.body_type, a.body_type)],
-        [trans('Color'), a.color],
-        [trans('Doors / seats'), `${a.doors} / ${a.seats}`],
-        [trans('Damaged'), a.damaged ? trans('Yes') : trans('No')],
-        [trans('Location'), a.location],
-        ...(a.vin !== undefined ? [['VIN', a.vin ?? '—']] : []),
-    ];
-});
 </script>
 
 <template>
@@ -228,9 +190,16 @@ const specs = computed(() => {
                         />
                     </button>
                 </div>
+
+                <CarTabs
+                    class="mt-2"
+                    :auction="auction"
+                    :options="options"
+                    :vin="vin"
+                />
             </section>
 
-            <section class="flex flex-col gap-6">
+            <section class="flex flex-col gap-6 self-start lg:sticky lg:top-6">
                 <div class="flex flex-col gap-1">
                     <div class="flex items-start justify-between gap-4">
                         <h1 class="text-2xl font-semibold tracking-tight">
@@ -465,15 +434,6 @@ const specs = computed(() => {
                         </DialogContent>
                     </Dialog>
                 </div>
-
-                <dl
-                    class="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border bg-card p-6 text-sm"
-                >
-                    <template v-for="[term, value] in specs" :key="term">
-                        <dt class="text-muted-foreground">{{ term }}</dt>
-                        <dd class="font-medium">{{ value }}</dd>
-                    </template>
-                </dl>
             </section>
         </div>
 
@@ -496,20 +456,5 @@ const specs = computed(() => {
             :can-ask="!isGuest && !isSeller && !ended"
             :is-seller="isSeller"
         />
-
-        <div class="grid gap-6 lg:grid-cols-2">
-            <DamageReport :damages="auction.damages ?? []" :options="options" />
-            <VinPanel
-                v-if="vin && auction.vin"
-                :auction-id="auction.id"
-                :vin="auction.vin"
-                :decoded="vin"
-            />
-        </div>
-
-        <section class="flex flex-col gap-2 rounded-md border bg-card p-6">
-            <h2 class="text-lg font-semibold">{{ $t('Description') }}</h2>
-            <p class="text-sm whitespace-pre-line">{{ auction.description }}</p>
-        </section>
     </div>
 </template>

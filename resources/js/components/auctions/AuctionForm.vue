@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import AppSelect from '@/components/AppSelect.vue';
@@ -19,6 +20,14 @@ const props = defineProps<{
 }>();
 
 const a = props.auction;
+
+const equipmentGroups = computed(() => {
+    const groups = new Map<string, { value: string; label: string }[]>();
+    for (const item of props.options.equipment) {
+        groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+    }
+    return [...groups.entries()];
+});
 // Prices are cents on the server; the form works in whole dollars.
 const dollars = (cents?: number) =>
     cents === undefined ? undefined : cents / 100;
@@ -259,6 +268,36 @@ const selects = [
                 />
                 <span>{{ $t('The car has damage') }}</span>
             </Label>
+        </section>
+
+        <section
+            class="flex flex-col gap-6 border-t pt-8 first-of-type:border-t-0 first-of-type:pt-0"
+        >
+            <h2 class="text-lg font-semibold">{{ $t('Equipment') }}</h2>
+            <div class="grid gap-6 sm:grid-cols-2">
+                <fieldset
+                    v-for="[group, items] in equipmentGroups"
+                    :key="group"
+                    class="flex flex-col gap-2"
+                >
+                    <legend class="mb-1 font-medium">{{ $t(group) }}</legend>
+                    <Label
+                        v-for="item in items"
+                        :key="item.value"
+                        class="flex items-center gap-3 font-normal"
+                    >
+                        <Checkbox
+                            name="equipment[]"
+                            :value="item.value"
+                            :default-value="
+                                a?.equipment?.includes(item.value) ?? false
+                            "
+                        />
+                        <span>{{ $t(item.label) }}</span>
+                    </Label>
+                </fieldset>
+            </div>
+            <InputError :message="errors.equipment" />
         </section>
 
         <section

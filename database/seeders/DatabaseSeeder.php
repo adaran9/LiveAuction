@@ -29,6 +29,18 @@ class DatabaseSeeder extends Seeder
         'Toyota' => 'SB1', 'Volkswagen' => 'WVW', 'Volvo' => 'YV1',
     ];
 
+    /** Equipment every demo car has, plus one of the EXTRAS sets (also named in the description). */
+    private const BASE_EQUIPMENT = ['air_conditioning', 'climate_control', 'cruise_control', 'bluetooth', 'alloy_wheels', 'isofix'];
+
+    public const EXTRAS = [
+        ['text' => 'LED headlights, adaptive cruise control, heated seats, rear camera', 'equipment' => ['led_headlights', 'adaptive_cruise', 'heated_seats', 'rear_camera']],
+        ['text' => 'navigation, parking sensors front and rear, keyless entry, Apple CarPlay', 'equipment' => ['navigation', 'parking_sensors', 'keyless_entry', 'apple_carplay']],
+        ['text' => 'panoramic roof, leather interior, blind spot assist, wireless charging', 'equipment' => ['panoramic_roof', 'leather', 'blind_spot', 'wireless_charging']],
+    ];
+
+    /** @var list<string> set by description() for the listing being built */
+    private array $equipment = [];
+
     /** Country names used in Demo/cars.php locations => ISO-2. */
     private const COUNTRY = [
         'Austria' => 'AT', 'Czech Republic' => 'CZ', 'France' => 'FR', 'Germany' => 'DE', 'Italy' => 'IT', 'Netherlands' => 'NL',
@@ -98,6 +110,7 @@ class DatabaseSeeder extends Seeder
             'seller_id' => $seller->id,
             'title' => "{$car['make']} {$car['model']} {$car['variant']}",
             'description' => $this->description($car),
+            'equipment' => $this->equipment,
             'starting_price' => $car['start'] * 100,
             'min_increment' => $this->increment($car['start']) * 100,
             'reserve_price' => $car['reserve'] === null ? null : $car['reserve'] * 100,
@@ -235,11 +248,9 @@ class DatabaseSeeder extends Seeder
             'complete service book, last service 3,000 km ago',
             'all services documented, new brakes and tyres this year',
         ]);
-        $extras = fake()->randomElement([
-            'LED headlights, adaptive cruise control, heated seats, rear camera',
-            'navigation, parking sensors front and rear, keyless entry, Apple CarPlay',
-            'panoramic roof, leather interior, blind spot assist, wireless charging',
-        ]);
+        $extras = array_rand(self::EXTRAS);
+        $this->equipment = [...self::BASE_EQUIPMENT, ...self::EXTRAS[$extras]['equipment']];
+        $extras = self::EXTRAS[$extras]['text'];
 
         return "{$owner}, {$history}. {$car['variant']}, first registered {$car['year']}, {$km} km.\n\n"
             ."Equipment: {$extras}.\n\n"

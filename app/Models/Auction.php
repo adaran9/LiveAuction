@@ -49,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $vin
  * @property string $location
  * @property string|null $country ISO-2
+ * @property list<string> $equipment App\Enums\Equipment values
  * @property bool $damaged
  * @property-read int|null $bids_count
  * @property CarbonImmutable|null $created_at
@@ -57,7 +58,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable([
     'seller_id', 'title', 'description', 'starting_price', 'min_increment', 'reserve_price', 'buy_now_price', 'ends_at',
     'make', 'model', 'variant', 'first_registration', 'mileage_km', 'fuel', 'transmission',
-    'power_kw', 'engine_cc', 'body_type', 'color', 'doors', 'seats', 'vin', 'location', 'country', 'damaged',
+    'power_kw', 'engine_cc', 'body_type', 'color', 'doors', 'seats', 'vin', 'location', 'country', 'damaged', 'equipment',
 ])]
 // Never serialized to buyers: the reserve is secret and the winner is anonymous.
 #[Hidden(['reserve_price', 'winner_id'])]
@@ -76,6 +77,7 @@ class Auction extends Model
             'min_increment' => 'integer',
             'current_price' => 'integer',
             'leader_id' => 'integer',
+            'equipment' => 'array',
             'reserve_price' => 'integer',
             'buy_now_price' => 'integer',
             'ends_at' => 'datetime',

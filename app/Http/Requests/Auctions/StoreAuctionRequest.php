@@ -6,6 +6,7 @@ use App\Enums\BodyType;
 use App\Enums\DamageSeverity;
 use App\Enums\DamageType;
 use App\Enums\DamageZone;
+use App\Enums\Equipment;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
 use App\Interfaces\FeeServiceInterface;
@@ -49,6 +50,8 @@ class StoreAuctionRequest extends FormRequest
             'seats' => ['required', 'integer', 'min:1', 'max:9'],
             'vin' => ['nullable', 'string', 'size:17', 'alpha_num'],
             'location' => ['required', 'string', 'max:100'],
+            'equipment' => ['nullable', 'array'],
+            'equipment.*' => ['distinct', Rule::enum(Equipment::class)],
             'damages' => ['nullable', 'array', 'max:30'],
             'damages.*.zone' => ['required', Rule::enum(DamageZone::class)],
             'damages.*.type' => ['required', Rule::enum(DamageType::class)],
@@ -80,6 +83,7 @@ class StoreAuctionRequest extends FormRequest
         $data['reserve_price'] = $this->filled('reserve_price') ? $this->integer('reserve_price') * 100 : null;
         $data['buy_now_price'] = $this->filled('buy_now_price') ? $this->integer('buy_now_price') * 100 : null;
         $data['damaged'] = $this->boolean('damaged');
+        $data['equipment'] = array_values((array) $this->input('equipment', []));
         $data['ends_at'] = Carbon::parse($this->string('ends_at')->toString())->utc();
 
         return $data;

@@ -6,6 +6,7 @@ use App\Enums\BodyType;
 use App\Enums\DamageSeverity;
 use App\Enums\DamageType;
 use App\Enums\DamageZone;
+use App\Enums\Equipment;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
 use App\Http\Requests\Auctions\LowerReserveRequest;
@@ -142,7 +143,7 @@ class AuctionController extends Controller implements HasMiddleware
     }
 
     /**
-     * @return array<string, list<array{value: string, label: string}>>
+     * @return array<string, list<array{value: string, label: string, group?: string}>>
      */
     public static function options(): array
     {
@@ -155,6 +156,7 @@ class AuctionController extends Controller implements HasMiddleware
             'damage_zone' => $map(DamageZone::cases()),
             'damage_type' => $map(DamageType::cases()),
             'damage_severity' => $map(DamageSeverity::cases()),
+            'equipment' => array_map(fn (Equipment $e) => ['value' => $e->value, 'label' => $e->label(), 'group' => $e->group()], Equipment::cases()),
         ];
     }
 

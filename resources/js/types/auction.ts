@@ -41,6 +41,7 @@ export type Auction = {
     damaged: boolean;
     images: AuctionImage[];
     damages?: Damage[];
+    equipment?: string[];
     seller?: { id: number; name: string } | null;
 };
 
@@ -53,6 +54,7 @@ export type CarOptions = {
     damage_zone: Option[];
     damage_type: Option[];
     damage_severity: Option[];
+    equipment: (Option & { group: string })[];
 };
 
 export type Damage = {

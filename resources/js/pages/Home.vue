@@ -134,7 +134,49 @@ function search() {
             />
         </section>
 
-        <JustSold :items="recentlySold" />
+        <section class="flex flex-col gap-6" aria-labelledby="how">
+            <div class="flex flex-col gap-1">
+                <h2 id="how" class="text-2xl font-bold tracking-tight">
+                    {{ $t('How it works') }}
+                </h2>
+                <p class="text-muted-foreground">
+                    {{ $t('From browsing to keys in hand, in three steps.') }}
+                </p>
+            </div>
+            <ol class="grid gap-4 md:grid-cols-3">
+                <li
+                    v-for="(step, index) in steps"
+                    :key="step.title"
+                    class="flex flex-col gap-4 rounded-md border bg-card p-6"
+                >
+                    <div class="flex items-center justify-between">
+                        <span
+                            class="flex size-11 items-center justify-center rounded-full bg-brand/10 text-brand"
+                            aria-hidden="true"
+                        >
+                            <component :is="step.icon" class="size-5" />
+                        </span>
+                        <span
+                            class="text-sm font-semibold text-muted-foreground tabular-nums"
+                            >{{ $t('Step') }} {{ index + 1 }}</span
+                        >
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <h3 class="text-lg font-semibold">
+                            {{ $t(step.title) }}
+                        </h3>
+                        <p class="text-sm text-muted-foreground">
+                            {{ $t(step.body) }}
+                        </p>
+                    </div>
+                    <Link
+                        :href="step.href"
+                        class="mt-auto inline-flex h-6 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
+                        >{{ $t(step.cta) }} →</Link
+                    >
+                </li>
+            </ol>
+        </section>
 
         <template v-if="endingSoon.length">
             <section class="flex flex-col gap-6" aria-labelledby="ending-soon">
@@ -198,48 +240,6 @@ function search() {
             </Button>
         </section>
 
-        <section class="flex flex-col gap-6" aria-labelledby="how">
-            <div class="flex flex-col gap-1">
-                <h2 id="how" class="text-2xl font-bold tracking-tight">
-                    {{ $t('How it works') }}
-                </h2>
-                <p class="text-muted-foreground">
-                    {{ $t('From browsing to keys in hand, in three steps.') }}
-                </p>
-            </div>
-            <ol class="grid gap-4 md:grid-cols-3">
-                <li
-                    v-for="(step, index) in steps"
-                    :key="step.title"
-                    class="flex flex-col gap-4 rounded-md border bg-card p-6"
-                >
-                    <div class="flex items-center justify-between">
-                        <span
-                            class="flex size-11 items-center justify-center rounded-full bg-brand/10 text-brand"
-                            aria-hidden="true"
-                        >
-                            <component :is="step.icon" class="size-5" />
-                        </span>
-                        <span
-                            class="text-sm font-semibold text-muted-foreground tabular-nums"
-                            >{{ $t('Step') }} {{ index + 1 }}</span
-                        >
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <h3 class="text-lg font-semibold">
-                            {{ $t(step.title) }}
-                        </h3>
-                        <p class="text-sm text-muted-foreground">
-                            {{ $t(step.body) }}
-                        </p>
-                    </div>
-                    <Link
-                        :href="step.href"
-                        class="mt-auto inline-flex h-6 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
-                        >{{ $t(step.cta) }} →</Link
-                    >
-                </li>
-            </ol>
-        </section>
+        <JustSold :items="recentlySold" />
     </div>
 </template>

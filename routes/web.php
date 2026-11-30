@@ -82,3 +82,4 @@ Route::post('auctions/{auction}/watch', [WatchController::class, 'store'])
     ->name('auctions.watch');
 
 require __DIR__.'/settings.php';
+require __DIR__.'/admin.php';

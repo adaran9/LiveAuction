@@ -153,6 +153,8 @@ class Auction extends Model
     #[Scope]
     protected function open(Builder $query): void
     {
-        $query->where('ends_at', '>', now());
+        // Listings of blocked sellers leave the catalogue.
+        $query->where('ends_at', '>', now())
+            ->whereDoesntHave('seller', fn (Builder $q) => $q->whereNotNull('blocked_at'));
     }
 }

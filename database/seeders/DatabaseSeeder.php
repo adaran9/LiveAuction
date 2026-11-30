@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
         $dealer = User::factory()->create(['name' => 'Dana Dealer', 'email' => 'dealer@example.com']);
         $buyer = User::factory()->create(['name' => 'Bea Buyer', 'email' => 'buyer@example.com']);
         $third = User::factory()->create(['name' => 'Cal Third', 'email' => 'third@example.com']);
+        User::factory()->create(['name' => 'Ada Admin', 'email' => 'admin@example.com', 'is_admin' => true]);
 
         $sellers = [$seller, $dealer];
         $bidders = [$buyer, $third, $dealer];

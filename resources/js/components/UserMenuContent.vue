@@ -1,6 +1,14 @@
 <script setup lang="ts">
+import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, router } from '@inertiajs/vue3';
-import { Bookmark, Car, Gavel, LogOut, Settings } from '@lucide/vue';
+import {
+    Bookmark,
+    Car,
+    Gavel,
+    LogOut,
+    Settings,
+    ShieldCheck,
+} from '@lucide/vue';
 import AccountController from '@/actions/App/Http/Controllers/AccountController';
 import {
     DropdownMenuGroup,
@@ -57,6 +65,15 @@ defineProps<Props>();
             >
                 <Bookmark class="mr-2 h-4 w-4" />
                 {{ $t('Watchlist') }}
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem v-if="user.is_admin" :as-child="true">
+            <Link
+                class="block w-full cursor-pointer"
+                :href="DashboardController()"
+            >
+                <ShieldCheck class="mr-2 h-4 w-4" />
+                {{ $t('Admin') }}
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>

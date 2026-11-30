@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Interfaces\AccountServiceInterface;
+use App\Interfaces\AdminServiceInterface;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
 use App\Interfaces\BillingServiceInterface;
@@ -16,6 +17,7 @@ use App\Interfaces\UserActivityServiceInterface;
 use App\Interfaces\VinServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use App\Services\AccountService;
+use App\Services\AdminService;
 use App\Services\AuctionService;
 use App\Services\BidService;
 use App\Services\BillingService;
@@ -39,6 +41,7 @@ class ServicesServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        AdminServiceInterface::class => AdminService::class,
         ResultsServiceInterface::class => ResultsService::class,
         QuestionServiceInterface::class => QuestionService::class,
         VinServiceInterface::class => VinService::class,

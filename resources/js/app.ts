@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
+import AdminLayout from '@/layouts/admin/Layout.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
@@ -34,6 +35,8 @@ void createInertiaApp({
                 return SiteLayout;
             case name.startsWith('settings/'):
                 return [SiteLayout, SettingsLayout];
+            case name.startsWith('admin/'):
+                return [SiteLayout, AdminLayout];
             default:
                 return AppLayout;
         }

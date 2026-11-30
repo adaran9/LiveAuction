@@ -1,23 +1,52 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import PaymentController from '@/actions/App/Http/Controllers/PaymentController';
 import InputError from '@/components/InputError.vue';
 import CardFields from '@/components/payments/CardFields.vue';
+import PriceBreakdown from '@/components/payments/PriceBreakdown.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatCents, formatDateTime } from '@/lib/auction';
+import { formatExact as formatCents, formatDateTime } from '@/lib/auction';
+import { breakdown } from '@/lib/fees';
+import type { Pricing } from '@/types';
 
-defineProps<{
+type Charged = {
+    commission: number;
+    auction_fee: number;
+    vat: number;
+    transport: number;
+    destination_country: string;
+    total: number;
+};
+
+const props = defineProps<{
     payment: {
         id: number;
         amount: number;
         status: 'pending' | 'paid';
         reference: string | null;
         paid_at: string | null;
+        country: string | null;
+        breakdown: Charged | null;
         auction: { id: number; title: string; cover: string | null };
     };
+    pricing: Pricing;
 }>();
+
+const destination = ref(props.payment.country ?? 'RO');
+// Paid: what was charged. Pending: the live total for the chosen destination.
+const total = computed(
+    () =>
+        props.payment.breakdown?.total ??
+        breakdown(
+            props.pricing.fees,
+            props.payment.amount,
+            props.payment.country,
+            destination.value,
+        ).total,
+);
 </script>
 
 <template>
@@ -54,8 +83,43 @@ defineProps<{
                 }}</Badge>
             </div>
             <p class="text-4xl font-semibold tabular-nums">
-                {{ formatCents(payment.amount) }}
+                {{ formatCents(total) }}
             </p>
+
+            <dl
+                v-if="payment.breakdown"
+                class="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm tabular-nums"
+            >
+                <dt class="text-muted-foreground">{{ $t('Car price') }}</dt>
+                <dd class="text-right">{{ formatCents(payment.amount) }}</dd>
+                <dt class="text-muted-foreground">
+                    {{ $t('Buyer commission') }}
+                </dt>
+                <dd class="text-right">
+                    {{ formatCents(payment.breakdown.commission) }}
+                </dd>
+                <dt class="text-muted-foreground">{{ $t('Auction fee') }}</dt>
+                <dd class="text-right">
+                    {{ formatCents(payment.breakdown.auction_fee) }}
+                </dd>
+                <dt class="text-muted-foreground">{{ $t('VAT') }}</dt>
+                <dd class="text-right">
+                    {{ formatCents(payment.breakdown.vat) }}
+                </dd>
+                <dt class="text-muted-foreground">
+                    {{ $t('Transport to') }}
+                    {{
+                        $t(
+                            pricing.countries[
+                                payment.breakdown.destination_country
+                            ] ?? payment.breakdown.destination_country,
+                        )
+                    }}
+                </dt>
+                <dd class="text-right">
+                    {{ formatCents(payment.breakdown.transport) }}
+                </dd>
+            </dl>
 
             <p
                 v-if="payment.status === 'paid'"
@@ -75,11 +139,18 @@ defineProps<{
                     class="flex flex-col gap-3"
                     v-slot="{ errors, processing }"
                 >
+                    <PriceBreakdown
+                        v-model:destination="destination"
+                        name="destination_country"
+                        :pricing="pricing"
+                        :price="payment.amount"
+                        :from="payment.country"
+                    />
+                    <InputError :message="errors.destination_country" />
                     <CardFields :errors="errors" />
                     <div>
                         <Button type="submit" size="lg" :disabled="processing"
-                            >{{ $t('Pay') }}
-                            {{ formatCents(payment.amount) }}</Button
+                            >{{ $t('Pay') }} {{ formatCents(total) }}</Button
                         >
                     </div>
                     <InputError :message="errors.payment" />

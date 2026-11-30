@@ -1,0 +1,82 @@
+{
+    "_comment": "Shared by tests/Unit/Services/FeeServiceTest.php and resources/js/lib/fees.test.ts so PHP and the live estimate never drift.",
+    "cases": [
+        {
+            "name": "same country",
+            "price": 1000000,
+            "from": "RO",
+            "to": "RO",
+            "commission": 50000,
+            "auction_fee": 9900,
+            "vat": 12579,
+            "transport": 30000,
+            "total": 1102479
+        },
+        {
+            "name": "commission minimum",
+            "price": 200000,
+            "from": "RO",
+            "to": "RO",
+            "commission": 25000,
+            "auction_fee": 9900,
+            "vat": 7329,
+            "transport": 30000,
+            "total": 272229
+        },
+        {
+            "name": "commission maximum, rest of EU",
+            "price": 20000000,
+            "from": "DE",
+            "to": "RO",
+            "commission": 500000,
+            "auction_fee": 9900,
+            "vat": 107079,
+            "transport": 90000,
+            "total": 20706979
+        },
+        {
+            "name": "neighbour",
+            "price": 1000000,
+            "from": "RO",
+            "to": "HU",
+            "commission": 50000,
+            "auction_fee": 9900,
+            "vat": 12579,
+            "transport": 60000,
+            "total": 1132479
+        },
+        {
+            "name": "outside the EU: no VAT",
+            "price": 1000000,
+            "from": "RO",
+            "to": "US",
+            "commission": 50000,
+            "auction_fee": 9900,
+            "vat": 0,
+            "transport": 180000,
+            "total": 1239900
+        },
+        {
+            "name": "rounding, non-EU origin to EU neighbour",
+            "price": 3333333,
+            "from": "CH",
+            "to": "DE",
+            "commission": 166667,
+            "auction_fee": 9900,
+            "vat": 37079,
+            "transport": 60000,
+            "total": 3606979
+        },
+        {
+            "name": "unknown origin counts as rest of EU",
+            "price": 1000000,
+            "from": null,
+            "to": "RO",
+            "commission": 50000,
+            "auction_fee": 9900,
+            "vat": 12579,
+            "transport": 90000,
+            "total": 1162479
+        }
+    ]
+}

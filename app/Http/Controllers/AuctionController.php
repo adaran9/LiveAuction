@@ -11,6 +11,7 @@ use App\Http\Requests\Auctions\StoreAuctionRequest;
 use App\Http\Requests\Auctions\UpdateAuctionRequest;
 use App\Interfaces\AuctionServiceInterface;
 use App\Interfaces\BidServiceInterface;
+use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Interfaces\WatchlistServiceInterface;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,7 @@ class AuctionController extends Controller implements HasMiddleware
         private readonly AuctionServiceInterface $auctions,
         private readonly BidServiceInterface $bids,
         private readonly WatchlistServiceInterface $watchlist,
+        private readonly FeeServiceInterface $fees,
         private readonly PaymentServiceInterface $payments,
     ) {}
 
@@ -73,12 +75,13 @@ class AuctionController extends Controller implements HasMiddleware
             // The countdown runs on the server's clock, not the visitor's.
             'serverNow' => now()->toIso8601String(),
             'options' => self::options(),
+            'pricing' => $this->fees->forFrontend(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('auctions/Create', ['options' => self::options()]);
+        return Inertia::render('auctions/Create', ['options' => self::options(), 'countries' => $this->fees->forFrontend()['countries']]);
     }
 
     public function store(StoreAuctionRequest $request): RedirectResponse
@@ -95,6 +98,7 @@ class AuctionController extends Controller implements HasMiddleware
         return Inertia::render('auctions/Edit', [
             'auction' => $this->auctions->findForSeller($auction, $this->userId($request)),
             'options' => self::options(),
+            'countries' => $this->fees->forFrontend()['countries'],
         ]);
     }
 

@@ -37,6 +37,7 @@ export type Auction = {
     seats: number;
     vin?: string | null;
     location: string;
+    country: string | null;
     damaged: boolean;
     images: AuctionImage[];
     seller?: { id: number; name: string } | null;

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auctions;
 use App\Enums\BodyType;
 use App\Enums\Fuel;
 use App\Enums\Transmission;
+use App\Interfaces\FeeServiceInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -45,6 +46,7 @@ class StoreAuctionRequest extends FormRequest
             'seats' => ['required', 'integer', 'min:1', 'max:9'],
             'vin' => ['nullable', 'string', 'size:17', 'alpha_num'],
             'location' => ['required', 'string', 'max:100'],
+            'country' => ['required', Rule::in(app(FeeServiceInterface::class)->countryCodes())],
             'damaged' => ['sometimes', 'boolean'],
             'starting_price' => ['required', 'integer', 'min:1', 'max:10000000'],
             'min_increment' => ['required', 'integer', 'min:1', 'max:1000000'],

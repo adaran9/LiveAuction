@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Interfaces\FeeServiceInterface;
 use App\Interfaces\PaymentServiceInterface;
 use App\Models\Auction;
 use App\Models\Payment;
@@ -12,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentService implements PaymentServiceInterface
 {
+    public function __construct(private readonly FeeServiceInterface $fees) {}
+
     public function openFor(int $auctionId, int $buyerId, int $amount): void
     {
         Payment::query()->firstOrCreate(
@@ -31,6 +34,9 @@ class PaymentService implements PaymentServiceInterface
             'status' => $payment->status,
             'reference' => $payment->reference,
             'paid_at' => $payment->paid_at?->toIso8601String(),
+            // Where the car is (for the live estimate) and, once paid, what was charged.
+            'country' => $auction->country,
+            'breakdown' => $payment->total === null ? null : $payment->only(['commission', 'auction_fee', 'vat', 'transport', 'destination_country', 'total']),
             'auction' => ['id' => $auction->id, 'title' => $auction->title, 'cover' => $auction->cover?->url],
         ];
     }
@@ -47,19 +53,20 @@ class PaymentService implements PaymentServiceInterface
         return 'SIM-'.Str::upper(Str::random(10));
     }
 
-    public function recordPaid(int $auctionId, int $buyerId, int $amount, string $reference): int
+    public function recordPaid(int $auctionId, int $buyerId, int $amount, string $reference, string $destination): int
     {
         return Payment::query()->forceCreate([
             'auction_id' => $auctionId,
             'user_id' => $buyerId,
             'amount' => $amount,
+            ...$this->costs($auctionId, $amount, $destination),
             'status' => 'paid',
             'reference' => $reference,
             'paid_at' => now(),
         ])->id;
     }
 
-    public function pay(int $paymentId, int $userId, string $cardNumber): void
+    public function pay(int $paymentId, int $userId, string $cardNumber, string $destination): void
     {
         $payment = $this->owned($paymentId, $userId);
         $complete = fn () => ValidationException::withMessages(['payment' => __('This payment is already complete.')]);
@@ -72,6 +79,7 @@ class PaymentService implements PaymentServiceInterface
 
         // Conditional write: a double click or two tabs can only pay once.
         $paid = Payment::query()->whereKey($payment->id)->where('status', 'pending')->update([
+            ...$this->costs($payment->auction_id, $payment->amount, $destination),
             'status' => 'paid',
             'reference' => $reference,
             'paid_at' => now(),
@@ -95,6 +103,26 @@ class PaymentService implements PaymentServiceInterface
     public function hasPending(int $userId): bool
     {
         return Payment::query()->where('user_id', $userId)->where('status', 'pending')->exists();
+    }
+
+    /**
+     * The buyer's costs fixed at payment time, from the car's country to the chosen destination.
+     *
+     * @return array{commission: int, auction_fee: int, vat: int, transport: int, destination_country: string, total: int}
+     */
+    private function costs(int $auctionId, int $amount, string $destination): array
+    {
+        $from = Auction::query()->whereKey($auctionId)->value('country');
+        $b = $this->fees->breakdown($amount, is_string($from) ? $from : null, $destination);
+
+        return [
+            'commission' => $b['commission'],
+            'auction_fee' => $b['auction_fee'],
+            'vat' => $b['vat'],
+            'transport' => $b['transport'],
+            'destination_country' => $destination,
+            'total' => $b['total'],
+        ];
     }
 
     private function owned(int $paymentId, int $userId): Payment

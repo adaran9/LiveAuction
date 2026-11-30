@@ -73,7 +73,7 @@ class BidService implements BidServiceInterface
         return $bid ?? throw $this->rejection('amount', Auction::query()->findOrFail($auctionId), $userId, $amount);
     }
 
-    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber): int
+    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber, string $destination): int
     {
         $auction = Auction::query()->findOrFail($auctionId);
 
@@ -86,7 +86,7 @@ class BidService implements BidServiceInterface
         // A decline throws here and nothing changes: the auction keeps running.
         $reference = $this->payments->authorize($cardNumber);
 
-        $paymentId = DB::transaction(function () use ($auctionId, $userId, $expectedPrice, $reference): ?int {
+        $paymentId = DB::transaction(function () use ($auctionId, $userId, $expectedPrice, $reference, $destination): ?int {
             // Bids always stay below the buy-now price (placeBid), so the purchase can't collide with one.
             // First paid buyer wins; a second one gets 0 rows and its authorization is simply voided.
             $bought = $this->open(Auction::query()->whereKey($auctionId), $userId)
@@ -106,7 +106,7 @@ class BidService implements BidServiceInterface
             $auction = Auction::query()->findOrFail($auctionId);
             $price = (int) $auction->current_price;
             $this->record($auctionId, $userId, $price);
-            $paymentId = $this->payments->recordPaid($auctionId, $userId, $price, $reference);
+            $paymentId = $this->payments->recordPaid($auctionId, $userId, $price, $reference, $destination);
 
             AuctionEnded::dispatch($auctionId, $price, true, $this->reserveMet($auction) ?? true);
 
@@ -138,6 +138,7 @@ class BidService implements BidServiceInterface
                 'title' => $auction->title,
                 'cover' => $auction->cover?->url,
                 'buy_now_price' => $auction->buy_now_price,
+                'country' => $auction->country,
             ],
             'unavailable' => $this->unavailable($auction, $userId, $auction->buy_now_price),
         ];

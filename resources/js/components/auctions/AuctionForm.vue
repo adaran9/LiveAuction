@@ -12,6 +12,7 @@ import type { Auction, CarOptions } from '@/types';
 const props = defineProps<{
     form: { action: string; method: 'get' | 'post' };
     options: CarOptions;
+    countries: Record<string, string>;
     auction?: Auction;
     submitLabel: string;
 }>();
@@ -206,7 +207,7 @@ const selects = [
                 </div>
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-2">
+            <div class="grid gap-6 sm:grid-cols-3">
                 <div class="grid gap-2">
                     <Label for="vin">{{
                         $t('VIN (optional, shown to logged-in users)')
@@ -220,7 +221,7 @@ const selects = [
                     <InputError :message="errors.vin" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="location">{{ $t('Location') }}</Label>
+                    <Label for="location">{{ $t('City') }}</Label>
                     <Input
                         id="location"
                         name="location"
@@ -229,6 +230,23 @@ const selects = [
                         required
                     />
                     <InputError :message="errors.location" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="country">{{ $t('Country') }}</Label>
+                    <AppSelect
+                        id="country"
+                        name="country"
+                        required
+                        :placeholder="$t('Choose')"
+                        :default-value="a?.country ?? ''"
+                        :options="
+                            Object.entries(countries).map(([value, label]) => ({
+                                value,
+                                label: $t(label),
+                            }))
+                        "
+                    />
+                    <InputError :message="errors.country" />
                 </div>
             </div>
 

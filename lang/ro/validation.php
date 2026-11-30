@@ -161,6 +161,8 @@ return [
     'attributes' => [
         // LiveAuction fields
         'card_number' => 'număr card',
+        'destination_country' => 'țara de livrare',
+        'country' => 'țară',
         'expiry' => 'dată de expirare',
         'cvc' => 'CVC',
         'make' => 'marcă',

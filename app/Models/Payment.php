@@ -13,7 +13,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $auction_id
  * @property int|null $user_id
- * @property int $amount
+ * @property int $amount hammer price paid to the seller
+ * @property int|null $commission
+ * @property int|null $auction_fee
+ * @property int|null $vat
+ * @property int|null $transport
+ * @property string|null $destination_country
+ * @property int|null $total what the buyer paid: amount + commission + fee + VAT + transport
  * @property string $status
  * @property string|null $reference
  * @property CarbonImmutable|null $paid_at
@@ -30,6 +36,11 @@ class Payment extends Model
     {
         return [
             'amount' => 'integer',
+            'commission' => 'integer',
+            'auction_fee' => 'integer',
+            'vat' => 'integer',
+            'transport' => 'integer',
+            'total' => 'integer',
             'paid_at' => 'datetime',
         ];
     }

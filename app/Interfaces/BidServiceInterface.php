@@ -23,16 +23,17 @@ interface BidServiceInterface
      * paid purchase closes the auction with this user as winner. Returns the payment id.
      *
      * @param  int  $expectedPrice  buy-now price (cents) the buyer saw at checkout
+     * @param  string  $destination  ISO-2 delivery country (VAT and transport)
      *
      * @throws ModelNotFoundException when the auction does not exist
      * @throws ValidationException on `card_number` when declined, on `buy_now` when not possible
      */
-    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber): int;
+    public function buyNow(int $auctionId, int $userId, int $expectedPrice, string $cardNumber, string $destination): int;
 
     /**
      * Checkout page data: the car and its buy-now price, plus why buying is not possible (or null).
      *
-     * @return array{auction: array{id: int, title: string, cover: string|null, buy_now_price: int|null}, unavailable: string|null}
+     * @return array{auction: array{id: int, title: string, cover: string|null, buy_now_price: int|null, country: string|null}, unavailable: string|null}
      *
      * @throws ModelNotFoundException when the auction does not exist
      */

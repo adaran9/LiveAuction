@@ -32,7 +32,7 @@ import {
 import { login } from '@/routes';
 import { useCountdown } from '@/composables/useCountdown';
 import { useLiveBids } from '@/composables/useLiveBids';
-import type { Auction, CarOptions, PublicBid } from '@/types';
+import type { Auction, CarOptions, PublicBid, Pricing } from '@/types';
 
 const props = defineProps<{
     auction: Auction;
@@ -42,6 +42,7 @@ const props = defineProps<{
     ended: boolean;
     serverNow: string;
     options: CarOptions;
+    pricing: Pricing;
     bids: PublicBid[];
     bidCount: number;
     minNextBid: number;
@@ -343,6 +344,8 @@ const specs = computed(() => {
                                 :auction-id="auction.id"
                                 :min-next-bid="live.minNextBid"
                                 :buy-now-price="auction.buy_now_price"
+                                :pricing="pricing"
+                                :country="auction.country"
                             />
                         </div>
                     </template>

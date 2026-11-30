@@ -1,22 +1,39 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import AuctionController from '@/actions/App/Http/Controllers/AuctionController';
 import BidController from '@/actions/App/Http/Controllers/BidController';
 import InputError from '@/components/InputError.vue';
 import CardFields from '@/components/payments/CardFields.vue';
+import PriceBreakdown from '@/components/payments/PriceBreakdown.vue';
 import { Button } from '@/components/ui/button';
-import { formatCents } from '@/lib/auction';
+import { formatExact as formatCents } from '@/lib/auction';
+import { breakdown } from '@/lib/fees';
+import type { Pricing } from '@/types';
 
 // Nothing is reserved here: the car is bought only when the card payment is approved.
-defineProps<{
+const props = defineProps<{
     auction: {
         id: number;
         title: string;
         cover: string | null;
         buy_now_price: number | null;
+        country: string | null;
     };
     unavailable: string | null;
+    pricing: Pricing;
 }>();
+
+const destination = ref(props.auction.country ?? 'RO');
+const total = computed(
+    () =>
+        breakdown(
+            props.pricing.fees,
+            props.auction.buy_now_price ?? 0,
+            props.auction.country,
+            destination.value,
+        ).total,
+);
 </script>
 
 <template>
@@ -84,12 +101,20 @@ defineProps<{
                         )
                     }}
                 </p>
+                <PriceBreakdown
+                    v-model:destination="destination"
+                    name="destination_country"
+                    :pricing="pricing"
+                    :price="auction.buy_now_price ?? 0"
+                    :from="auction.country"
+                />
+                <InputError :message="errors.destination_country" />
                 <CardFields :errors="errors" />
                 <InputError :message="errors.buy_now" />
                 <div class="flex flex-wrap gap-3">
                     <Button type="submit" size="lg" :disabled="processing">
                         {{ $t('Pay and buy for') }}
-                        {{ formatCents(auction.buy_now_price ?? 0) }}
+                        {{ formatCents(total) }}
                     </Button>
                     <Button variant="ghost" size="lg" as-child>
                         <Link :href="AuctionController.show(auction.id)">{{

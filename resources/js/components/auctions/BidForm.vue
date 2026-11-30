@@ -6,13 +6,20 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import PriceBreakdown from '@/components/payments/PriceBreakdown.vue';
 import { formatCents } from '@/lib/auction';
+import type { Pricing } from '@/types';
 
 const props = defineProps<{
     auctionId: number;
     minNextBid: number;
     buyNowPrice: number | null;
+    pricing: Pricing;
+    country: string | null;
 }>();
+
+// Only for the estimate under the box; the destination is chosen again when paying.
+const destination = ref(props.country ?? 'RO');
 
 // The form works in whole dollars; the server converts to cents.
 const amount = ref(props.minNextBid / 100);
@@ -61,5 +68,14 @@ watch(
             {{ $t('Minimum') }} {{ formatCents(minNextBid) }}
         </p>
         <InputError :message="errors.amount" />
+        <div class="mt-2 rounded-md border bg-muted/40 p-4">
+            <PriceBreakdown
+                v-model:destination="destination"
+                :pricing="pricing"
+                :price="Math.max(0, Math.round(Number(amount) || 0)) * 100"
+                :from="country"
+                estimate
+            />
+        </div>
     </Form>
 </template>

@@ -20,6 +20,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class DatabaseSeeder extends Seeder
 {
+    /** Country names used in Demo/cars.php locations => ISO-2. */
+    private const COUNTRY = [
+        'Austria' => 'AT', 'Czech Republic' => 'CZ', 'France' => 'FR', 'Germany' => 'DE', 'Italy' => 'IT', 'Netherlands' => 'NL',
+        'Romania' => 'RO', 'Spain' => 'ES', 'Sweden' => 'SE', 'Switzerland' => 'CH',
+    ];
+
     public function run(AuctionServiceInterface $auctions, PaymentServiceInterface $payments): void
     {
         $seller = User::factory()->create(['name' => 'Sam Seller', 'email' => 'seller@example.com']);
@@ -43,7 +49,7 @@ class DatabaseSeeder extends Seeder
             if ($car['scenario'] === 'paid') {
                 $payment = Payment::query()->where('auction_id', $auction->id)->first();
                 if ($payment !== null && $payment->user_id !== null) {
-                    $payments->pay($payment->id, $payment->user_id, '4242424242424242');
+                    $payments->pay($payment->id, $payment->user_id, '4242424242424242', 'RO');
                 }
             }
         }
@@ -93,6 +99,7 @@ class DatabaseSeeder extends Seeder
             'seats' => $car['seats'],
             'vin' => strtoupper(fake()->bothify('???##############')),
             'location' => $car['location'],
+            'country' => self::COUNTRY[trim((string) strrchr($car['location'], ','), ', ')],
             'damaged' => false,
         ]);
     }

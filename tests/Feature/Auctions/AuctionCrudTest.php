@@ -36,6 +36,7 @@ function auctionInput(array $overrides = []): array
         'seats' => '5',
         'vin' => 'WAUZZZF40MA000001',
         'location' => 'Cluj-Napoca',
+        'country' => 'RO',
         'damaged' => '0',
         'starting_price' => '12500',
         'min_increment' => '100',

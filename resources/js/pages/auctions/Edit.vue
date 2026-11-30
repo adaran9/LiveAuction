@@ -4,7 +4,11 @@ import AuctionController from '@/actions/App/Http/Controllers/AuctionController'
 import AuctionForm from '@/components/auctions/AuctionForm.vue';
 import type { Auction, CarOptions } from '@/types';
 
-defineProps<{ auction: Auction; options: CarOptions }>();
+defineProps<{
+    auction: Auction;
+    options: CarOptions;
+    countries: Record<string, string>;
+}>();
 </script>
 
 <template>
@@ -17,6 +21,7 @@ defineProps<{ auction: Auction; options: CarOptions }>();
         <AuctionForm
             :form="AuctionController.update.form(auction.id)"
             :options="options"
+            :countries="countries"
             :auction="auction"
             :submit-label="$t('Save changes')"
         />

@@ -17,7 +17,7 @@ function listingInput(array $overrides = []): array
     return array_merge([
         'description' => 'Fine.', 'make' => 'Audi', 'model' => 'A4', 'first_registration' => '2021-03-15',
         'mileage_km' => '84000', 'fuel' => 'diesel', 'transmission' => 'automatic', 'power_kw' => '120',
-        'body_type' => 'estate', 'color' => 'Grey', 'doors' => '5', 'seats' => '5', 'location' => 'Cluj',
+        'body_type' => 'estate', 'color' => 'Grey', 'doors' => '5', 'seats' => '5', 'location' => 'Cluj', 'country' => 'RO',
         'starting_price' => '10000', 'min_increment' => '100', 'ends_at' => now()->addDays(3)->toIso8601String(),
         'images' => [UploadedFile::fake()->image('a.jpg')],
     ], $overrides);

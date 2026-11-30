@@ -15,6 +15,19 @@ export function formatCents(cents: number): string {
     return usd.format(Math.round(cents / 100));
 }
 
+const usdCents = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+});
+
+/** Exact amount for fee lines: cents shown only when there are any ($1,712.50, $99). */
+export function formatExact(cents: number): string {
+    return cents % 100 === 0
+        ? formatCents(cents)
+        : usdCents.format(cents / 100);
+}
+
 export function formatDateTime(iso: string): string {
     return new Intl.DateTimeFormat(dateLocale(), {
         dateStyle: 'medium',

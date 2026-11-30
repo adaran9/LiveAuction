@@ -2,22 +2,10 @@
 
 use App\Interfaces\AuctionServiceInterface;
 use App\Models\Auction;
-use App\Models\Bid;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\PaymentReceived;
 use Inertia\Testing\AssertableInertia as Assert;
-
-/** An ended auction won by $winner at $amount, closed through the service. */
-function wonBy(User $winner, int $amount = 1_200_000, array $attributes = []): Auction
-{
-    $auction = Auction::factory()->ended()->create(['starting_price' => 1_000_000, ...$attributes]);
-    Bid::factory()->for($auction)->create(['user_id' => $winner->id, 'amount' => $amount, 'bidder_no' => 1]);
-    $auction->forceFill(['current_price' => $amount])->save();
-    app(AuctionServiceInterface::class)->close($auction->id);
-
-    return $auction->fresh();
-}
 
 test('winning creates one pending payment for the final price; unsold creates none', function () {
     $winner = User::factory()->create();
